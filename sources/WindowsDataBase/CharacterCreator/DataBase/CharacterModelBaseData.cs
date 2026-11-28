@@ -76,7 +76,7 @@ public struct GathererTemplateConfig
     }
     public class CharacterModelBaseData : IdDataLong
     {        
-        public string Description { get; set; }
+        public string description { get; set; }
         public long idTileSpriteData { get; set; }
         public string colorBase { get; set; }
         public float scale { get; set; } = 1f;
