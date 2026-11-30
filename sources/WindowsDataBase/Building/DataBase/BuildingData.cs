@@ -104,12 +104,13 @@ public class BuildingData : IdDataLong
     public BuildingType BuildingType { get; set; } = BuildingType.Ninguno; // Rol funcional del edificio
     public float TimeToBuild { get; set; } // Tiempo en segundos para completar la construcción
 
+    [UiGroup("Combate Y Salud")]
     // --- COMBATE Y SALUD ---
     public int MaxHealth { get; set; } = 100; // Salud máxima del edificio
     public int IdProjectile { get; set; } // ID del proyectil si el edificio ataca (ej. torres)
     public float AttackRange { get; set; } = 0f; // Rango de ataque (0 si no ataca)
     public float AttackCooldown { get; set; } = 0f; // Tiempo entre ataques en segundos
-
+    [UiGroup("Produccion y Costo")]
     // --- COSTOS, PRODUCCIÓN Y ALMACENAMIENTO ---
     public List<CostInput> ConstructionCost { get; set; } = new(); // Costo inicial para construir
     public List<CostInput> OperationCost { get; set; } = new(); // Costo periódico de operación/mantenimiento
@@ -117,25 +118,29 @@ public class BuildingData : IdDataLong
     public List<StorageRule> StorageRules { get; set; } = new(); // Qué puede almacenar y cuánta capacidad tiene
 
     // --- ATRIBUTOS ELEMENTALES Y BONUS ---
+    [UiGroup("Atributos Elementales")]
     public List<ElementsData> AttackPowers { get; set; } = new(); // Poderes de ataque elementales
     public List<ElementsData> DefensePowers { get; set; } = new(); // Resistencias o defensas elementales
     public List<BonusData> BonusPowers { get; set; } = new(); // Bonificaciones pasivas otorgadas
 
     // --- TERRITORIO Y VISIÓN ---
+    [UiGroup("Territorio y Vision")]
     public float TerritoryRadius { get; set; } = 0f; // Radio de territorio de construcción que proyecta (Base / Baliza)
     public float VisionRadius { get; set; } = 0f; // Radio de visión para despejar niebla de guerra
     public bool RequiresTerritoryConnection { get; set; } = true; // Si exige estar dentro del territorio conectado
 
     // --- PLANOS Y MAESTRÍA ---
+    [UiGroup("Planos y Maestria")]
     public long BlueprintId { get; set; } = 0; // ID del plano físico asociado (0 si no requiere plano)
     public int MasteryRequired { get; set; } = 1; // Cantidad N de planos a estudiar para maestría permanente
     public int SynthesisInputCount { get; set; } = 0; // Cantidad M de planos básicos si exige síntesis
-
+    [UiGroup("Sustento Criaturas Torres")]
     // --- SUSTENTO DE CRIATURAS Y TORRES ---
     public int PopulationCapBonus { get; set; } = 0; // Cupo extra de criaturas activas (Base / Incubadora)
     public int TowerSupportCapacity { get; set; } = 0; // Cupo total de soporte de torres que aporta (Arsenal)
     public int TowerSupportCost { get; set; } = 0; // Cupo de soporte que consume esta torre (1 paja, 2 escopeta, 3 magia...)
 
+    [UiGroup("Extras")]
     // --- NODOS FINITOS, PASO DE ALIADOS Y SOPORTE EN FRENTE ---
     public bool RequiresResourceNode { get; set; } = false; // True si debe montarse sobre una veta o portal finito
     public List<long> AllowedResourceNodeIds { get; set; } = new(); // IDs de nodos/portales válidos para este extractor
