@@ -99,6 +99,8 @@ public sealed class GeneratedFormBinding
     }
 }
 
+
+
 public static class GenericClassUiGenerator
 {
     public const string DefaultRootName = "GeneratedFormRoot";
@@ -122,10 +124,10 @@ public static class GenericClassUiGenerator
 
         var formRoot = new VBoxContainer
         {
-            Name = BuildUniqueNodeName(cleanRootPrefix),
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             SizeFlagsVertical = Control.SizeFlags.ExpandFill
         };
+        formRoot.Name = BuildUniqueNodeName(cleanRootPrefix, formRoot);
         targetParent.AddChild(formRoot);
         SetOwnerRecursive(formRoot, sceneOwner);
 
@@ -159,25 +161,25 @@ public static class GenericClassUiGenerator
 
             var tabBody = new VBoxContainer
             {
-                Name = BuildUniqueNodeName("TabBody"),
                 SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
             };
+            tabBody.Name = BuildUniqueNodeName("TabBody", tabBody);
             tabBody.AddThemeConstantOverride("separation", 12);
 
             var grid = new GridContainer
             {
-                Name = BuildUniqueNodeName("FieldsGrid"),
                 Columns = 2,
                 SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
             };
+            grid.Name = BuildUniqueNodeName("FieldsGrid", grid);
             grid.AddThemeConstantOverride("h_separation", 12);
             grid.AddThemeConstantOverride("v_separation", 8);
 
             var listsBox = new VBoxContainer
             {
-                Name = BuildUniqueNodeName("ListsContainer"),
                 SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
             };
+            listsBox.Name = BuildUniqueNodeName("ListsContainer", listsBox);
             listsBox.AddThemeConstantOverride("separation", 8);
 
             tabBody.AddChild(grid);
@@ -280,16 +282,16 @@ public static class GenericClassUiGenerator
 
         var mainVBox = new VBoxContainer
         {
-            Name = BuildUniqueNodeName($"ListVBox_{cleanProp}"),
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
         };
+        mainVBox.Name = BuildUniqueNodeName($"ListVBox_{cleanProp}", mainVBox);
         mainVBox.AddThemeConstantOverride("separation", 6);
 
         var header = new HBoxContainer
         {
-            Name = BuildUniqueNodeName($"ListHeader_{cleanProp}"),
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
         };
+        header.Name = BuildUniqueNodeName($"ListHeader_{cleanProp}", header);
 
         var titleLabel = new Label
         {
@@ -310,9 +312,9 @@ public static class GenericClassUiGenerator
 
         var rowsContainer = new VBoxContainer
         {
-            Name = BuildUniqueNodeName($"Rows_{cleanProp}"),
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
         };
+        rowsContainer.Name = BuildUniqueNodeName($"Rows_{cleanProp}", rowsContainer);
         rowsContainer.AddThemeConstantOverride("separation", 4);
 
         mainVBox.AddChild(header);
@@ -337,10 +339,10 @@ public static class GenericClassUiGenerator
 
             var rowBox = new HBoxContainer
             {
-                Name = BuildUniqueNodeName($"Row_{cleanItem}"),
                 SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
                 CustomMinimumSize = new Vector2(0, 30)
             };
+            rowBox.Name = BuildUniqueNodeName($"Row_{cleanItem}", rowBox);
             rowBox.AddThemeConstantOverride("separation", 6);
 
             var rowReaders = new Dictionary<string, Func<object>>();
@@ -552,22 +554,7 @@ public static class GenericClassUiGenerator
             SetOwnerRecursive(created, sceneOwner);
     }
 
-    private static void RemovePreviousRoots(Node targetParent, string cleanRootPrefix)
-    {
-        var toRemove = new List<Node>();
-        foreach (Node child in targetParent.GetChildren())
-        {
-            string childName = child.Name.ToString();
-            if (childName == cleanRootPrefix || childName.StartsWith(cleanRootPrefix + "_", StringComparison.Ordinal))
-                toRemove.Add(child);
-        }
 
-        foreach (Node oldNode in toRemove)
-        {
-            targetParent.RemoveChild(oldNode);
-            oldNode.Free();
-        }
-    }
 
     public static Type FindTypeByName(string typeName)
     {
@@ -615,17 +602,21 @@ public static class GenericClassUiGenerator
             SetOwnerRecursive(child, owner);
     }
 
-    private static string BuildUniqueNodeName(string baseName)
+    private static string BuildUniqueNodeName(string baseName, Node targetNode = null)
     {
-        if (!string.IsNullOrWhiteSpace(baseName) || baseName.Equals("Node"))
+        string sanitized = SanitizeNodeName(baseName);
+
+        bool isBoxOrGridContainer = targetNode is VBoxContainer
+                                 || targetNode is HBoxContainer
+                                 || targetNode is GridContainer;
+
+        if (isBoxOrGridContainer)
         {
             int randomSuffix = Random.Shared.Next(10000, 99999);
-            return SanitizeNodeName($"{baseName}_{randomSuffix}");
+            return SanitizeNodeName($"{sanitized}_{randomSuffix}");
         }
 
-      
-            return SanitizeNodeName(baseName);
-
+        return sanitized;
     }
 
     private static string SanitizeNodeName(string rawName)
@@ -641,5 +632,33 @@ public static class GenericClassUiGenerator
 
         sanitized = sanitized.TrimStart('_');
         return string.IsNullOrWhiteSpace(sanitized) ? "Node" : sanitized;
+    }
+    private static void RemovePreviousRoots(Node targetParent, string cleanRootPrefix)
+    {
+        var toRemove = new List<Node>();
+        CollectMatchingRoots(targetParent, cleanRootPrefix, toRemove);
+
+        foreach (Node oldNode in toRemove)
+        {
+            var parent = oldNode.GetParent();
+            parent?.RemoveChild(oldNode);
+            oldNode.Free();
+        }
+    }
+
+    private static void CollectMatchingRoots(Node current, string cleanRootPrefix, List<Node> matches)
+    {
+        foreach (Node child in current.GetChildren())
+        {
+            string childName = child.Name.ToString();
+            if (childName == cleanRootPrefix || childName.StartsWith(cleanRootPrefix + "_", StringComparison.Ordinal))
+            {
+                matches.Add(child);
+            }
+            else
+            {
+                CollectMatchingRoots(child, cleanRootPrefix, matches);
+            }
+        }
     }
 }

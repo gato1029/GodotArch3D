@@ -1,17 +1,12 @@
-
-
 #if TOOLS
 using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
 using Godot;
 using GodotEcsArch.sources.WindowsDataBase.Building.DataBase;
 
 [Tool]
 public partial class WindowGeneratorPlugin : EditorPlugin
 {
+  
     private HBoxContainer _toolbarBox;
     private LineEdit _classNameInput;
     private Button _generateButton;
@@ -70,16 +65,24 @@ public partial class WindowGeneratorPlugin : EditorPlugin
             return;
         }
 
-        // Si en la escena tienes un nodo llamado "FormTarget", genera ahí; si no, bajo sceneRoot
         Node targetParent = sceneRoot.GetNodeOrNull("FormTarget") ?? sceneRoot;
-
-        GenericClassUiGenerator.Generate(
+        
+        var binding = GenericClassUiGenerator.Generate(
             modelType: targetType,
             targetParent: targetParent,
             sceneOwner: sceneRoot
         );
+        Node targetRoot = sceneRoot;
+        string generatedFile = WindowListCodeGenerator.GenerateForModel(
+            modelType: targetType,
+            rootNodeName: targetRoot.Name.ToString(),
+            rootBaseClass: targetRoot.GetClass(),
+            referencePath: sceneRoot.SceneFilePath
+        );
 
-        GD.Print($"Ventana generada para '{targetType.Name}' en '{targetParent.Name}'.");
+        GD.Print($"Generado '{generatedFile}' para '{targetType.Name}'.");
+
+ 
     }
 }
 #endif
