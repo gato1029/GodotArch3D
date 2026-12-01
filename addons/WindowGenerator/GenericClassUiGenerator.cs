@@ -117,16 +117,12 @@ public static class GenericClassUiGenerator
 
         sceneOwner ??= targetParent;
 
-        Node existing = targetParent.GetNodeOrNull(DefaultRootName);
-        if (existing != null)
-        {
-            targetParent.RemoveChild(existing);
-            existing.Free();
-        }
+        string cleanRootPrefix = SanitizeNodeName(DefaultRootName);
+        RemovePreviousRoots(targetParent, cleanRootPrefix);
 
         var formRoot = new VBoxContainer
         {
-            Name = DefaultRootName,
+            Name = BuildUniqueNodeName(cleanRootPrefix),
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             SizeFlagsVertical = Control.SizeFlags.ExpandFill
         };
@@ -135,7 +131,8 @@ public static class GenericClassUiGenerator
 
         var tabContainer = new TabContainer
         {
-            Name = "FormTabs",
+            Name = BuildUniqueNodeName("FormTabs"),
+            CustomMinimumSize = new Vector2(600, 350),
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             SizeFlagsVertical = Control.SizeFlags.ExpandFill
         };
@@ -149,22 +146,27 @@ public static class GenericClassUiGenerator
 
         (GridContainer Grid, VBoxContainer Lists) GetOrCreateTab(string groupName)
         {
-            if (tabs.TryGetValue(groupName, out var found))
+            string cleanGroup = SanitizeNodeName(groupName);
+            if (tabs.TryGetValue(cleanGroup, out var found))
                 return found;
 
             var scroll = new ScrollContainer
             {
-                Name = SanitizeNodeName(groupName),
+                Name = BuildUniqueNodeName(cleanGroup),
                 SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
                 SizeFlagsVertical = Control.SizeFlags.ExpandFill
             };
 
-            var tabBody = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            var tabBody = new VBoxContainer
+            {
+                Name = BuildUniqueNodeName("TabBody"),
+                SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
+            };
             tabBody.AddThemeConstantOverride("separation", 12);
 
             var grid = new GridContainer
             {
-                Name = "FieldsGrid",
+                Name = BuildUniqueNodeName("FieldsGrid"),
                 Columns = 2,
                 SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
             };
@@ -173,7 +175,7 @@ public static class GenericClassUiGenerator
 
             var listsBox = new VBoxContainer
             {
-                Name = "ListsContainer",
+                Name = BuildUniqueNodeName("ListsContainer"),
                 SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
             };
             listsBox.AddThemeConstantOverride("separation", 8);
@@ -185,14 +187,13 @@ public static class GenericClassUiGenerator
             SetOwnerRecursive(scroll, sceneOwner);
 
             var pair = (grid, listsBox);
-            tabs[groupName] = pair;
+            tabs[cleanGroup] = pair;
             return pair;
         }
 
         string currentGroup = defaultGroup;
         var rawProps = modelType.GetProperties(BindingFlags.Public | BindingFlags.Instance);
 
-        // Heredamos grupo hacia abajo según orden de declaración, permitiendo Order explícito si se define
         var annotated = rawProps
             .Where(p => p.CanRead && p.CanWrite && p.Name != "Id")
             .Select(p =>
@@ -227,7 +228,7 @@ public static class GenericClassUiGenerator
             {
                 var lbl = new Label
                 {
-                    Name = $"Lbl_{entry.Prop.Name}",
+                    Name = BuildUniqueNodeName($"Lbl_{entry.Prop.Name}"),
                     Text = labelText,
                     VerticalAlignment = VerticalAlignment.Center
                 };
@@ -259,133 +260,97 @@ public static class GenericClassUiGenerator
 
         return formBinding;
     }
-private static GeneratedFormBinding.ListBinding CreateListBlock(
-    PropertyInfo listProp,
-    Type listType,
-    string labelText,
-    VBoxContainer parentListsBox,
-    Node sceneOwner)
-{
-    Type itemType = ResolveItemType(listType);
 
-    var panel = new PanelContainer
+    private static GeneratedFormBinding.ListBinding CreateListBlock(
+        PropertyInfo listProp,
+        Type listType,
+        string labelText,
+        VBoxContainer parentListsBox,
+        Node sceneOwner)
     {
-        Name = $"ListPanel_{listProp.Name}",
-        SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
-    };
+        Type itemType = ResolveItemType(listType);
+        string cleanProp = SanitizeNodeName(listProp.Name);
+        string cleanItem = SanitizeNodeName(itemType.Name);
 
-    var mainVBox = new VBoxContainer
-    {
-        SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
-    };
-    mainVBox.AddThemeConstantOverride("separation", 6);
-
-    // Cabecera: Título + botón "+ Agregar"
-    var header = new HBoxContainer
-    {
-        SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
-    };
-
-    var titleLabel = new Label
-    {
-        Text = $"{labelText} ({itemType.Name})",
-        SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-        VerticalAlignment = VerticalAlignment.Center
-    };
-
-    var addBtn = new Button
-    {
-        Name = $"BtnAdd_{listProp.Name}",
-        Text = "+ Agregar"
-    };
-
-    header.AddChild(titleLabel);
-    header.AddChild(addBtn);
-
-    // Contenedor de filas dinámicas
-    var rowsContainer = new VBoxContainer
-    {
-        Name = $"Rows_{listProp.Name}",
-        SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
-    };
-    rowsContainer.AddThemeConstantOverride("separation", 4);
-
-    mainVBox.AddChild(header);
-    mainVBox.AddChild(rowsContainer);
-    panel.AddChild(mainVBox);
-    parentListsBox.AddChild(panel);
-
-    var rowCollectors = new List<Func<object>>();
-
-    void AddRow(object existingItem)
-    {
-        object itemObj;
-        try
+        var panel = new PanelContainer
         {
-            itemObj = existingItem ?? Activator.CreateInstance(itemType);
-        }
-        catch (Exception ex)
-        {
-            GD.PushError($"[CreateListBlock] No se pudo instanciar '{itemType.Name}': {ex.Message}");
-            return;
-        }
-
-        var rowBox = new HBoxContainer
-        {
-            Name = $"Row_{itemType.Name}_{rowsContainer.GetChildCount()}",
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-            CustomMinimumSize = new Vector2(0, 30)
+            Name = BuildUniqueNodeName($"ListPanel_{cleanProp}"),
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
         };
-        rowBox.AddThemeConstantOverride("separation", 6);
 
-        var rowReaders = new Dictionary<string, Func<object>>();
-        var rowWriters = new Dictionary<string, Action<object>>();
-
-        if (IsSimpleOrEnum(itemType))
+        var mainVBox = new VBoxContainer
         {
-            BuildScalarControl(
-                fieldName: itemType.Name,
-                fieldType: itemType,
-                stepOverride: 0,
-                parent: rowBox,
-                readers: rowReaders,
-                writers: rowWriters,
-                sceneOwner: null
-            );
+            Name = BuildUniqueNodeName($"ListVBox_{cleanProp}"),
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
+        };
+        mainVBox.AddThemeConstantOverride("separation", 6);
 
-            if (rowWriters.TryGetValue(itemType.Name, out var writeSingle))
-                writeSingle(itemObj);
-
-            rowCollectors.Add(() =>
-            {
-                if (!GodotObject.IsInstanceValid(rowBox) || rowBox.IsQueuedForDeletion() || rowBox.GetParent() == null)
-                    return null;
-
-                return rowReaders.TryGetValue(itemType.Name, out var readSingle) ? readSingle() : null;
-            });
-        }
-        else
+        var header = new HBoxContainer
         {
-            var itemProps = itemType
-                .GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                .Where(p => p.CanRead && p.CanWrite && !IsListType(p.PropertyType))
-                .ToArray();
+            Name = BuildUniqueNodeName($"ListHeader_{cleanProp}"),
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
+        };
 
-            foreach (var p in itemProps)
+        var titleLabel = new Label
+        {
+            Name = BuildUniqueNodeName($"ListTitle_{cleanProp}"),
+            Text = $"{labelText} ({itemType.Name})",
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+
+        var addBtn = new Button
+        {
+            Name = BuildUniqueNodeName($"BtnAdd_{cleanProp}"),
+            Text = "+ Agregar"
+        };
+
+        header.AddChild(titleLabel);
+        header.AddChild(addBtn);
+
+        var rowsContainer = new VBoxContainer
+        {
+            Name = BuildUniqueNodeName($"Rows_{cleanProp}"),
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
+        };
+        rowsContainer.AddThemeConstantOverride("separation", 4);
+
+        mainVBox.AddChild(header);
+        mainVBox.AddChild(rowsContainer);
+        panel.AddChild(mainVBox);
+        parentListsBox.AddChild(panel);
+
+        var rowCollectors = new List<Func<object>>();
+
+        void AddRow(object existingItem)
+        {
+            object itemObj;
+            try
             {
-                var pType = Nullable.GetUnderlyingType(p.PropertyType) ?? p.PropertyType;
+                itemObj = existingItem ?? Activator.CreateInstance(itemType);
+            }
+            catch (Exception ex)
+            {
+                GD.PushError($"[CreateListBlock] No se pudo instanciar '{itemType.Name}': {ex.Message}");
+                return;
+            }
 
-                var fieldLabel = new Label
-                {
-                    Text = p.Name,
-                    CustomMinimumSize = new Vector2(85, 0),
-                    VerticalAlignment = VerticalAlignment.Center
-                };
-                rowBox.AddChild(fieldLabel);
+            var rowBox = new HBoxContainer
+            {
+                Name = BuildUniqueNodeName($"Row_{cleanItem}"),
+                SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+                CustomMinimumSize = new Vector2(0, 30)
+            };
+            rowBox.AddThemeConstantOverride("separation", 6);
 
+            var rowReaders = new Dictionary<string, Func<object>>();
+            var rowWriters = new Dictionary<string, Action<object>>();
+
+            if (IsSimpleOrEnum(itemType))
+            {
                 BuildScalarControl(
-                    fieldName: p.Name,
-                    fieldType: pType,
+                    fieldName: itemType.Name,
+                    fieldType: itemType,
                     stepOverride: 0,
                     parent: rowBox,
                     readers: rowReaders,
@@ -393,70 +358,109 @@ private static GeneratedFormBinding.ListBinding CreateListBlock(
                     sceneOwner: null
                 );
 
-                if (rowWriters.TryGetValue(p.Name, out var writeField))
-                    writeField(p.GetValue(itemObj));
+                if (rowWriters.TryGetValue(itemType.Name, out var writeSingle))
+                    writeSingle(itemObj);
+
+                rowCollectors.Add(() =>
+                {
+                    if (!GodotObject.IsInstanceValid(rowBox) || rowBox.IsQueuedForDeletion() || rowBox.GetParent() == null)
+                        return null;
+
+                    return rowReaders.TryGetValue(itemType.Name, out var readSingle) ? readSingle() : null;
+                });
             }
-
-            rowCollectors.Add(() =>
+            else
             {
-                if (!GodotObject.IsInstanceValid(rowBox) || rowBox.IsQueuedForDeletion() || rowBox.GetParent() == null)
-                    return null;
+                var itemProps = itemType
+                    .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                    .Where(p => p.CanRead && p.CanWrite && !IsListType(p.PropertyType))
+                    .ToArray();
 
-                object instance = Activator.CreateInstance(itemType);
                 foreach (var p in itemProps)
                 {
-                    if (rowReaders.TryGetValue(p.Name, out var readField))
-                        p.SetValue(instance, readField());
+                    var pType = Nullable.GetUnderlyingType(p.PropertyType) ?? p.PropertyType;
+
+                    var fieldLabel = new Label
+                    {
+                        Name = BuildUniqueNodeName($"RowLbl_{p.Name}"),
+                        Text = p.Name,
+                        CustomMinimumSize = new Vector2(85, 0),
+                        VerticalAlignment = VerticalAlignment.Center
+                    };
+                    rowBox.AddChild(fieldLabel);
+
+                    BuildScalarControl(
+                        fieldName: p.Name,
+                        fieldType: pType,
+                        stepOverride: 0,
+                        parent: rowBox,
+                        readers: rowReaders,
+                        writers: rowWriters,
+                        sceneOwner: null
+                    );
+
+                    if (rowWriters.TryGetValue(p.Name, out var writeField))
+                        writeField(p.GetValue(itemObj));
                 }
-                return instance;
-            });
+
+                rowCollectors.Add(() =>
+                {
+                    if (!GodotObject.IsInstanceValid(rowBox) || rowBox.IsQueuedForDeletion() || rowBox.GetParent() == null)
+                        return null;
+
+                    object instance = Activator.CreateInstance(itemType);
+                    foreach (var p in itemProps)
+                    {
+                        if (rowReaders.TryGetValue(p.Name, out var readField))
+                            p.SetValue(instance, readField());
+                    }
+                    return instance;
+                });
+            }
+
+            var removeBtn = new Button
+            {
+                Name = BuildUniqueNodeName("BtnRemoveRow"),
+                Text = "X",
+                TooltipText = "Quitar elemento"
+            };
+            removeBtn.Pressed += () => rowBox.QueueFree();
+            rowBox.AddChild(removeBtn);
+
+            rowsContainer.AddChild(rowBox);
+
+            if (sceneOwner != null)
+                SetOwnerRecursive(rowBox, sceneOwner);
         }
 
-        // Botón "X" para quitar esta fila puntual
-        var removeBtn = new Button
-        {
-            Name = "BtnRemoveRow",
-            Text = "X",
-            TooltipText = "Quitar elemento"
-        };
-        removeBtn.Pressed += () => rowBox.QueueFree();
-        rowBox.AddChild(removeBtn);
+        addBtn.Pressed += () => AddRow(null);
 
-        rowsContainer.AddChild(rowBox);
+        IList CollectTypedList()
+        {
+            Type genericListType = typeof(List<>).MakeGenericType(itemType);
+            var typedList = (IList)Activator.CreateInstance(genericListType);
+
+            foreach (var collector in rowCollectors)
+            {
+                object itemValue = collector();
+                if (itemValue != null)
+                    typedList.Add(itemValue);
+            }
+
+            return typedList;
+        }
 
         if (sceneOwner != null)
-            SetOwnerRecursive(rowBox, sceneOwner);
-    }
+            SetOwnerRecursive(panel, sceneOwner);
 
-    // Conexión directa del botón "+ Agregar" en runtime y editor
-    addBtn.Pressed += () => AddRow(null);
-
-    IList CollectTypedList()
-    {
-        Type genericListType = typeof(List<>).MakeGenericType(itemType);
-        var typedList = (IList)Activator.CreateInstance(genericListType);
-
-        foreach (var collector in rowCollectors)
+        return new GeneratedFormBinding.ListBinding
         {
-            object itemValue = collector();
-            if (itemValue != null)
-                typedList.Add(itemValue);
-        }
-
-        return typedList;
+            ItemType = itemType,
+            RowsContainer = rowsContainer,
+            AddRowWithValue = AddRow,
+            CollectList = CollectTypedList
+        };
     }
-
-    if (sceneOwner != null)
-        SetOwnerRecursive(panel, sceneOwner);
-
-    return new GeneratedFormBinding.ListBinding
-    {
-        ItemType = itemType,
-        RowsContainer = rowsContainer,
-        AddRowWithValue = AddRow,
-        CollectList = CollectTypedList
-    };
-}
 
     private static void BuildScalarControl(
         string fieldName,
@@ -467,25 +471,39 @@ private static GeneratedFormBinding.ListBinding CreateListBlock(
         Dictionary<string, Action<object>> writers,
         Node sceneOwner)
     {
-        Control created = null;
+        string cleanField = SanitizeNodeName(fieldName);
+        Control created;
 
         if (fieldType == typeof(string))
         {
-            var input = new LineEdit { Name = $"Input_{fieldName}", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            var input = new LineEdit
+            {
+                Name = BuildUniqueNodeName($"Input_{cleanField}"),
+                CustomMinimumSize = new Vector2(100, 0),
+                SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
+            };
             created = input;
             readers[fieldName] = () => input.Text;
             writers[fieldName] = v => input.Text = v?.ToString() ?? string.Empty;
         }
         else if (fieldType == typeof(bool))
         {
-            var chk = new CheckBox { Name = $"Chk_{fieldName}" };
+            var chk = new CheckBox
+            {
+                Name = BuildUniqueNodeName($"Chk_{cleanField}")
+            };
             created = chk;
             readers[fieldName] = () => chk.ButtonPressed;
             writers[fieldName] = v => chk.ButtonPressed = v is bool b && b;
         }
         else if (fieldType.IsEnum)
         {
-            var opt = new OptionButton { Name = $"Opt_{fieldName}", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            var opt = new OptionButton
+            {
+                Name = BuildUniqueNodeName($"Opt_{cleanField}"),
+                CustomMinimumSize = new Vector2(100, 0),
+                SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
+            };
             foreach (var name in Enum.GetNames(fieldType))
             {
                 int valInt = Convert.ToInt32(Enum.Parse(fieldType, name));
@@ -507,12 +525,13 @@ private static GeneratedFormBinding.ListBinding CreateListBlock(
 
             var spin = new SpinBox
             {
-                Name = $"Spin_{fieldName}",
+                Name = BuildUniqueNodeName($"Spin_{cleanField}"),
                 MinValue = -999999999,
                 MaxValue = 999999999,
                 Step = step,
                 AllowGreater = true,
                 AllowLesser = true,
+                CustomMinimumSize = new Vector2(90, 0),
                 SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
             };
             created = spin;
@@ -521,12 +540,33 @@ private static GeneratedFormBinding.ListBinding CreateListBlock(
         }
         else
         {
-            created = new Label { Name = $"Info_{fieldName}", Text = $"[{fieldType.Name}]" };
+            created = new Label
+            {
+                Name = BuildUniqueNodeName($"Info_{cleanField}"),
+                Text = $"[{fieldType.Name}]"
+            };
         }
 
         parent.AddChild(created);
         if (sceneOwner != null)
             SetOwnerRecursive(created, sceneOwner);
+    }
+
+    private static void RemovePreviousRoots(Node targetParent, string cleanRootPrefix)
+    {
+        var toRemove = new List<Node>();
+        foreach (Node child in targetParent.GetChildren())
+        {
+            string childName = child.Name.ToString();
+            if (childName == cleanRootPrefix || childName.StartsWith(cleanRootPrefix + "_", StringComparison.Ordinal))
+                toRemove.Add(child);
+        }
+
+        foreach (Node oldNode in toRemove)
+        {
+            targetParent.RemoveChild(oldNode);
+            oldNode.Free();
+        }
     }
 
     public static Type FindTypeByName(string typeName)
@@ -575,10 +615,31 @@ private static GeneratedFormBinding.ListBinding CreateListBlock(
             SetOwnerRecursive(child, owner);
     }
 
-    private static string SanitizeNodeName(string name)
+    private static string BuildUniqueNodeName(string baseName)
     {
-        foreach (char invalid in new[] { '.', ':', '/', '@', '"', '%' })
-            name = name.Replace(invalid, '_');
-        return name;
+        if (!string.IsNullOrWhiteSpace(baseName) || baseName.Equals("Node"))
+        {
+            int randomSuffix = Random.Shared.Next(10000, 99999);
+            return SanitizeNodeName($"{baseName}_{randomSuffix}");
+        }
+
+      
+            return SanitizeNodeName(baseName);
+
+    }
+
+    private static string SanitizeNodeName(string rawName)
+    {
+        if (string.IsNullOrWhiteSpace(rawName))
+            return "Node";
+
+        char[] invalidChars = { '@', '.', ':', '/', '\\', '"', '%' };
+        string sanitized = rawName.Trim();
+
+        foreach (char c in invalidChars)
+            sanitized = sanitized.Replace(c, '_');
+
+        sanitized = sanitized.TrimStart('_');
+        return string.IsNullOrWhiteSpace(sanitized) ? "Node" : sanitized;
     }
 }
