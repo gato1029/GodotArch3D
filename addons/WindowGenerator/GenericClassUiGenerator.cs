@@ -20,17 +20,28 @@ public sealed class UiGroupAttribute : Attribute
     public bool Hidden { get; init; } = false;
     public bool Ignore { get; init; } = false;
 
+    // Nombre de la propiedad controladora (Enum o bool) en la clase modelo
+    public string ShowWhenProperty { get; init; }
+
+    // Valores permitidos del Enum o bool (ej. new object[] { BuildingType.Torre } o new object[] { true })
+    public object[] ShowWhenValues { get; init; }
+
     public UiGroupAttribute(string group) => Group = group;
 }
 
 public sealed class GeneratedFormBinding
 {
+    public sealed record TabVisibilityRule(string PropertyName, HashSet<long> AllowedRawValues);
+
     public Type ModelType { get; init; }
     public VBoxContainer RootNode { get; init; }
+    public TabContainer TabsContainer { get; init; }
 
     private readonly Dictionary<string, Func<object>> _scalarReaders;
     private readonly Dictionary<string, Action<object>> _scalarWriters;
     private readonly Dictionary<string, ListBinding> _listBindings;
+    private readonly Dictionary<int, List<TabVisibilityRule>> _tabRulesByIndex;
+    private readonly Dictionary<string, Func<long?>> _conditionValueProviders;
 
     internal sealed class ListBinding
     {
@@ -44,15 +55,134 @@ public sealed class GeneratedFormBinding
     internal GeneratedFormBinding(
         Type modelType,
         VBoxContainer rootNode,
+        TabContainer tabsContainer,
         Dictionary<string, Func<object>> scalarReaders,
         Dictionary<string, Action<object>> scalarWriters,
-        Dictionary<string, ListBinding> listBindings)
+        Dictionary<string, ListBinding> listBindings,
+        Dictionary<int, List<TabVisibilityRule>> tabRulesByIndex,
+        Dictionary<string, Func<long?>> conditionValueProviders)
     {
         ModelType = modelType;
         RootNode = rootNode;
+        TabsContainer = tabsContainer;
         _scalarReaders = scalarReaders;
         _scalarWriters = scalarWriters;
         _listBindings = listBindings;
+        _tabRulesByIndex = tabRulesByIndex;
+        _conditionValueProviders = conditionValueProviders;
+    }
+
+    internal void RegisterTabRule(int tabIndex, string propertyName, IEnumerable<object> allowedValues)
+    {
+        if (string.IsNullOrWhiteSpace(propertyName) || allowedValues == null)
+            return;
+
+        var parsed = new HashSet<long>();
+        foreach (var val in allowedValues)
+        {
+            if (val == null) continue;
+            if (TryConvertConditionValue(val, out long numericVal))
+                parsed.Add(numericVal);
+        }
+
+        if (parsed.Count == 0)
+            return;
+
+        if (!_tabRulesByIndex.TryGetValue(tabIndex, out var rules))
+        {
+            rules = new List<TabVisibilityRule>();
+            _tabRulesByIndex[tabIndex] = rules;
+        }
+
+        // Evita duplicar la misma regla exacta si varias propiedades del mismo grupo la repiten
+        bool exists = rules.Any(r =>
+            string.Equals(r.PropertyName, propertyName, StringComparison.Ordinal) &&
+            r.AllowedRawValues.SetEquals(parsed));
+
+        if (!exists)
+            rules.Add(new TabVisibilityRule(propertyName, parsed));
+    }
+
+    internal void RegisterConditionProvider(string propertyName, Func<long?> provider)
+    {
+        if (!string.IsNullOrWhiteSpace(propertyName) && provider != null)
+            _conditionValueProviders[propertyName] = provider;
+    }
+
+    internal static bool TryConvertConditionValue(object raw, out long numericValue)
+    {
+        numericValue = 0;
+        if (raw == null)
+            return false;
+
+        if (raw is bool b)
+        {
+            numericValue = b ? 1L : 0L;
+            return true;
+        }
+
+        if (raw is Enum)
+        {
+            numericValue = Convert.ToInt64(raw);
+            return true;
+        }
+
+        if (raw is sbyte or byte or short or ushort or int or uint or long or ulong)
+        {
+            numericValue = Convert.ToInt64(raw);
+            return true;
+        }
+
+        return false;
+    }
+
+    public void RefreshTabVisibility()
+    {
+        if (TabsContainer == null || !GodotObject.IsInstanceValid(TabsContainer))
+            return;
+
+        int tabCount = TabsContainer.GetTabCount();
+        for (int i = 0; i < tabCount; i++)
+        {
+            if (!_tabRulesByIndex.TryGetValue(i, out var rules) || rules.Count == 0)
+            {
+                TabsContainer.SetTabHidden(i, false);
+                continue;
+            }
+
+            bool isVisible = false;
+            foreach (var rule in rules)
+            {
+                if (_conditionValueProviders.TryGetValue(rule.PropertyName, out var getCurrent))
+                {
+                    long? currentVal = getCurrent();
+                    if (currentVal.HasValue && rule.AllowedRawValues.Contains(currentVal.Value))
+                    {
+                        isVisible = true;
+                        break;
+                    }
+                }
+            }
+
+            // SetTabHidden recibe true para ocultar y false para mostrar
+            TabsContainer.SetTabHidden(i, !isVisible);
+        }
+
+        // Si la pestaña actualmente seleccionada quedó oculta, mover a la primera visible
+        if (TabsContainer.CurrentTab >= 0 && TabsContainer.CurrentTab < tabCount)
+        {
+            if (TabsContainer.IsTabHidden(TabsContainer.CurrentTab))
+            {
+                for (int i = 0; i < tabCount; i++)
+                {
+                    if (!TabsContainer.IsTabHidden(i))
+                    {
+                        TabsContainer.CurrentTab = i;
+                        break;
+                    }
+                }
+            }
+        }
     }
 
     public void PopulateFromInstance(object instance)
@@ -81,6 +211,8 @@ public sealed class GeneratedFormBinding
                 }
             }
         }
+
+        RefreshTabVisibility();
     }
 
     public object CollectIntoInstance(object targetInstance = null)
@@ -144,13 +276,48 @@ public static class GenericClassUiGenerator
         };
         formRoot.AddChild(tabContainer);
         SetOwnerRecursive(tabContainer, sceneOwner);
+        
+        var actionBar = new HBoxContainer
+        {
+            Name = BuildUniqueNodeName("FormActionsBar", null),
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
+        };
+        actionBar.AddThemeConstantOverride("separation", 8);
 
+    
+        var btnDelete = new Button
+        {
+            Name = "BtnDeleteForm",
+            Text = "Eliminar"
+        };
+
+        var btnSave = new Button
+        {
+            Name = "BtnSaveForm",
+            Text = "Guardar"
+        };
+
+      
+        actionBar.AddChild(btnDelete);
+        actionBar.AddChild(btnSave);
+        formRoot.AddChild(actionBar);
+        SetOwnerRecursive(actionBar, sceneOwner);
+        
         var scalarReaders = new Dictionary<string, Func<object>>();
         var scalarWriters = new Dictionary<string, Action<object>>();
         var listBindings = new Dictionary<string, GeneratedFormBinding.ListBinding>();
-        var tabs = new Dictionary<string, (GridContainer Grid, VBoxContainer Lists)>();
+        var tabs = new Dictionary<string, (int TabIndex, GridContainer Grid, VBoxContainer Lists)>();
+        var tabRulesByIndex = new Dictionary<int, List<(string PropName, object[] Values)>>();
+        var conditionProviders = new Dictionary<string, Func<long?>>();
 
-        (GridContainer Grid, VBoxContainer Lists) GetOrCreateTab(string groupName)
+        GeneratedFormBinding formBinding = null;
+
+        void NotifyConditionChanged()
+        {
+            formBinding?.RefreshTabVisibility();
+        }
+
+        (int TabIndex, GridContainer Grid, VBoxContainer Lists) GetOrCreateTab(string groupName)
         {
             string cleanGroup = SanitizeNodeName(groupName);
             if (tabs.TryGetValue(cleanGroup, out var found))
@@ -192,9 +359,10 @@ public static class GenericClassUiGenerator
             tabContainer.AddChild(scroll);
             SetOwnerRecursive(scroll, sceneOwner);
 
-            var pair = (grid, listsBox);
-            tabs[cleanGroup] = pair;
-            return pair;
+            int tabIndex = tabContainer.GetChildCount() - 1;
+            var tuple = (tabIndex, grid, listsBox);
+            tabs[cleanGroup] = tuple;
+            return tuple;
         }
 
         string currentGroup = defaultGroup;
@@ -220,9 +388,38 @@ public static class GenericClassUiGenerator
             .OrderBy(x => x.Attr?.Order ?? 1000)
             .ToList();
 
+        // Fallback inicial desde initialInstance para propiedades controladoras si aún no existen en la UI
         foreach (var entry in annotated)
         {
-            var (grid, listsBox) = GetOrCreateTab(entry.ResolvedGroup);
+            var propType = Nullable.GetUnderlyingType(entry.Prop.PropertyType) ?? entry.Prop.PropertyType;
+            if ((propType.IsEnum || propType == typeof(bool)) && !conditionProviders.ContainsKey(entry.Prop.Name))
+            {
+                var capturedProp = entry.Prop;
+                conditionProviders[capturedProp.Name] = () =>
+                {
+                    if (initialInstance == null) return null;
+                    object rawVal = capturedProp.GetValue(initialInstance);
+                    return GeneratedFormBinding.TryConvertConditionValue(rawVal, out long num) ? num : null;
+                };
+            }
+        }
+
+        foreach (var entry in annotated)
+        {
+            var (tabIndex, grid, listsBox) = GetOrCreateTab(entry.ResolvedGroup);
+
+            if (entry.Attr != null &&
+                !string.IsNullOrWhiteSpace(entry.Attr.ShowWhenProperty) &&
+                entry.Attr.ShowWhenValues is { Length: > 0 })
+            {
+                if (!tabRulesByIndex.TryGetValue(tabIndex, out var list))
+                {
+                    list = new List<(string, object[])>();
+                    tabRulesByIndex[tabIndex] = list;
+                }
+                list.Add((entry.Attr.ShowWhenProperty, entry.Attr.ShowWhenValues));
+            }
+
             string labelText = string.IsNullOrWhiteSpace(entry.Attr?.Label) ? entry.Prop.Name : entry.Attr.Label;
             var propType = Nullable.GetUnderlyingType(entry.Prop.PropertyType) ?? entry.Prop.PropertyType;
 
@@ -249,21 +446,34 @@ public static class GenericClassUiGenerator
                     parent: grid,
                     readers: scalarReaders,
                     writers: scalarWriters,
-                    sceneOwner: sceneOwner
+                    sceneOwner: sceneOwner,
+                    onConditionValueChanged: NotifyConditionChanged,
+                    registerConditionProvider: (name, provider) => conditionProviders[name] = provider
                 );
             }
         }
 
-        var formBinding = new GeneratedFormBinding(
+        formBinding = new GeneratedFormBinding(
             modelType,
             formRoot,
+            tabContainer,
             scalarReaders,
             scalarWriters,
-            listBindings
+            listBindings,
+            new Dictionary<int, List<GeneratedFormBinding.TabVisibilityRule>>(),
+            conditionProviders
         );
+
+        foreach (var (tabIndex, rules) in tabRulesByIndex)
+        {
+            foreach (var (propName, allowedVals) in rules)
+                formBinding.RegisterTabRule(tabIndex, propName, allowedVals);
+        }
 
         if (initialInstance != null)
             formBinding.PopulateFromInstance(initialInstance);
+        else
+            formBinding.RefreshTabVisibility();
 
         return formBinding;
     }
@@ -485,7 +695,9 @@ public static class GenericClassUiGenerator
         Control parent,
         Dictionary<string, Func<object>> readers,
         Dictionary<string, Action<object>> writers,
-        Node sceneOwner)
+        Node sceneOwner,
+        Action onConditionValueChanged = null,
+        Action<string, Func<long?>> registerConditionProvider = null)
     {
         string cleanField = SanitizeNodeName(fieldName);
         Control created;
@@ -511,6 +723,10 @@ public static class GenericClassUiGenerator
             created = chk;
             readers[fieldName] = () => chk.ButtonPressed;
             writers[fieldName] = v => chk.ButtonPressed = v is bool b && b;
+
+            registerConditionProvider?.Invoke(fieldName, () => chk.ButtonPressed ? 1L : 0L);
+            if (onConditionValueChanged != null)
+                chk.Toggled += _ => onConditionValueChanged();
         }
         else if (fieldType.IsEnum)
         {
@@ -533,6 +749,10 @@ public static class GenericClassUiGenerator
                 int idx = opt.GetItemIndex(Convert.ToInt32(v));
                 if (idx >= 0) opt.Select(idx);
             };
+
+            registerConditionProvider?.Invoke(fieldName, () => opt.Selected >= 0 ? (long)opt.GetSelectedId() : null);
+            if (onConditionValueChanged != null)
+                opt.ItemSelected += _ => onConditionValueChanged();
         }
         else if (fieldType == typeof(int) || fieldType == typeof(long) || fieldType == typeof(float) || fieldType == typeof(double) || fieldType == typeof(decimal))
         {

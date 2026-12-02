@@ -14,11 +14,11 @@ using System.Xml;
 public class IdDataLong
 {
     [BsonId]
-    [UiIgnore]
+    [UiGroup("General", Order = 1, Hidden = true)]
     public long id { get; set; }
     [UiIgnore]
     public ushort idSave { get; set; }
-    [UiGroup("General")]
+    [UiGroup("General", Order = 2)]
     public string name { get; set; }
     [UiIgnore]
     public long idGrouping { get; set; }

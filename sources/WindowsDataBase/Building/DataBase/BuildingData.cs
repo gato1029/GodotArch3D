@@ -105,7 +105,7 @@ public class BuildingData : IdDataLong
     public BuildingType BuildingType { get; set; } = BuildingType.Ninguno; // Rol funcional del edificio
     public float TimeToBuild { get; set; } // Tiempo en segundos para completar la construcción
 
-    [UiGroup("Combate Y Salud")]
+    [UiGroup("Combate Y Salud", ShowWhenProperty = nameof(BuildingType), ShowWhenValues = new object[] { BuildingType.Torre })]
     // --- COMBATE Y SALUD ---
     public int MaxHealth { get; set; } = 100; // Salud máxima del edificio
     public int IdProjectile { get; set; } // ID del proyectil si el edificio ataca (ej. torres)
