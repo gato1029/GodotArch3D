@@ -14,20 +14,29 @@ using System.Xml;
 public class IdDataLong
 {
     [BsonId]
+    [UiIgnore]
     public long id { get; set; }
+    [UiIgnore]
     public ushort idSave { get; set; }
+    [UiGroup("General")]
     public string name { get; set; }
-    public long idGrouping { get; set; }        
+    [UiIgnore]
+    public long idGrouping { get; set; }
+    [UiIgnore]
     public ushort idGroupingSave { get; set; }
 
     [BsonIgnore]
+    [UiIgnore]
     public AtlasTexture textureVisual { get; set; }
 
+    [UiIgnore]
     [BsonIgnore]
     public string nameMod { get; set; }
     [BsonIgnore]
+    [UiIgnore]
     public ushort idMod { get; set; }
     [BsonIgnore]
+    [UiIgnore]
     public int idPallete { get; set; }
     
     public void ReGerenateId()

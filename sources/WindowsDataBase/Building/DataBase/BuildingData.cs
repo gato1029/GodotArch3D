@@ -95,6 +95,7 @@ public class BuildingPosition
 public class BuildingData : IdDataLong
 {
     // --- VISUALES, MEJORA Y PROGRESIÓN BÁSICA ---
+    [UiGroup("General")]
     public long IdTileSpriteNormal { get; set; } // Sprite del edificio en estado normal
     public long IdTileSpriteDestruccion { get; set; } // Sprite del edificio destruido o en ruinas
     public long IdTileSpriteConstruccion { get; set; } // Sprite mientras está en construcción
@@ -151,6 +152,7 @@ public class BuildingData : IdDataLong
 
     // --- COLLIDERS EN TIEMPO DE EJECUCIÓN ---
     [BsonIgnore]
+    [UiIgnore]
     public List<FastCollider> bodyColliders { get; set; } // Colliders derivados del sprite normal (y base para validar espacio)
 
     public BuildingData()

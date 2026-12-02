@@ -21,55 +21,55 @@ public partial class WindowCustomCharacter : Window
         var btnAdd_ConstructionCost = FindNodeByName<Button>(this, "BtnAdd_ConstructionCost");
         if (btnAdd_ConstructionCost != null)
         {
-            btnAdd_ConstructionCost.Pressed -= OnAdd_ConstructionCost;
+          //  btnAdd_ConstructionCost.Pressed -= OnAdd_ConstructionCost;
             btnAdd_ConstructionCost.Pressed += OnAdd_ConstructionCost;
         }
         var btnAdd_OperationCost = FindNodeByName<Button>(this, "BtnAdd_OperationCost");
         if (btnAdd_OperationCost != null)
         {
-            btnAdd_OperationCost.Pressed -= OnAdd_OperationCost;
+          //  btnAdd_OperationCost.Pressed -= OnAdd_OperationCost;
             btnAdd_OperationCost.Pressed += OnAdd_OperationCost;
         }
         var btnAdd_Outputs = FindNodeByName<Button>(this, "BtnAdd_Outputs");
         if (btnAdd_Outputs != null)
         {
-            btnAdd_Outputs.Pressed -= OnAdd_Outputs;
+           // btnAdd_Outputs.Pressed -= OnAdd_Outputs;
             btnAdd_Outputs.Pressed += OnAdd_Outputs;
         }
         var btnAdd_StorageRules = FindNodeByName<Button>(this, "BtnAdd_StorageRules");
         if (btnAdd_StorageRules != null)
         {
-            btnAdd_StorageRules.Pressed -= OnAdd_StorageRules;
+           // btnAdd_StorageRules.Pressed -= OnAdd_StorageRules;
             btnAdd_StorageRules.Pressed += OnAdd_StorageRules;
         }
         var btnAdd_AttackPowers = FindNodeByName<Button>(this, "BtnAdd_AttackPowers");
         if (btnAdd_AttackPowers != null)
         {
-            btnAdd_AttackPowers.Pressed -= OnAdd_AttackPowers;
+           // btnAdd_AttackPowers.Pressed -= OnAdd_AttackPowers;
             btnAdd_AttackPowers.Pressed += OnAdd_AttackPowers;
         }
         var btnAdd_DefensePowers = FindNodeByName<Button>(this, "BtnAdd_DefensePowers");
         if (btnAdd_DefensePowers != null)
         {
-            btnAdd_DefensePowers.Pressed -= OnAdd_DefensePowers;
+           // btnAdd_DefensePowers.Pressed -= OnAdd_DefensePowers;
             btnAdd_DefensePowers.Pressed += OnAdd_DefensePowers;
         }
         var btnAdd_BonusPowers = FindNodeByName<Button>(this, "BtnAdd_BonusPowers");
         if (btnAdd_BonusPowers != null)
         {
-            btnAdd_BonusPowers.Pressed -= OnAdd_BonusPowers;
+          //  btnAdd_BonusPowers.Pressed -= OnAdd_BonusPowers;
             btnAdd_BonusPowers.Pressed += OnAdd_BonusPowers;
         }
         var btnAdd_AllowedResourceNodeIds = FindNodeByName<Button>(this, "BtnAdd_AllowedResourceNodeIds");
         if (btnAdd_AllowedResourceNodeIds != null)
         {
-            btnAdd_AllowedResourceNodeIds.Pressed -= OnAdd_AllowedResourceNodeIds;
+          //  btnAdd_AllowedResourceNodeIds.Pressed -= OnAdd_AllowedResourceNodeIds;
             btnAdd_AllowedResourceNodeIds.Pressed += OnAdd_AllowedResourceNodeIds;
         }
         var btnAdd_bodyColliders = FindNodeByName<Button>(this, "BtnAdd_bodyColliders");
         if (btnAdd_bodyColliders != null)
         {
-            btnAdd_bodyColliders.Pressed -= OnAdd_bodyColliders;
+           // btnAdd_bodyColliders.Pressed -= OnAdd_bodyColliders;
             btnAdd_bodyColliders.Pressed += OnAdd_bodyColliders;
         }
     }

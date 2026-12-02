@@ -6,6 +6,11 @@ using System.Reflection;
 using Godot;
 
 [AttributeUsage(AttributeTargets.Property, Inherited = false, AllowMultiple = false)]
+public sealed class UiIgnoreAttribute : Attribute
+{
+}
+
+[AttributeUsage(AttributeTargets.Property, Inherited = false, AllowMultiple = false)]
 public sealed class UiGroupAttribute : Attribute
 {
     public string Group { get; }
@@ -13,6 +18,7 @@ public sealed class UiGroupAttribute : Attribute
     public string Label { get; init; }
     public double Step { get; init; } = 0;
     public bool Hidden { get; init; } = false;
+    public bool Ignore { get; init; } = false;
 
     public UiGroupAttribute(string group) => Group = group;
 }
@@ -30,6 +36,7 @@ public sealed class GeneratedFormBinding
     {
         public Type ItemType { get; init; }
         public VBoxContainer RowsContainer { get; init; }
+        public Action ClearRows { get; init; }
         public Action<object> AddRowWithValue { get; init; }
         public Func<IList> CollectList { get; init; }
     }
@@ -65,8 +72,7 @@ public sealed class GeneratedFormBinding
             var prop = ModelType.GetProperty(propName, BindingFlags.Public | BindingFlags.Instance);
             if (prop != null && prop.CanRead)
             {
-                foreach (Node child in listBinding.RowsContainer.GetChildren())
-                    child.QueueFree();
+                listBinding.ClearRows?.Invoke();
 
                 if (prop.GetValue(instance) is IEnumerable items)
                 {
@@ -98,8 +104,6 @@ public sealed class GeneratedFormBinding
         return instance;
     }
 }
-
-
 
 public static class GenericClassUiGenerator
 {
@@ -198,6 +202,7 @@ public static class GenericClassUiGenerator
 
         var annotated = rawProps
             .Where(p => p.CanRead && p.CanWrite && p.Name != "Id")
+            .Where(p => p.GetCustomAttribute<UiIgnoreAttribute>() == null)
             .Select(p =>
             {
                 var attr = p.GetCustomAttribute<UiGroupAttribute>();
@@ -211,7 +216,7 @@ public static class GenericClassUiGenerator
                     ResolvedGroup = currentGroup
                 };
             })
-            .Where(x => x.Attr?.Hidden != true)
+            .Where(x => x.Attr?.Hidden != true && x.Attr?.Ignore != true)
             .OrderBy(x => x.Attr?.Order ?? 1000)
             .ToList();
 
@@ -324,6 +329,13 @@ public static class GenericClassUiGenerator
 
         var rowCollectors = new List<Func<object>>();
 
+        void ClearRows()
+        {
+            rowCollectors.Clear();
+            foreach (Node child in rowsContainer.GetChildren())
+                child.QueueFree();
+        }
+
         void AddRow(object existingItem)
         {
             object itemObj;
@@ -376,6 +388,7 @@ public static class GenericClassUiGenerator
                 var itemProps = itemType
                     .GetProperties(BindingFlags.Public | BindingFlags.Instance)
                     .Where(p => p.CanRead && p.CanWrite && !IsListType(p.PropertyType))
+                    .Where(p => p.GetCustomAttribute<UiIgnoreAttribute>() == null)
                     .ToArray();
 
                 foreach (var p in itemProps)
@@ -459,6 +472,7 @@ public static class GenericClassUiGenerator
         {
             ItemType = itemType,
             RowsContainer = rowsContainer,
+            ClearRows = ClearRows,
             AddRowWithValue = AddRow,
             CollectList = CollectTypedList
         };
@@ -554,8 +568,6 @@ public static class GenericClassUiGenerator
             SetOwnerRecursive(created, sceneOwner);
     }
 
-
-
     public static Type FindTypeByName(string typeName)
     {
         if (string.IsNullOrWhiteSpace(typeName))
@@ -633,6 +645,7 @@ public static class GenericClassUiGenerator
         sanitized = sanitized.TrimStart('_');
         return string.IsNullOrWhiteSpace(sanitized) ? "Node" : sanitized;
     }
+
     private static void RemovePreviousRoots(Node targetParent, string cleanRootPrefix)
     {
         var toRemove = new List<Node>();
