@@ -7,7 +7,7 @@ public partial class WindowCustomCharacter : Window
     {
         InitializeUI(); // Insertado por el generador de UI
         InitializeListAddButtons();
-        
+        //probando
     }
 }
 
