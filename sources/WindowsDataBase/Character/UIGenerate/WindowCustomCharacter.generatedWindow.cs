@@ -4,205 +4,114 @@ using System.Collections.Generic;
 using System.Globalization;
 using Godot;
 using GodotEcsArch.sources.WindowsDataBase;
+using Environment = System.Environment;
 
 public partial class WindowCustomCharacter : Window
 {
-    private GodotEcsArch.sources.WindowsDataBase.Building.DataBase.BuildingData _currentData = new();
-    public GodotEcsArch.sources.WindowsDataBase.Building.DataBase.BuildingData CurrentData => _currentData;
-    public event Action<GodotEcsArch.sources.WindowsDataBase.Building.DataBase.BuildingData> DataSaved;
-    public event Action<GodotEcsArch.sources.WindowsDataBase.Building.DataBase.BuildingData> DataDeleted;
-    private readonly List<HBoxContainer> _listRows_ConstructionCost = new();
-    private readonly List<HBoxContainer> _listRows_OperationCost = new();
-    private readonly List<HBoxContainer> _listRows_Outputs = new();
-    private readonly List<HBoxContainer> _listRows_StorageRules = new();
-    private readonly List<HBoxContainer> _listRows_AttackPowers = new();
-    private readonly List<HBoxContainer> _listRows_DefensePowers = new();
-    private readonly List<HBoxContainer> _listRows_BonusPowers = new();
-    private readonly List<HBoxContainer> _listRows_AllowedResourceNodeIds = new();
+    private GodotEcsArch.sources.WindowsDataBase.CharacterCreator.DataBase.CharacterModelBaseData _currentData = new GodotEcsArch.sources.WindowsDataBase.CharacterCreator.DataBase.CharacterModelBaseData();
+    public GodotEcsArch.sources.WindowsDataBase.CharacterCreator.DataBase.CharacterModelBaseData CurrentData => _currentData;
+    public event Action<GodotEcsArch.sources.WindowsDataBase.CharacterCreator.DataBase.CharacterModelBaseData> DataSaved;
+    public event Action<GodotEcsArch.sources.WindowsDataBase.CharacterCreator.DataBase.CharacterModelBaseData> DataDeleted;
+    private readonly List<HBoxContainer> _listRows_bonusDataArray = new();
+    private readonly List<HBoxContainer> _listRows_damageDataArray = new();
+    private readonly List<HBoxContainer> _listRows_defenseDataArray = new();
+    private readonly List<HBoxContainer> _listRows_statsDataArray = new();
 
-    public void SetData(GodotEcsArch.sources.WindowsDataBase.Building.DataBase.BuildingData data)
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Carga los datos de GodotEcsArch.sources.WindowsDataBase.CharacterCreator.DataBase.CharacterModelBaseData en los controles de la interfaz y refresca visibilidad.
+    /// </summary>
+    public void SetData(GodotEcsArch.sources.WindowsDataBase.CharacterCreator.DataBase.CharacterModelBaseData data) // Generado de forma automatica
     {
-        _currentData = data ?? new GodotEcsArch.sources.WindowsDataBase.Building.DataBase.BuildingData();
+        _currentData = data ?? new GodotEcsArch.sources.WindowsDataBase.CharacterCreator.DataBase.CharacterModelBaseData();
         {
-            var ctrl_IdTileSpriteNormal = FindNodeByName<SpinBox>(this, "Spin_IdTileSpriteNormal");
-            if (ctrl_IdTileSpriteNormal != null)
+            var ctrl_description = FindNodeByName<LineEdit>(this, "Input_description");
+            if (ctrl_description != null)
             {
-                ctrl_IdTileSpriteNormal.Value = Convert.ToDouble(_currentData.IdTileSpriteNormal, CultureInfo.InvariantCulture);
+                ctrl_description.Text = _currentData.description?.ToString() ?? string.Empty;
             }
         }
         {
-            var ctrl_IdTileSpriteDestruccion = FindNodeByName<SpinBox>(this, "Spin_IdTileSpriteDestruccion");
-            if (ctrl_IdTileSpriteDestruccion != null)
+            var ctrl_idTileSpriteData = FindNodeByName<SpinBox>(this, "Spin_idTileSpriteData");
+            if (ctrl_idTileSpriteData != null)
             {
-                ctrl_IdTileSpriteDestruccion.Value = Convert.ToDouble(_currentData.IdTileSpriteDestruccion, CultureInfo.InvariantCulture);
+                ctrl_idTileSpriteData.Value = Convert.ToDouble(_currentData.idTileSpriteData, CultureInfo.InvariantCulture);
             }
         }
         {
-            var ctrl_IdTileSpriteConstruccion = FindNodeByName<SpinBox>(this, "Spin_IdTileSpriteConstruccion");
-            if (ctrl_IdTileSpriteConstruccion != null)
+            var ctrl_unitDirectionType = FindNodeByName<OptionButton>(this, "Opt_unitDirectionType");
+            if (ctrl_unitDirectionType != null)
             {
-                ctrl_IdTileSpriteConstruccion.Value = Convert.ToDouble(_currentData.IdTileSpriteConstruccion, CultureInfo.InvariantCulture);
+                { int idx = ctrl_unitDirectionType.GetItemIndex((int)_currentData.unitDirectionType); if (idx >= 0) ctrl_unitDirectionType.Select(idx); }
             }
         }
         {
-            var ctrl_IdBuildingUpgrade = FindNodeByName<SpinBox>(this, "Spin_IdBuildingUpgrade");
-            if (ctrl_IdBuildingUpgrade != null)
+            var ctrl_colorBase = FindNodeByName<LineEdit>(this, "Input_colorBase");
+            if (ctrl_colorBase != null)
             {
-                ctrl_IdBuildingUpgrade.Value = Convert.ToDouble(_currentData.IdBuildingUpgrade, CultureInfo.InvariantCulture);
+                ctrl_colorBase.Text = _currentData.colorBase?.ToString() ?? string.Empty;
             }
         }
         {
-            var ctrl_Level = FindNodeByName<SpinBox>(this, "Spin_Level");
-            if (ctrl_Level != null)
+            var ctrl_scale = FindNodeByName<SpinBox>(this, "Spin_scale");
+            if (ctrl_scale != null)
             {
-                ctrl_Level.Value = Convert.ToDouble(_currentData.Level, CultureInfo.InvariantCulture);
+                ctrl_scale.Value = Convert.ToDouble(_currentData.scale, CultureInfo.InvariantCulture);
             }
         }
         {
-            var ctrl_Description = FindNodeByName<LineEdit>(this, "Input_Description");
-            if (ctrl_Description != null)
+            var ctrl_isPersist = FindNodeByName<CheckBox>(this, "Chk_isPersist");
+            if (ctrl_isPersist != null)
             {
-                ctrl_Description.Text = _currentData.Description?.ToString() ?? string.Empty;
+                ctrl_isPersist.ButtonPressed = _currentData.isPersist;
             }
         }
         {
-            var ctrl_BuildingType = FindNodeByName<OptionButton>(this, "Opt_BuildingType");
-            if (ctrl_BuildingType != null)
+            var ctrl_characterType = FindNodeByName<OptionButton>(this, "Opt_characterType");
+            if (ctrl_characterType != null)
             {
-                { int idx = ctrl_BuildingType.GetItemIndex((int)_currentData.BuildingType); if (idx >= 0) ctrl_BuildingType.Select(idx); }
+                { int idx = ctrl_characterType.GetItemIndex((int)_currentData.characterType); if (idx >= 0) ctrl_characterType.Select(idx); }
             }
         }
         {
-            var ctrl_TimeToBuild = FindNodeByName<SpinBox>(this, "Spin_TimeToBuild");
-            if (ctrl_TimeToBuild != null)
+            var ctrl_unitRoleType = FindNodeByName<OptionButton>(this, "Opt_unitRoleType");
+            if (ctrl_unitRoleType != null)
             {
-                ctrl_TimeToBuild.Value = Convert.ToDouble(_currentData.TimeToBuild, CultureInfo.InvariantCulture);
+                { int idx = ctrl_unitRoleType.GetItemIndex((int)_currentData.unitRoleType); if (idx >= 0) ctrl_unitRoleType.Select(idx); }
             }
         }
         {
-            var ctrl_MaxHealth = FindNodeByName<SpinBox>(this, "Spin_MaxHealth");
-            if (ctrl_MaxHealth != null)
+            var ctrl_characterBehaviorType = FindNodeByName<OptionButton>(this, "Opt_characterBehaviorType");
+            if (ctrl_characterBehaviorType != null)
             {
-                ctrl_MaxHealth.Value = Convert.ToDouble(_currentData.MaxHealth, CultureInfo.InvariantCulture);
+                { int idx = ctrl_characterBehaviorType.GetItemIndex((int)_currentData.characterBehaviorType); if (idx >= 0) ctrl_characterBehaviorType.Select(idx); }
             }
         }
         {
-            var ctrl_IdProjectile = FindNodeByName<SpinBox>(this, "Spin_IdProjectile");
-            if (ctrl_IdProjectile != null)
+            var ctrl_unitType = FindNodeByName<OptionButton>(this, "Opt_unitType");
+            if (ctrl_unitType != null)
             {
-                ctrl_IdProjectile.Value = Convert.ToDouble(_currentData.IdProjectile, CultureInfo.InvariantCulture);
+                { int idx = ctrl_unitType.GetItemIndex((int)_currentData.unitType); if (idx >= 0) ctrl_unitType.Select(idx); }
             }
         }
         {
-            var ctrl_AttackRange = FindNodeByName<SpinBox>(this, "Spin_AttackRange");
-            if (ctrl_AttackRange != null)
+            var ctrl_unitMoveType = FindNodeByName<OptionButton>(this, "Opt_unitMoveType");
+            if (ctrl_unitMoveType != null)
             {
-                ctrl_AttackRange.Value = Convert.ToDouble(_currentData.AttackRange, CultureInfo.InvariantCulture);
+                { int idx = ctrl_unitMoveType.GetItemIndex((int)_currentData.unitMoveType); if (idx >= 0) ctrl_unitMoveType.Select(idx); }
             }
         }
         {
-            var ctrl_AttackCooldown = FindNodeByName<SpinBox>(this, "Spin_AttackCooldown");
-            if (ctrl_AttackCooldown != null)
+            var ctrl_unitAttackType = FindNodeByName<OptionButton>(this, "Opt_unitAttackType");
+            if (ctrl_unitAttackType != null)
             {
-                ctrl_AttackCooldown.Value = Convert.ToDouble(_currentData.AttackCooldown, CultureInfo.InvariantCulture);
+                { int idx = ctrl_unitAttackType.GetItemIndex((int)_currentData.unitAttackType); if (idx >= 0) ctrl_unitAttackType.Select(idx); }
             }
         }
         {
-            var ctrl_TerritoryRadius = FindNodeByName<SpinBox>(this, "Spin_TerritoryRadius");
-            if (ctrl_TerritoryRadius != null)
+            var ctrl_idProjectile = FindNodeByName<SpinBox>(this, "Spin_idProjectile");
+            if (ctrl_idProjectile != null)
             {
-                ctrl_TerritoryRadius.Value = Convert.ToDouble(_currentData.TerritoryRadius, CultureInfo.InvariantCulture);
-            }
-        }
-        {
-            var ctrl_VisionRadius = FindNodeByName<SpinBox>(this, "Spin_VisionRadius");
-            if (ctrl_VisionRadius != null)
-            {
-                ctrl_VisionRadius.Value = Convert.ToDouble(_currentData.VisionRadius, CultureInfo.InvariantCulture);
-            }
-        }
-        {
-            var ctrl_RequiresTerritoryConnection = FindNodeByName<CheckBox>(this, "Chk_RequiresTerritoryConnection");
-            if (ctrl_RequiresTerritoryConnection != null)
-            {
-                ctrl_RequiresTerritoryConnection.ButtonPressed = _currentData.RequiresTerritoryConnection;
-            }
-        }
-        {
-            var ctrl_BlueprintId = FindNodeByName<SpinBox>(this, "Spin_BlueprintId");
-            if (ctrl_BlueprintId != null)
-            {
-                ctrl_BlueprintId.Value = Convert.ToDouble(_currentData.BlueprintId, CultureInfo.InvariantCulture);
-            }
-        }
-        {
-            var ctrl_MasteryRequired = FindNodeByName<SpinBox>(this, "Spin_MasteryRequired");
-            if (ctrl_MasteryRequired != null)
-            {
-                ctrl_MasteryRequired.Value = Convert.ToDouble(_currentData.MasteryRequired, CultureInfo.InvariantCulture);
-            }
-        }
-        {
-            var ctrl_SynthesisInputCount = FindNodeByName<SpinBox>(this, "Spin_SynthesisInputCount");
-            if (ctrl_SynthesisInputCount != null)
-            {
-                ctrl_SynthesisInputCount.Value = Convert.ToDouble(_currentData.SynthesisInputCount, CultureInfo.InvariantCulture);
-            }
-        }
-        {
-            var ctrl_PopulationCapBonus = FindNodeByName<SpinBox>(this, "Spin_PopulationCapBonus");
-            if (ctrl_PopulationCapBonus != null)
-            {
-                ctrl_PopulationCapBonus.Value = Convert.ToDouble(_currentData.PopulationCapBonus, CultureInfo.InvariantCulture);
-            }
-        }
-        {
-            var ctrl_TowerSupportCapacity = FindNodeByName<SpinBox>(this, "Spin_TowerSupportCapacity");
-            if (ctrl_TowerSupportCapacity != null)
-            {
-                ctrl_TowerSupportCapacity.Value = Convert.ToDouble(_currentData.TowerSupportCapacity, CultureInfo.InvariantCulture);
-            }
-        }
-        {
-            var ctrl_TowerSupportCost = FindNodeByName<SpinBox>(this, "Spin_TowerSupportCost");
-            if (ctrl_TowerSupportCost != null)
-            {
-                ctrl_TowerSupportCost.Value = Convert.ToDouble(_currentData.TowerSupportCost, CultureInfo.InvariantCulture);
-            }
-        }
-        {
-            var ctrl_RequiresResourceNode = FindNodeByName<CheckBox>(this, "Chk_RequiresResourceNode");
-            if (ctrl_RequiresResourceNode != null)
-            {
-                ctrl_RequiresResourceNode.ButtonPressed = _currentData.RequiresResourceNode;
-            }
-        }
-        {
-            var ctrl_ExtractionSpeedMultiplier = FindNodeByName<SpinBox>(this, "Spin_ExtractionSpeedMultiplier");
-            if (ctrl_ExtractionSpeedMultiplier != null)
-            {
-                ctrl_ExtractionSpeedMultiplier.Value = Convert.ToDouble(_currentData.ExtractionSpeedMultiplier, CultureInfo.InvariantCulture);
-            }
-        }
-        {
-            var ctrl_IsPassableForAllies = FindNodeByName<CheckBox>(this, "Chk_IsPassableForAllies");
-            if (ctrl_IsPassableForAllies != null)
-            {
-                ctrl_IsPassableForAllies.ButtonPressed = _currentData.IsPassableForAllies;
-            }
-        }
-        {
-            var ctrl_SupportRadius = FindNodeByName<SpinBox>(this, "Spin_SupportRadius");
-            if (ctrl_SupportRadius != null)
-            {
-                ctrl_SupportRadius.Value = Convert.ToDouble(_currentData.SupportRadius, CultureInfo.InvariantCulture);
-            }
-        }
-        {
-            var ctrl_HealOrRepairPerSecond = FindNodeByName<SpinBox>(this, "Spin_HealOrRepairPerSecond");
-            if (ctrl_HealOrRepairPerSecond != null)
-            {
-                ctrl_HealOrRepairPerSecond.Value = Convert.ToDouble(_currentData.HealOrRepairPerSecond, CultureInfo.InvariantCulture);
+                ctrl_idProjectile.Value = Convert.ToDouble(_currentData.idProjectile, CultureInfo.InvariantCulture);
             }
         }
         {
@@ -212,233 +121,260 @@ public partial class WindowCustomCharacter : Window
                 ctrl_name.Text = _currentData.name?.ToString() ?? string.Empty;
             }
         }
-        ClearRows_ConstructionCost();
-        if (_currentData.ConstructionCost != null)
         {
-            foreach (var item in _currentData.ConstructionCost)
-                AddRow_ConstructionCost(item);
+            var ctrl_unitMoveData_radiusMove = FindNodeByName<SpinBox>(this, "Spin_unitMoveData_radiusMove");
+            if (ctrl_unitMoveData_radiusMove != null)
+            {
+                ctrl_unitMoveData_radiusMove.Value = Convert.ToDouble(_currentData.unitMoveData.radiusMove, CultureInfo.InvariantCulture);
+            }
+            var ctrl_unitMoveData_radiusSearch = FindNodeByName<SpinBox>(this, "Spin_unitMoveData_radiusSearch");
+            if (ctrl_unitMoveData_radiusSearch != null)
+            {
+                ctrl_unitMoveData_radiusSearch.Value = Convert.ToDouble(_currentData.unitMoveData.radiusSearch, CultureInfo.InvariantCulture);
+            }
         }
-        ClearRows_OperationCost();
-        if (_currentData.OperationCost != null)
         {
-            foreach (var item in _currentData.OperationCost)
-                AddRow_OperationCost(item);
+            var ctrl_BuilderConfig_BuildSpeedMultiplier = FindNodeByName<SpinBox>(this, "Spin_BuilderConfig_BuildSpeedMultiplier");
+            if (ctrl_BuilderConfig_BuildSpeedMultiplier != null)
+            {
+                ctrl_BuilderConfig_BuildSpeedMultiplier.Value = Convert.ToDouble(_currentData.BuilderConfig.BuildSpeedMultiplier, CultureInfo.InvariantCulture);
+            }
+            var ctrl_BuilderConfig_BuildRange = FindNodeByName<SpinBox>(this, "Spin_BuilderConfig_BuildRange");
+            if (ctrl_BuilderConfig_BuildRange != null)
+            {
+                ctrl_BuilderConfig_BuildRange.Value = Convert.ToDouble(_currentData.BuilderConfig.BuildRange, CultureInfo.InvariantCulture);
+            }
         }
-        ClearRows_Outputs();
-        if (_currentData.Outputs != null)
         {
-            foreach (var item in _currentData.Outputs)
-                AddRow_Outputs(item);
+            var ctrl_WarriorConfig_MeleeRange = FindNodeByName<SpinBox>(this, "Spin_WarriorConfig_MeleeRange");
+            if (ctrl_WarriorConfig_MeleeRange != null)
+            {
+                ctrl_WarriorConfig_MeleeRange.Value = Convert.ToDouble(_currentData.WarriorConfig.MeleeRange, CultureInfo.InvariantCulture);
+            }
+            var ctrl_WarriorConfig_AttackCooldown = FindNodeByName<SpinBox>(this, "Spin_WarriorConfig_AttackCooldown");
+            if (ctrl_WarriorConfig_AttackCooldown != null)
+            {
+                ctrl_WarriorConfig_AttackCooldown.Value = Convert.ToDouble(_currentData.WarriorConfig.AttackCooldown, CultureInfo.InvariantCulture);
+            }
         }
-        ClearRows_StorageRules();
-        if (_currentData.StorageRules != null)
         {
-            foreach (var item in _currentData.StorageRules)
-                AddRow_StorageRules(item);
+            var ctrl_ArcherConfig_ProjectileId = FindNodeByName<SpinBox>(this, "Spin_ArcherConfig_ProjectileId");
+            if (ctrl_ArcherConfig_ProjectileId != null)
+            {
+                ctrl_ArcherConfig_ProjectileId.Value = Convert.ToDouble(_currentData.ArcherConfig.ProjectileId, CultureInfo.InvariantCulture);
+            }
+            var ctrl_ArcherConfig_AttackRange = FindNodeByName<SpinBox>(this, "Spin_ArcherConfig_AttackRange");
+            if (ctrl_ArcherConfig_AttackRange != null)
+            {
+                ctrl_ArcherConfig_AttackRange.Value = Convert.ToDouble(_currentData.ArcherConfig.AttackRange, CultureInfo.InvariantCulture);
+            }
+            var ctrl_ArcherConfig_MinAttackRange = FindNodeByName<SpinBox>(this, "Spin_ArcherConfig_MinAttackRange");
+            if (ctrl_ArcherConfig_MinAttackRange != null)
+            {
+                ctrl_ArcherConfig_MinAttackRange.Value = Convert.ToDouble(_currentData.ArcherConfig.MinAttackRange, CultureInfo.InvariantCulture);
+            }
         }
-        ClearRows_AttackPowers();
-        if (_currentData.AttackPowers != null)
         {
-            foreach (var item in _currentData.AttackPowers)
-                AddRow_AttackPowers(item);
+            var ctrl_GathererConfig_CarryCapacity = FindNodeByName<SpinBox>(this, "Spin_GathererConfig_CarryCapacity");
+            if (ctrl_GathererConfig_CarryCapacity != null)
+            {
+                ctrl_GathererConfig_CarryCapacity.Value = Convert.ToDouble(_currentData.GathererConfig.CarryCapacity, CultureInfo.InvariantCulture);
+            }
+            var ctrl_GathererConfig_GatherSpeedMultiplier = FindNodeByName<SpinBox>(this, "Spin_GathererConfig_GatherSpeedMultiplier");
+            if (ctrl_GathererConfig_GatherSpeedMultiplier != null)
+            {
+                ctrl_GathererConfig_GatherSpeedMultiplier.Value = Convert.ToDouble(_currentData.GathererConfig.GatherSpeedMultiplier, CultureInfo.InvariantCulture);
+            }
+            var ctrl_GathererConfig_GatherRange = FindNodeByName<SpinBox>(this, "Spin_GathererConfig_GatherRange");
+            if (ctrl_GathererConfig_GatherRange != null)
+            {
+                ctrl_GathererConfig_GatherRange.Value = Convert.ToDouble(_currentData.GathererConfig.GatherRange, CultureInfo.InvariantCulture);
+            }
         }
-        ClearRows_DefensePowers();
-        if (_currentData.DefensePowers != null)
+        ClearRows_bonusDataArray();
+        if (_currentData.bonusDataArray != null)
         {
-            foreach (var item in _currentData.DefensePowers)
-                AddRow_DefensePowers(item);
+            foreach (var item in _currentData.bonusDataArray)
+                AddRow_bonusDataArray(item);
         }
-        ClearRows_BonusPowers();
-        if (_currentData.BonusPowers != null)
+        ClearRows_damageDataArray();
+        if (_currentData.damageDataArray != null)
         {
-            foreach (var item in _currentData.BonusPowers)
-                AddRow_BonusPowers(item);
+            foreach (var item in _currentData.damageDataArray)
+                AddRow_damageDataArray(item);
         }
-        ClearRows_AllowedResourceNodeIds();
-        if (_currentData.AllowedResourceNodeIds != null)
+        ClearRows_defenseDataArray();
+        if (_currentData.defenseDataArray != null)
         {
-            foreach (var item in _currentData.AllowedResourceNodeIds)
-                AddRow_AllowedResourceNodeIds(item);
+            foreach (var item in _currentData.defenseDataArray)
+                AddRow_defenseDataArray(item);
+        }
+        ClearRows_statsDataArray();
+        if (_currentData.statsDataArray != null)
+        {
+            foreach (var item in _currentData.statsDataArray)
+                AddRow_statsDataArray(item);
         }
         RefreshTabVisibility();
     }
 
-    public GodotEcsArch.sources.WindowsDataBase.Building.DataBase.BuildingData SaveData()
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Recolecta los valores de la interfaz en GodotEcsArch.sources.WindowsDataBase.CharacterCreator.DataBase.CharacterModelBaseData y persiste en DataBaseManager.
+    /// </summary>
+    public GodotEcsArch.sources.WindowsDataBase.CharacterCreator.DataBase.CharacterModelBaseData SaveData() // Generado de forma automatica
     {
-        _currentData ??= new GodotEcsArch.sources.WindowsDataBase.Building.DataBase.BuildingData();
+        _currentData ??= new GodotEcsArch.sources.WindowsDataBase.CharacterCreator.DataBase.CharacterModelBaseData();
         {
-            var ctrl_IdTileSpriteNormal = FindNodeByName<SpinBox>(this, "Spin_IdTileSpriteNormal");
-            if (ctrl_IdTileSpriteNormal != null)
-                _currentData.IdTileSpriteNormal = (long)Math.Round(ctrl_IdTileSpriteNormal.Value);
+            var ctrl_description = FindNodeByName<LineEdit>(this, "Input_description");
+            if (ctrl_description != null)
+                _currentData.description = ctrl_description.Text;
         }
         {
-            var ctrl_IdTileSpriteDestruccion = FindNodeByName<SpinBox>(this, "Spin_IdTileSpriteDestruccion");
-            if (ctrl_IdTileSpriteDestruccion != null)
-                _currentData.IdTileSpriteDestruccion = (long)Math.Round(ctrl_IdTileSpriteDestruccion.Value);
+            var ctrl_idTileSpriteData = FindNodeByName<SpinBox>(this, "Spin_idTileSpriteData");
+            if (ctrl_idTileSpriteData != null)
+                _currentData.idTileSpriteData = (long)Math.Round(ctrl_idTileSpriteData.Value);
         }
         {
-            var ctrl_IdTileSpriteConstruccion = FindNodeByName<SpinBox>(this, "Spin_IdTileSpriteConstruccion");
-            if (ctrl_IdTileSpriteConstruccion != null)
-                _currentData.IdTileSpriteConstruccion = (long)Math.Round(ctrl_IdTileSpriteConstruccion.Value);
+            var ctrl_unitDirectionType = FindNodeByName<OptionButton>(this, "Opt_unitDirectionType");
+            if (ctrl_unitDirectionType != null)
+                _currentData.unitDirectionType = (UnitDirectionType)ctrl_unitDirectionType.GetSelectedId();
         }
         {
-            var ctrl_IdBuildingUpgrade = FindNodeByName<SpinBox>(this, "Spin_IdBuildingUpgrade");
-            if (ctrl_IdBuildingUpgrade != null)
-                _currentData.IdBuildingUpgrade = (long)Math.Round(ctrl_IdBuildingUpgrade.Value);
+            var ctrl_colorBase = FindNodeByName<LineEdit>(this, "Input_colorBase");
+            if (ctrl_colorBase != null)
+                _currentData.colorBase = ctrl_colorBase.Text;
         }
         {
-            var ctrl_Level = FindNodeByName<SpinBox>(this, "Spin_Level");
-            if (ctrl_Level != null)
-                _currentData.Level = (int)Math.Round(ctrl_Level.Value);
+            var ctrl_scale = FindNodeByName<SpinBox>(this, "Spin_scale");
+            if (ctrl_scale != null)
+                _currentData.scale = (float)ctrl_scale.Value;
         }
         {
-            var ctrl_Description = FindNodeByName<LineEdit>(this, "Input_Description");
-            if (ctrl_Description != null)
-                _currentData.Description = ctrl_Description.Text;
+            var ctrl_isPersist = FindNodeByName<CheckBox>(this, "Chk_isPersist");
+            if (ctrl_isPersist != null)
+                _currentData.isPersist = ctrl_isPersist.ButtonPressed;
         }
         {
-            var ctrl_BuildingType = FindNodeByName<OptionButton>(this, "Opt_BuildingType");
-            if (ctrl_BuildingType != null)
-                _currentData.BuildingType = (GodotEcsArch.sources.WindowsDataBase.Building.DataBase.BuildingType)ctrl_BuildingType.GetSelectedId();
+            var ctrl_characterType = FindNodeByName<OptionButton>(this, "Opt_characterType");
+            if (ctrl_characterType != null)
+                _currentData.characterType = (CharacterType)ctrl_characterType.GetSelectedId();
         }
         {
-            var ctrl_TimeToBuild = FindNodeByName<SpinBox>(this, "Spin_TimeToBuild");
-            if (ctrl_TimeToBuild != null)
-                _currentData.TimeToBuild = (float)ctrl_TimeToBuild.Value;
+            var ctrl_unitRoleType = FindNodeByName<OptionButton>(this, "Opt_unitRoleType");
+            if (ctrl_unitRoleType != null)
+                _currentData.unitRoleType = (GodotEcsArch.sources.WindowsDataBase.CharacterCreator.DataBase.UnitRoleType)ctrl_unitRoleType.GetSelectedId();
         }
         {
-            var ctrl_MaxHealth = FindNodeByName<SpinBox>(this, "Spin_MaxHealth");
-            if (ctrl_MaxHealth != null)
-                _currentData.MaxHealth = (int)Math.Round(ctrl_MaxHealth.Value);
+            var ctrl_characterBehaviorType = FindNodeByName<OptionButton>(this, "Opt_characterBehaviorType");
+            if (ctrl_characterBehaviorType != null)
+                _currentData.characterBehaviorType = (BehaviorType)ctrl_characterBehaviorType.GetSelectedId();
         }
         {
-            var ctrl_IdProjectile = FindNodeByName<SpinBox>(this, "Spin_IdProjectile");
-            if (ctrl_IdProjectile != null)
-                _currentData.IdProjectile = (int)Math.Round(ctrl_IdProjectile.Value);
+            var ctrl_unitType = FindNodeByName<OptionButton>(this, "Opt_unitType");
+            if (ctrl_unitType != null)
+                _currentData.unitType = (UnitType)ctrl_unitType.GetSelectedId();
         }
         {
-            var ctrl_AttackRange = FindNodeByName<SpinBox>(this, "Spin_AttackRange");
-            if (ctrl_AttackRange != null)
-                _currentData.AttackRange = (float)ctrl_AttackRange.Value;
+            var ctrl_unitMoveType = FindNodeByName<OptionButton>(this, "Opt_unitMoveType");
+            if (ctrl_unitMoveType != null)
+                _currentData.unitMoveType = (UnitMoveType)ctrl_unitMoveType.GetSelectedId();
         }
         {
-            var ctrl_AttackCooldown = FindNodeByName<SpinBox>(this, "Spin_AttackCooldown");
-            if (ctrl_AttackCooldown != null)
-                _currentData.AttackCooldown = (float)ctrl_AttackCooldown.Value;
+            var ctrl_unitAttackType = FindNodeByName<OptionButton>(this, "Opt_unitAttackType");
+            if (ctrl_unitAttackType != null)
+                _currentData.unitAttackType = (UnitAttackType)ctrl_unitAttackType.GetSelectedId();
         }
         {
-            var ctrl_TerritoryRadius = FindNodeByName<SpinBox>(this, "Spin_TerritoryRadius");
-            if (ctrl_TerritoryRadius != null)
-                _currentData.TerritoryRadius = (float)ctrl_TerritoryRadius.Value;
-        }
-        {
-            var ctrl_VisionRadius = FindNodeByName<SpinBox>(this, "Spin_VisionRadius");
-            if (ctrl_VisionRadius != null)
-                _currentData.VisionRadius = (float)ctrl_VisionRadius.Value;
-        }
-        {
-            var ctrl_RequiresTerritoryConnection = FindNodeByName<CheckBox>(this, "Chk_RequiresTerritoryConnection");
-            if (ctrl_RequiresTerritoryConnection != null)
-                _currentData.RequiresTerritoryConnection = ctrl_RequiresTerritoryConnection.ButtonPressed;
-        }
-        {
-            var ctrl_BlueprintId = FindNodeByName<SpinBox>(this, "Spin_BlueprintId");
-            if (ctrl_BlueprintId != null)
-                _currentData.BlueprintId = (long)Math.Round(ctrl_BlueprintId.Value);
-        }
-        {
-            var ctrl_MasteryRequired = FindNodeByName<SpinBox>(this, "Spin_MasteryRequired");
-            if (ctrl_MasteryRequired != null)
-                _currentData.MasteryRequired = (int)Math.Round(ctrl_MasteryRequired.Value);
-        }
-        {
-            var ctrl_SynthesisInputCount = FindNodeByName<SpinBox>(this, "Spin_SynthesisInputCount");
-            if (ctrl_SynthesisInputCount != null)
-                _currentData.SynthesisInputCount = (int)Math.Round(ctrl_SynthesisInputCount.Value);
-        }
-        {
-            var ctrl_PopulationCapBonus = FindNodeByName<SpinBox>(this, "Spin_PopulationCapBonus");
-            if (ctrl_PopulationCapBonus != null)
-                _currentData.PopulationCapBonus = (int)Math.Round(ctrl_PopulationCapBonus.Value);
-        }
-        {
-            var ctrl_TowerSupportCapacity = FindNodeByName<SpinBox>(this, "Spin_TowerSupportCapacity");
-            if (ctrl_TowerSupportCapacity != null)
-                _currentData.TowerSupportCapacity = (int)Math.Round(ctrl_TowerSupportCapacity.Value);
-        }
-        {
-            var ctrl_TowerSupportCost = FindNodeByName<SpinBox>(this, "Spin_TowerSupportCost");
-            if (ctrl_TowerSupportCost != null)
-                _currentData.TowerSupportCost = (int)Math.Round(ctrl_TowerSupportCost.Value);
-        }
-        {
-            var ctrl_RequiresResourceNode = FindNodeByName<CheckBox>(this, "Chk_RequiresResourceNode");
-            if (ctrl_RequiresResourceNode != null)
-                _currentData.RequiresResourceNode = ctrl_RequiresResourceNode.ButtonPressed;
-        }
-        {
-            var ctrl_ExtractionSpeedMultiplier = FindNodeByName<SpinBox>(this, "Spin_ExtractionSpeedMultiplier");
-            if (ctrl_ExtractionSpeedMultiplier != null)
-                _currentData.ExtractionSpeedMultiplier = (float)ctrl_ExtractionSpeedMultiplier.Value;
-        }
-        {
-            var ctrl_IsPassableForAllies = FindNodeByName<CheckBox>(this, "Chk_IsPassableForAllies");
-            if (ctrl_IsPassableForAllies != null)
-                _currentData.IsPassableForAllies = ctrl_IsPassableForAllies.ButtonPressed;
-        }
-        {
-            var ctrl_SupportRadius = FindNodeByName<SpinBox>(this, "Spin_SupportRadius");
-            if (ctrl_SupportRadius != null)
-                _currentData.SupportRadius = (float)ctrl_SupportRadius.Value;
-        }
-        {
-            var ctrl_HealOrRepairPerSecond = FindNodeByName<SpinBox>(this, "Spin_HealOrRepairPerSecond");
-            if (ctrl_HealOrRepairPerSecond != null)
-                _currentData.HealOrRepairPerSecond = (float)ctrl_HealOrRepairPerSecond.Value;
+            var ctrl_idProjectile = FindNodeByName<SpinBox>(this, "Spin_idProjectile");
+            if (ctrl_idProjectile != null)
+                _currentData.idProjectile = (int)Math.Round(ctrl_idProjectile.Value);
         }
         {
             var ctrl_name = FindNodeByName<LineEdit>(this, "Input_name");
             if (ctrl_name != null)
                 _currentData.name = ctrl_name.Text;
         }
-        _currentData.ConstructionCost = Collect_ConstructionCost();
-        _currentData.OperationCost = Collect_OperationCost();
-        _currentData.Outputs = Collect_Outputs();
-        _currentData.StorageRules = Collect_StorageRules();
-        _currentData.AttackPowers = Collect_AttackPowers();
-        _currentData.DefensePowers = Collect_DefensePowers();
-        _currentData.BonusPowers = Collect_BonusPowers();
-        _currentData.AllowedResourceNodeIds = Collect_AllowedResourceNodeIds();
+        {
+            var nestedVal = _currentData.unitMoveData;
+            var ctrl_unitMoveData_radiusMove = FindNodeByName<SpinBox>(this, "Spin_unitMoveData_radiusMove");
+            if (ctrl_unitMoveData_radiusMove != null)
+                nestedVal.radiusMove = (float)ctrl_unitMoveData_radiusMove.Value;
+            var ctrl_unitMoveData_radiusSearch = FindNodeByName<SpinBox>(this, "Spin_unitMoveData_radiusSearch");
+            if (ctrl_unitMoveData_radiusSearch != null)
+                nestedVal.radiusSearch = (float)ctrl_unitMoveData_radiusSearch.Value;
+            _currentData.unitMoveData = nestedVal;
+        }
+        {
+            var nestedVal = _currentData.BuilderConfig;
+            var ctrl_BuilderConfig_BuildSpeedMultiplier = FindNodeByName<SpinBox>(this, "Spin_BuilderConfig_BuildSpeedMultiplier");
+            if (ctrl_BuilderConfig_BuildSpeedMultiplier != null)
+                nestedVal.BuildSpeedMultiplier = (float)ctrl_BuilderConfig_BuildSpeedMultiplier.Value;
+            var ctrl_BuilderConfig_BuildRange = FindNodeByName<SpinBox>(this, "Spin_BuilderConfig_BuildRange");
+            if (ctrl_BuilderConfig_BuildRange != null)
+                nestedVal.BuildRange = (float)ctrl_BuilderConfig_BuildRange.Value;
+            _currentData.BuilderConfig = nestedVal;
+        }
+        {
+            var nestedVal = _currentData.WarriorConfig;
+            var ctrl_WarriorConfig_MeleeRange = FindNodeByName<SpinBox>(this, "Spin_WarriorConfig_MeleeRange");
+            if (ctrl_WarriorConfig_MeleeRange != null)
+                nestedVal.MeleeRange = (float)ctrl_WarriorConfig_MeleeRange.Value;
+            var ctrl_WarriorConfig_AttackCooldown = FindNodeByName<SpinBox>(this, "Spin_WarriorConfig_AttackCooldown");
+            if (ctrl_WarriorConfig_AttackCooldown != null)
+                nestedVal.AttackCooldown = (float)ctrl_WarriorConfig_AttackCooldown.Value;
+            _currentData.WarriorConfig = nestedVal;
+        }
+        {
+            var nestedVal = _currentData.ArcherConfig;
+            var ctrl_ArcherConfig_ProjectileId = FindNodeByName<SpinBox>(this, "Spin_ArcherConfig_ProjectileId");
+            if (ctrl_ArcherConfig_ProjectileId != null)
+                nestedVal.ProjectileId = (int)Math.Round(ctrl_ArcherConfig_ProjectileId.Value);
+            var ctrl_ArcherConfig_AttackRange = FindNodeByName<SpinBox>(this, "Spin_ArcherConfig_AttackRange");
+            if (ctrl_ArcherConfig_AttackRange != null)
+                nestedVal.AttackRange = (float)ctrl_ArcherConfig_AttackRange.Value;
+            var ctrl_ArcherConfig_MinAttackRange = FindNodeByName<SpinBox>(this, "Spin_ArcherConfig_MinAttackRange");
+            if (ctrl_ArcherConfig_MinAttackRange != null)
+                nestedVal.MinAttackRange = (float)ctrl_ArcherConfig_MinAttackRange.Value;
+            _currentData.ArcherConfig = nestedVal;
+        }
+        {
+            var nestedVal = _currentData.GathererConfig;
+            var ctrl_GathererConfig_CarryCapacity = FindNodeByName<SpinBox>(this, "Spin_GathererConfig_CarryCapacity");
+            if (ctrl_GathererConfig_CarryCapacity != null)
+                nestedVal.CarryCapacity = (int)Math.Round(ctrl_GathererConfig_CarryCapacity.Value);
+            var ctrl_GathererConfig_GatherSpeedMultiplier = FindNodeByName<SpinBox>(this, "Spin_GathererConfig_GatherSpeedMultiplier");
+            if (ctrl_GathererConfig_GatherSpeedMultiplier != null)
+                nestedVal.GatherSpeedMultiplier = (float)ctrl_GathererConfig_GatherSpeedMultiplier.Value;
+            var ctrl_GathererConfig_GatherRange = FindNodeByName<SpinBox>(this, "Spin_GathererConfig_GatherRange");
+            if (ctrl_GathererConfig_GatherRange != null)
+                nestedVal.GatherRange = (float)ctrl_GathererConfig_GatherRange.Value;
+            _currentData.GathererConfig = nestedVal;
+        }
+        _currentData.bonusDataArray = Collect_bonusDataArray().ToArray();
+        _currentData.damageDataArray = Collect_damageDataArray().ToArray();
+        _currentData.defenseDataArray = Collect_defenseDataArray().ToArray();
+        _currentData.statsDataArray = Collect_statsDataArray().ToArray();
         DataBaseManager.Instance.InsertUpdate(_currentData);
         return _currentData;
     }
 
-    public void InitializeListAddButtons()
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Conecta los botones de agregar elementos en listas y los botones de guardar/eliminar.
+    /// </summary>
+    public void InitializeListAddButtons() // Generado de forma automatica
     {
-        var btnAdd_ConstructionCost = FindNodeByName<Button>(this, "BtnAdd_ConstructionCost");
-        if (btnAdd_ConstructionCost != null)
-            btnAdd_ConstructionCost.Pressed += OnAdd_ConstructionCost;
-        var btnAdd_OperationCost = FindNodeByName<Button>(this, "BtnAdd_OperationCost");
-        if (btnAdd_OperationCost != null)
-            btnAdd_OperationCost.Pressed += OnAdd_OperationCost;
-        var btnAdd_Outputs = FindNodeByName<Button>(this, "BtnAdd_Outputs");
-        if (btnAdd_Outputs != null)
-            btnAdd_Outputs.Pressed += OnAdd_Outputs;
-        var btnAdd_StorageRules = FindNodeByName<Button>(this, "BtnAdd_StorageRules");
-        if (btnAdd_StorageRules != null)
-            btnAdd_StorageRules.Pressed += OnAdd_StorageRules;
-        var btnAdd_AttackPowers = FindNodeByName<Button>(this, "BtnAdd_AttackPowers");
-        if (btnAdd_AttackPowers != null)
-            btnAdd_AttackPowers.Pressed += OnAdd_AttackPowers;
-        var btnAdd_DefensePowers = FindNodeByName<Button>(this, "BtnAdd_DefensePowers");
-        if (btnAdd_DefensePowers != null)
-            btnAdd_DefensePowers.Pressed += OnAdd_DefensePowers;
-        var btnAdd_BonusPowers = FindNodeByName<Button>(this, "BtnAdd_BonusPowers");
-        if (btnAdd_BonusPowers != null)
-            btnAdd_BonusPowers.Pressed += OnAdd_BonusPowers;
-        var btnAdd_AllowedResourceNodeIds = FindNodeByName<Button>(this, "BtnAdd_AllowedResourceNodeIds");
-        if (btnAdd_AllowedResourceNodeIds != null)
-            btnAdd_AllowedResourceNodeIds.Pressed += OnAdd_AllowedResourceNodeIds;
+        var btnAdd_bonusDataArray = FindNodeByName<Button>(this, "BtnAdd_bonusDataArray");
+        if (btnAdd_bonusDataArray != null)
+            btnAdd_bonusDataArray.Pressed += OnAdd_bonusDataArray;
+        var btnAdd_damageDataArray = FindNodeByName<Button>(this, "BtnAdd_damageDataArray");
+        if (btnAdd_damageDataArray != null)
+            btnAdd_damageDataArray.Pressed += OnAdd_damageDataArray;
+        var btnAdd_defenseDataArray = FindNodeByName<Button>(this, "BtnAdd_defenseDataArray");
+        if (btnAdd_defenseDataArray != null)
+            btnAdd_defenseDataArray.Pressed += OnAdd_defenseDataArray;
+        var btnAdd_statsDataArray = FindNodeByName<Button>(this, "BtnAdd_statsDataArray");
+        if (btnAdd_statsDataArray != null)
+            btnAdd_statsDataArray.Pressed += OnAdd_statsDataArray;
 
         var btnSaveForm = FindNodeByName<Button>(this, "BtnSaveForm");
         if (btnSaveForm != null)
@@ -449,72 +385,190 @@ public partial class WindowCustomCharacter : Window
             btnDeleteForm.Pressed += OnDeleteFormPressed;
     }
 
-    private void OnSaveFormPressed()
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Maneja el evento de guardado del formulario y emite DataSaved.
+    /// </summary>
+    private void OnSaveFormPressed() // Generado de forma automatica
     {
         var saved = SaveData();
         DataSaved?.Invoke(saved);
     }
 
-    private void OnDeleteFormPressed()
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Maneja el borrado del registro actual en base de datos, limpia el formulario y emite DataDeleted.
+    /// </summary>
+    private void OnDeleteFormPressed() // Generado de forma automatica
     {
         if (_currentData != null)
         {
             if (_currentData.id != 0)
-                DataBaseManager.Instance.RemoveDirectById<GodotEcsArch.sources.WindowsDataBase.Building.DataBase.BuildingData>(_currentData.id);
+                DataBaseManager.Instance.RemoveDirectById<GodotEcsArch.sources.WindowsDataBase.CharacterCreator.DataBase.CharacterModelBaseData>(_currentData.id);
             var deleted = _currentData;
-            SetData(new GodotEcsArch.sources.WindowsDataBase.Building.DataBase.BuildingData());
+            SetData(new GodotEcsArch.sources.WindowsDataBase.CharacterCreator.DataBase.CharacterModelBaseData());
             DataDeleted?.Invoke(deleted);
         }
     }
 
-    public void InitializeTabVisibility()
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Suscribe los controles controladores de condiciones y refresca la visibilidad inicial.
+    /// </summary>
+    public void InitializeTabVisibility() // Generado de forma automatica
     {
-        var opt_BuildingType = FindNodeByName<OptionButton>(this, "Opt_BuildingType");
-        if (opt_BuildingType != null)
-            opt_BuildingType.ItemSelected += OnConditionChanged_BuildingType;
+        var opt_characterType = FindNodeByName<OptionButton>(this, "Opt_characterType");
+        if (opt_characterType != null)
+            opt_characterType.ItemSelected += OnConditionChanged_characterType;
+        var opt_unitRoleType = FindNodeByName<OptionButton>(this, "Opt_unitRoleType");
+        if (opt_unitRoleType != null)
+            opt_unitRoleType.ItemSelected += OnConditionChanged_unitRoleType;
         RefreshTabVisibility();
     }
 
-    private void OnConditionChanged_BuildingType(long _) => RefreshTabVisibility();
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Actualiza visibilidad cuando cambia el enum 'characterType'.
+    /// </summary>
+    private void OnConditionChanged_characterType(long _) => RefreshTabVisibility(); // Generado de forma automatica
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Actualiza visibilidad cuando cambia el enum 'unitRoleType'.
+    /// </summary>
+    private void OnConditionChanged_unitRoleType(long _) => RefreshTabVisibility(); // Generado de forma automatica
 
-    public void RefreshTabVisibility()
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Evalúa las reglas ShowWhenProperty de pestañas y delega RefreshFieldVisibility().
+    /// </summary>
+    public void RefreshTabVisibility() // Generado de forma automatica
     {
         var tabs = FindFirst<TabContainer>(this);
-        if (tabs == null) return;
-        int tabCount = tabs.GetTabCount();
-        for (int i = 0; i < tabCount; i++)
-            tabs.SetTabHidden(i, false);
+        if (tabs != null)
         {
-            int tabIdx = FindTabIndexByNodeName(tabs, "Combate Y Salud");
-            if (tabIdx >= 0)
+            int tabCount = tabs.GetTabCount();
+            for (int i = 0; i < tabCount; i++)
+                tabs.SetTabHidden(i, false);
             {
-                bool visible = false;
+                int tabIdx = FindTabIndexByNodeName(tabs, "Personaje Principal");
+                if (tabIdx >= 0)
                 {
-                    var opt = FindNodeByName<OptionButton>(this, "Opt_BuildingType");
-                    if (opt != null && opt.Selected >= 0)
+                    bool visible = false;
                     {
-                        long currentVal = opt.GetSelectedId();
-                        long[] allowed = new long[] { 9L };
-                        if (Array.IndexOf(allowed, currentVal) >= 0) visible = true;
+                        var opt = FindNodeByName<OptionButton>(this, "Opt_characterType");
+                        if (opt != null && opt.Selected >= 0)
+                        {
+                            long currentVal = opt.GetItemId(opt.Selected);
+                            long[] allowed = new long[] { 0L };
+                            if (Array.IndexOf(allowed, currentVal) >= 0) visible = true;
+                        }
+                    }
+                    tabs.SetTabHidden(tabIdx, !visible);
+                }
+            }
+            {
+                int tabIdx = FindTabIndexByNodeName(tabs, "Constructor");
+                if (tabIdx >= 0)
+                {
+                    bool visible = false;
+                    {
+                        var opt = FindNodeByName<OptionButton>(this, "Opt_unitRoleType");
+                        if (opt != null && opt.Selected >= 0)
+                        {
+                            long currentVal = opt.GetItemId(opt.Selected);
+                            long[] allowed = new long[] { 1L };
+                            if (Array.IndexOf(allowed, currentVal) >= 0) visible = true;
+                        }
+                    }
+                    tabs.SetTabHidden(tabIdx, !visible);
+                }
+            }
+            {
+                int tabIdx = FindTabIndexByNodeName(tabs, "Guerrero");
+                if (tabIdx >= 0)
+                {
+                    bool visible = false;
+                    {
+                        var opt = FindNodeByName<OptionButton>(this, "Opt_unitRoleType");
+                        if (opt != null && opt.Selected >= 0)
+                        {
+                            long currentVal = opt.GetItemId(opt.Selected);
+                            long[] allowed = new long[] { 2L };
+                            if (Array.IndexOf(allowed, currentVal) >= 0) visible = true;
+                        }
+                    }
+                    tabs.SetTabHidden(tabIdx, !visible);
+                }
+            }
+            {
+                int tabIdx = FindTabIndexByNodeName(tabs, "Arquero");
+                if (tabIdx >= 0)
+                {
+                    bool visible = false;
+                    {
+                        var opt = FindNodeByName<OptionButton>(this, "Opt_unitRoleType");
+                        if (opt != null && opt.Selected >= 0)
+                        {
+                            long currentVal = opt.GetItemId(opt.Selected);
+                            long[] allowed = new long[] { 3L };
+                            if (Array.IndexOf(allowed, currentVal) >= 0) visible = true;
+                        }
+                    }
+                    tabs.SetTabHidden(tabIdx, !visible);
+                }
+            }
+            {
+                int tabIdx = FindTabIndexByNodeName(tabs, "Recolector");
+                if (tabIdx >= 0)
+                {
+                    bool visible = false;
+                    {
+                        var opt = FindNodeByName<OptionButton>(this, "Opt_unitRoleType");
+                        if (opt != null && opt.Selected >= 0)
+                        {
+                            long currentVal = opt.GetItemId(opt.Selected);
+                            long[] allowed = new long[] { 4L };
+                            if (Array.IndexOf(allowed, currentVal) >= 0) visible = true;
+                        }
+                    }
+                    tabs.SetTabHidden(tabIdx, !visible);
+                }
+            }
+            if (tabs.CurrentTab >= 0 && tabs.CurrentTab < tabCount && tabs.IsTabHidden(tabs.CurrentTab))
+            {
+                for (int i = 0; i < tabCount; i++)
+                {
+                    if (!tabs.IsTabHidden(i))
+                    {
+                        tabs.CurrentTab = i;
+                        break;
                     }
                 }
-                tabs.SetTabHidden(tabIdx, !visible);
             }
         }
-        if (tabs.CurrentTab >= 0 && tabs.CurrentTab < tabCount && tabs.IsTabHidden(tabs.CurrentTab))
+
+        RefreshFieldVisibility();
+    }
+
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Evalúa las reglas VisibleWhenProperty para mostrar u ocultar campos o bloques individuales.
+    /// </summary>
+    public void RefreshFieldVisibility() // Generado de forma automatica
+    {
         {
-            for (int i = 0; i < tabCount; i++)
+            bool visible = false;
+            var optCtrl = FindNodeByName<OptionButton>(this, "Opt_characterType");
+            if (optCtrl != null && optCtrl.Selected >= 0)
             {
-                if (!tabs.IsTabHidden(i))
-                {
-                    tabs.CurrentTab = i;
-                    break;
-                }
+                long currentVal = optCtrl.GetItemId(optCtrl.Selected);
+                long[] allowed = new long[] { 3L, 2L };
+                visible = Array.IndexOf(allowed, currentVal) >= 0;
             }
+            var lblTarget = FindNodeByName<Label>(this, "Lbl_unitRoleType");
+            var ctrlTarget = FindNodeByName<OptionButton>(this, "Opt_unitRoleType");
+            if (lblTarget != null) lblTarget.Visible = visible;
+            if (ctrlTarget != null) ctrlTarget.Visible = visible;
         }
     }
 
-    private static int FindTabIndexByNodeName(TabContainer tabs, string nodeName)
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Busca el índice de pestaña en TabContainer según el nombre del nodo hijo.
+    /// </summary>
+    private static int FindTabIndexByNodeName(TabContainer tabs, string nodeName) // Generado de forma automatica
     {
         if (tabs == null || string.IsNullOrEmpty(nodeName)) return -1;
         int count = tabs.GetTabCount();
@@ -527,418 +581,29 @@ public partial class WindowCustomCharacter : Window
         return -1;
     }
 
-    public void ClearRows_ConstructionCost()
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Limpia todas las filas generadas para la lista 'bonusDataArray'.
+    /// </summary>
+    public void ClearRows_bonusDataArray() // Generado de forma automatica
     {
-        _listRows_ConstructionCost.Clear();
-        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, "Rows_ConstructionCost_");
+        _listRows_bonusDataArray.Clear();
+        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, "Rows_bonusDataArray_");
         if (rowsContainer == null) return;
         foreach (Node child in rowsContainer.GetChildren())
             child.QueueFree();
     }
 
-    private void OnAdd_ConstructionCost() => AddRow_ConstructionCost(default(GodotEcsArch.sources.WindowsDataBase.Building.DataBase.CostInput));
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Agrega una fila vacía por defecto a la lista 'bonusDataArray'.
+    /// </summary>
+    private void OnAdd_bonusDataArray() => AddRow_bonusDataArray(default(GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.BonusData)); // Generado de forma automatica
 
-    public void AddRow_ConstructionCost(GodotEcsArch.sources.WindowsDataBase.Building.DataBase.CostInput existingItem = default)
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Crea y agrega una fila editable para 'bonusDataArray' con un valor inicial opcional.
+    /// </summary>
+    public void AddRow_bonusDataArray(GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.BonusData existingItem = default) // Generado de forma automatica
     {
-        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, "Rows_ConstructionCost_");
-        if (rowsContainer == null) return;
-        var row = new HBoxContainer { SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 30) };
-        row.AddThemeConstantOverride("separation", 6);
-        row.AddChild(new Label { Name = "RowLbl_Id", Text = "Id", CustomMinimumSize = new Vector2(85, 0), VerticalAlignment = VerticalAlignment.Center });
-        var ctrl_Id = new SpinBox { Name = "Spin_Id", MinValue = -999999999, MaxValue = 999999999, Step = 1, AllowGreater = true, AllowLesser = true, CustomMinimumSize = new Vector2(90, 0), SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill };
-        if (existingItem != null)
-        {
-            ctrl_Id.Value = Convert.ToDouble(existingItem.Id, CultureInfo.InvariantCulture);
-        }
-        row.AddChild(ctrl_Id);
-        row.AddChild(new Label { Name = "RowLbl_CostInputType", Text = "CostInputType", CustomMinimumSize = new Vector2(85, 0), VerticalAlignment = VerticalAlignment.Center });
-        var ctrl_CostInputType = new OptionButton { Name = "Opt_CostInputType", CustomMinimumSize = new Vector2(100, 0), SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill };
-        ctrl_CostInputType.AddItem("Recurso", 0);
-        ctrl_CostInputType.AddItem("Material", 1);
-        if (existingItem != null)
-        {
-            { int idx = ctrl_CostInputType.GetItemIndex((int)existingItem.CostInputType); if (idx >= 0) ctrl_CostInputType.Select(idx); }
-        }
-        row.AddChild(ctrl_CostInputType);
-        row.AddChild(new Label { Name = "RowLbl_Amount", Text = "Amount", CustomMinimumSize = new Vector2(85, 0), VerticalAlignment = VerticalAlignment.Center });
-        var ctrl_Amount = new SpinBox { Name = "Spin_Amount", MinValue = -999999999, MaxValue = 999999999, Step = 1, AllowGreater = true, AllowLesser = true, CustomMinimumSize = new Vector2(90, 0), SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill };
-        if (existingItem != null)
-        {
-            ctrl_Amount.Value = Convert.ToDouble(existingItem.Amount, CultureInfo.InvariantCulture);
-        }
-        row.AddChild(ctrl_Amount);
-        var removeBtn = new Button { Name = "BtnRemoveRow", Text = "X", TooltipText = "Quitar elemento" };
-        removeBtn.Pressed += () => { _listRows_ConstructionCost.Remove(row); row.QueueFree(); };
-        row.AddChild(removeBtn);
-        _listRows_ConstructionCost.Add(row);
-        rowsContainer.AddChild(row);
-    }
-
-    public List<GodotEcsArch.sources.WindowsDataBase.Building.DataBase.CostInput> Collect_ConstructionCost()
-    {
-        var items = new List<GodotEcsArch.sources.WindowsDataBase.Building.DataBase.CostInput>();
-        for (int i = _listRows_ConstructionCost.Count - 1; i >= 0; i--)
-        {
-            var r = _listRows_ConstructionCost[i];
-            if (!GodotObject.IsInstanceValid(r) || r.IsQueuedForDeletion() || r.GetParent() == null)
-                _listRows_ConstructionCost.RemoveAt(i);
-        }
-        foreach (var row in _listRows_ConstructionCost)
-        {
-            var obj = new GodotEcsArch.sources.WindowsDataBase.Building.DataBase.CostInput();
-            var ctrl_Id = FindNodeByName<SpinBox>(row, "Spin_Id");
-            if (ctrl_Id != null) obj.Id = (long)Math.Round(ctrl_Id.Value);
-            var ctrl_CostInputType = FindNodeByName<OptionButton>(row, "Opt_CostInputType");
-            if (ctrl_CostInputType != null) obj.CostInputType = (GodotEcsArch.sources.WindowsDataBase.ResourceSource.DataBase.ResourceType)ctrl_CostInputType.GetSelectedId();
-            var ctrl_Amount = FindNodeByName<SpinBox>(row, "Spin_Amount");
-            if (ctrl_Amount != null) obj.Amount = (int)Math.Round(ctrl_Amount.Value);
-            items.Add(obj);
-        }
-        return items;
-    }
-
-    public void ClearRows_OperationCost()
-    {
-        _listRows_OperationCost.Clear();
-        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, "Rows_OperationCost_");
-        if (rowsContainer == null) return;
-        foreach (Node child in rowsContainer.GetChildren())
-            child.QueueFree();
-    }
-
-    private void OnAdd_OperationCost() => AddRow_OperationCost(default(GodotEcsArch.sources.WindowsDataBase.Building.DataBase.CostInput));
-
-    public void AddRow_OperationCost(GodotEcsArch.sources.WindowsDataBase.Building.DataBase.CostInput existingItem = default)
-    {
-        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, "Rows_OperationCost_");
-        if (rowsContainer == null) return;
-        var row = new HBoxContainer { SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 30) };
-        row.AddThemeConstantOverride("separation", 6);
-        row.AddChild(new Label { Name = "RowLbl_Id", Text = "Id", CustomMinimumSize = new Vector2(85, 0), VerticalAlignment = VerticalAlignment.Center });
-        var ctrl_Id = new SpinBox { Name = "Spin_Id", MinValue = -999999999, MaxValue = 999999999, Step = 1, AllowGreater = true, AllowLesser = true, CustomMinimumSize = new Vector2(90, 0), SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill };
-        if (existingItem != null)
-        {
-            ctrl_Id.Value = Convert.ToDouble(existingItem.Id, CultureInfo.InvariantCulture);
-        }
-        row.AddChild(ctrl_Id);
-        row.AddChild(new Label { Name = "RowLbl_CostInputType", Text = "CostInputType", CustomMinimumSize = new Vector2(85, 0), VerticalAlignment = VerticalAlignment.Center });
-        var ctrl_CostInputType = new OptionButton { Name = "Opt_CostInputType", CustomMinimumSize = new Vector2(100, 0), SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill };
-        ctrl_CostInputType.AddItem("Recurso", 0);
-        ctrl_CostInputType.AddItem("Material", 1);
-        if (existingItem != null)
-        {
-            { int idx = ctrl_CostInputType.GetItemIndex((int)existingItem.CostInputType); if (idx >= 0) ctrl_CostInputType.Select(idx); }
-        }
-        row.AddChild(ctrl_CostInputType);
-        row.AddChild(new Label { Name = "RowLbl_Amount", Text = "Amount", CustomMinimumSize = new Vector2(85, 0), VerticalAlignment = VerticalAlignment.Center });
-        var ctrl_Amount = new SpinBox { Name = "Spin_Amount", MinValue = -999999999, MaxValue = 999999999, Step = 1, AllowGreater = true, AllowLesser = true, CustomMinimumSize = new Vector2(90, 0), SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill };
-        if (existingItem != null)
-        {
-            ctrl_Amount.Value = Convert.ToDouble(existingItem.Amount, CultureInfo.InvariantCulture);
-        }
-        row.AddChild(ctrl_Amount);
-        var removeBtn = new Button { Name = "BtnRemoveRow", Text = "X", TooltipText = "Quitar elemento" };
-        removeBtn.Pressed += () => { _listRows_OperationCost.Remove(row); row.QueueFree(); };
-        row.AddChild(removeBtn);
-        _listRows_OperationCost.Add(row);
-        rowsContainer.AddChild(row);
-    }
-
-    public List<GodotEcsArch.sources.WindowsDataBase.Building.DataBase.CostInput> Collect_OperationCost()
-    {
-        var items = new List<GodotEcsArch.sources.WindowsDataBase.Building.DataBase.CostInput>();
-        for (int i = _listRows_OperationCost.Count - 1; i >= 0; i--)
-        {
-            var r = _listRows_OperationCost[i];
-            if (!GodotObject.IsInstanceValid(r) || r.IsQueuedForDeletion() || r.GetParent() == null)
-                _listRows_OperationCost.RemoveAt(i);
-        }
-        foreach (var row in _listRows_OperationCost)
-        {
-            var obj = new GodotEcsArch.sources.WindowsDataBase.Building.DataBase.CostInput();
-            var ctrl_Id = FindNodeByName<SpinBox>(row, "Spin_Id");
-            if (ctrl_Id != null) obj.Id = (long)Math.Round(ctrl_Id.Value);
-            var ctrl_CostInputType = FindNodeByName<OptionButton>(row, "Opt_CostInputType");
-            if (ctrl_CostInputType != null) obj.CostInputType = (GodotEcsArch.sources.WindowsDataBase.ResourceSource.DataBase.ResourceType)ctrl_CostInputType.GetSelectedId();
-            var ctrl_Amount = FindNodeByName<SpinBox>(row, "Spin_Amount");
-            if (ctrl_Amount != null) obj.Amount = (int)Math.Round(ctrl_Amount.Value);
-            items.Add(obj);
-        }
-        return items;
-    }
-
-    public void ClearRows_Outputs()
-    {
-        _listRows_Outputs.Clear();
-        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, "Rows_Outputs_");
-        if (rowsContainer == null) return;
-        foreach (Node child in rowsContainer.GetChildren())
-            child.QueueFree();
-    }
-
-    private void OnAdd_Outputs() => AddRow_Outputs(default(GodotEcsArch.sources.WindowsDataBase.Building.DataBase.ProductionOutput));
-
-    public void AddRow_Outputs(GodotEcsArch.sources.WindowsDataBase.Building.DataBase.ProductionOutput existingItem = default)
-    {
-        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, "Rows_Outputs_");
-        if (rowsContainer == null) return;
-        var row = new HBoxContainer { SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 30) };
-        row.AddThemeConstantOverride("separation", 6);
-        row.AddChild(new Label { Name = "RowLbl_Id", Text = "Id", CustomMinimumSize = new Vector2(85, 0), VerticalAlignment = VerticalAlignment.Center });
-        var ctrl_Id = new SpinBox { Name = "Spin_Id", MinValue = -999999999, MaxValue = 999999999, Step = 1, AllowGreater = true, AllowLesser = true, CustomMinimumSize = new Vector2(90, 0), SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill };
-        if (existingItem != null)
-        {
-            ctrl_Id.Value = Convert.ToDouble(existingItem.Id, CultureInfo.InvariantCulture);
-        }
-        row.AddChild(ctrl_Id);
-        row.AddChild(new Label { Name = "RowLbl_AmountProduced", Text = "AmountProduced", CustomMinimumSize = new Vector2(85, 0), VerticalAlignment = VerticalAlignment.Center });
-        var ctrl_AmountProduced = new SpinBox { Name = "Spin_AmountProduced", MinValue = -999999999, MaxValue = 999999999, Step = 1, AllowGreater = true, AllowLesser = true, CustomMinimumSize = new Vector2(90, 0), SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill };
-        if (existingItem != null)
-        {
-            ctrl_AmountProduced.Value = Convert.ToDouble(existingItem.AmountProduced, CultureInfo.InvariantCulture);
-        }
-        row.AddChild(ctrl_AmountProduced);
-        row.AddChild(new Label { Name = "RowLbl_ProductionTime", Text = "ProductionTime", CustomMinimumSize = new Vector2(85, 0), VerticalAlignment = VerticalAlignment.Center });
-        var ctrl_ProductionTime = new SpinBox { Name = "Spin_ProductionTime", MinValue = -999999999, MaxValue = 999999999, Step = 0.01, AllowGreater = true, AllowLesser = true, CustomMinimumSize = new Vector2(90, 0), SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill };
-        if (existingItem != null)
-        {
-            ctrl_ProductionTime.Value = Convert.ToDouble(existingItem.ProductionTime, CultureInfo.InvariantCulture);
-        }
-        row.AddChild(ctrl_ProductionTime);
-        var removeBtn = new Button { Name = "BtnRemoveRow", Text = "X", TooltipText = "Quitar elemento" };
-        removeBtn.Pressed += () => { _listRows_Outputs.Remove(row); row.QueueFree(); };
-        row.AddChild(removeBtn);
-        _listRows_Outputs.Add(row);
-        rowsContainer.AddChild(row);
-    }
-
-    public List<GodotEcsArch.sources.WindowsDataBase.Building.DataBase.ProductionOutput> Collect_Outputs()
-    {
-        var items = new List<GodotEcsArch.sources.WindowsDataBase.Building.DataBase.ProductionOutput>();
-        for (int i = _listRows_Outputs.Count - 1; i >= 0; i--)
-        {
-            var r = _listRows_Outputs[i];
-            if (!GodotObject.IsInstanceValid(r) || r.IsQueuedForDeletion() || r.GetParent() == null)
-                _listRows_Outputs.RemoveAt(i);
-        }
-        foreach (var row in _listRows_Outputs)
-        {
-            var obj = new GodotEcsArch.sources.WindowsDataBase.Building.DataBase.ProductionOutput();
-            var ctrl_Id = FindNodeByName<SpinBox>(row, "Spin_Id");
-            if (ctrl_Id != null) obj.Id = (long)Math.Round(ctrl_Id.Value);
-            var ctrl_AmountProduced = FindNodeByName<SpinBox>(row, "Spin_AmountProduced");
-            if (ctrl_AmountProduced != null) obj.AmountProduced = (int)Math.Round(ctrl_AmountProduced.Value);
-            var ctrl_ProductionTime = FindNodeByName<SpinBox>(row, "Spin_ProductionTime");
-            if (ctrl_ProductionTime != null) obj.ProductionTime = (float)ctrl_ProductionTime.Value;
-            items.Add(obj);
-        }
-        return items;
-    }
-
-    public void ClearRows_StorageRules()
-    {
-        _listRows_StorageRules.Clear();
-        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, "Rows_StorageRules_");
-        if (rowsContainer == null) return;
-        foreach (Node child in rowsContainer.GetChildren())
-            child.QueueFree();
-    }
-
-    private void OnAdd_StorageRules() => AddRow_StorageRules(default(GodotEcsArch.sources.WindowsDataBase.Building.DataBase.StorageRule));
-
-    public void AddRow_StorageRules(GodotEcsArch.sources.WindowsDataBase.Building.DataBase.StorageRule existingItem = default)
-    {
-        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, "Rows_StorageRules_");
-        if (rowsContainer == null) return;
-        var row = new HBoxContainer { SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 30) };
-        row.AddThemeConstantOverride("separation", 6);
-        row.AddChild(new Label { Name = "RowLbl_Id", Text = "Id", CustomMinimumSize = new Vector2(85, 0), VerticalAlignment = VerticalAlignment.Center });
-        var ctrl_Id = new SpinBox { Name = "Spin_Id", MinValue = -999999999, MaxValue = 999999999, Step = 1, AllowGreater = true, AllowLesser = true, CustomMinimumSize = new Vector2(90, 0), SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill };
-        if (existingItem != null)
-        {
-            ctrl_Id.Value = Convert.ToDouble(existingItem.Id, CultureInfo.InvariantCulture);
-        }
-        row.AddChild(ctrl_Id);
-        row.AddChild(new Label { Name = "RowLbl_StorageType", Text = "StorageType", CustomMinimumSize = new Vector2(85, 0), VerticalAlignment = VerticalAlignment.Center });
-        var ctrl_StorageType = new OptionButton { Name = "Opt_StorageType", CustomMinimumSize = new Vector2(100, 0), SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill };
-        ctrl_StorageType.AddItem("Recurso", 0);
-        ctrl_StorageType.AddItem("Material", 1);
-        if (existingItem != null)
-        {
-            { int idx = ctrl_StorageType.GetItemIndex((int)existingItem.StorageType); if (idx >= 0) ctrl_StorageType.Select(idx); }
-        }
-        row.AddChild(ctrl_StorageType);
-        row.AddChild(new Label { Name = "RowLbl_MaxCapacity", Text = "MaxCapacity", CustomMinimumSize = new Vector2(85, 0), VerticalAlignment = VerticalAlignment.Center });
-        var ctrl_MaxCapacity = new SpinBox { Name = "Spin_MaxCapacity", MinValue = -999999999, MaxValue = 999999999, Step = 1, AllowGreater = true, AllowLesser = true, CustomMinimumSize = new Vector2(90, 0), SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill };
-        if (existingItem != null)
-        {
-            ctrl_MaxCapacity.Value = Convert.ToDouble(existingItem.MaxCapacity, CultureInfo.InvariantCulture);
-        }
-        row.AddChild(ctrl_MaxCapacity);
-        var removeBtn = new Button { Name = "BtnRemoveRow", Text = "X", TooltipText = "Quitar elemento" };
-        removeBtn.Pressed += () => { _listRows_StorageRules.Remove(row); row.QueueFree(); };
-        row.AddChild(removeBtn);
-        _listRows_StorageRules.Add(row);
-        rowsContainer.AddChild(row);
-    }
-
-    public List<GodotEcsArch.sources.WindowsDataBase.Building.DataBase.StorageRule> Collect_StorageRules()
-    {
-        var items = new List<GodotEcsArch.sources.WindowsDataBase.Building.DataBase.StorageRule>();
-        for (int i = _listRows_StorageRules.Count - 1; i >= 0; i--)
-        {
-            var r = _listRows_StorageRules[i];
-            if (!GodotObject.IsInstanceValid(r) || r.IsQueuedForDeletion() || r.GetParent() == null)
-                _listRows_StorageRules.RemoveAt(i);
-        }
-        foreach (var row in _listRows_StorageRules)
-        {
-            var obj = new GodotEcsArch.sources.WindowsDataBase.Building.DataBase.StorageRule();
-            var ctrl_Id = FindNodeByName<SpinBox>(row, "Spin_Id");
-            if (ctrl_Id != null) obj.Id = (long)Math.Round(ctrl_Id.Value);
-            var ctrl_StorageType = FindNodeByName<OptionButton>(row, "Opt_StorageType");
-            if (ctrl_StorageType != null) obj.StorageType = (GodotEcsArch.sources.WindowsDataBase.ResourceSource.DataBase.ResourceType)ctrl_StorageType.GetSelectedId();
-            var ctrl_MaxCapacity = FindNodeByName<SpinBox>(row, "Spin_MaxCapacity");
-            if (ctrl_MaxCapacity != null) obj.MaxCapacity = (int)Math.Round(ctrl_MaxCapacity.Value);
-            items.Add(obj);
-        }
-        return items;
-    }
-
-    public void ClearRows_AttackPowers()
-    {
-        _listRows_AttackPowers.Clear();
-        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, "Rows_AttackPowers_");
-        if (rowsContainer == null) return;
-        foreach (Node child in rowsContainer.GetChildren())
-            child.QueueFree();
-    }
-
-    private void OnAdd_AttackPowers() => AddRow_AttackPowers(default(GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.ElementsData));
-
-    public void AddRow_AttackPowers(GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.ElementsData existingItem = default)
-    {
-        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, "Rows_AttackPowers_");
-        if (rowsContainer == null) return;
-        var row = new HBoxContainer { SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 30) };
-        row.AddThemeConstantOverride("separation", 6);
-        row.AddChild(new Label { Name = "RowLbl_type", Text = "type", CustomMinimumSize = new Vector2(85, 0), VerticalAlignment = VerticalAlignment.Center });
-        var ctrl_type = new OptionButton { Name = "Opt_type", CustomMinimumSize = new Vector2(100, 0), SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill };
-        ctrl_type.AddItem("BASE", 0);
-        ctrl_type.AddItem("AIR", 1);
-        ctrl_type.AddItem("WATER", 2);
-        ctrl_type.AddItem("DARK", 3);
-        ctrl_type.AddItem("LIGHT", 4);
-        ctrl_type.AddItem("FIRE", 5);
-        ctrl_type.AddItem("EARTH", 6);
-        { int idx = ctrl_type.GetItemIndex((int)existingItem.type); if (idx >= 0) ctrl_type.Select(idx); }
-        row.AddChild(ctrl_type);
-        row.AddChild(new Label { Name = "RowLbl_value", Text = "value", CustomMinimumSize = new Vector2(85, 0), VerticalAlignment = VerticalAlignment.Center });
-        var ctrl_value = new SpinBox { Name = "Spin_value", MinValue = -999999999, MaxValue = 999999999, Step = 0.01, AllowGreater = true, AllowLesser = true, CustomMinimumSize = new Vector2(90, 0), SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill };
-        ctrl_value.Value = Convert.ToDouble(existingItem.value, CultureInfo.InvariantCulture);
-        row.AddChild(ctrl_value);
-        var removeBtn = new Button { Name = "BtnRemoveRow", Text = "X", TooltipText = "Quitar elemento" };
-        removeBtn.Pressed += () => { _listRows_AttackPowers.Remove(row); row.QueueFree(); };
-        row.AddChild(removeBtn);
-        _listRows_AttackPowers.Add(row);
-        rowsContainer.AddChild(row);
-    }
-
-    public List<GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.ElementsData> Collect_AttackPowers()
-    {
-        var items = new List<GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.ElementsData>();
-        for (int i = _listRows_AttackPowers.Count - 1; i >= 0; i--)
-        {
-            var r = _listRows_AttackPowers[i];
-            if (!GodotObject.IsInstanceValid(r) || r.IsQueuedForDeletion() || r.GetParent() == null)
-                _listRows_AttackPowers.RemoveAt(i);
-        }
-        foreach (var row in _listRows_AttackPowers)
-        {
-            var obj = new GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.ElementsData();
-            var ctrl_type = FindNodeByName<OptionButton>(row, "Opt_type");
-            if (ctrl_type != null) obj.type = (ElementType)ctrl_type.GetSelectedId();
-            var ctrl_value = FindNodeByName<SpinBox>(row, "Spin_value");
-            if (ctrl_value != null) obj.value = (float)ctrl_value.Value;
-            items.Add(obj);
-        }
-        return items;
-    }
-
-    public void ClearRows_DefensePowers()
-    {
-        _listRows_DefensePowers.Clear();
-        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, "Rows_DefensePowers_");
-        if (rowsContainer == null) return;
-        foreach (Node child in rowsContainer.GetChildren())
-            child.QueueFree();
-    }
-
-    private void OnAdd_DefensePowers() => AddRow_DefensePowers(default(GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.ElementsData));
-
-    public void AddRow_DefensePowers(GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.ElementsData existingItem = default)
-    {
-        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, "Rows_DefensePowers_");
-        if (rowsContainer == null) return;
-        var row = new HBoxContainer { SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 30) };
-        row.AddThemeConstantOverride("separation", 6);
-        row.AddChild(new Label { Name = "RowLbl_type", Text = "type", CustomMinimumSize = new Vector2(85, 0), VerticalAlignment = VerticalAlignment.Center });
-        var ctrl_type = new OptionButton { Name = "Opt_type", CustomMinimumSize = new Vector2(100, 0), SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill };
-        ctrl_type.AddItem("BASE", 0);
-        ctrl_type.AddItem("AIR", 1);
-        ctrl_type.AddItem("WATER", 2);
-        ctrl_type.AddItem("DARK", 3);
-        ctrl_type.AddItem("LIGHT", 4);
-        ctrl_type.AddItem("FIRE", 5);
-        ctrl_type.AddItem("EARTH", 6);
-        { int idx = ctrl_type.GetItemIndex((int)existingItem.type); if (idx >= 0) ctrl_type.Select(idx); }
-        row.AddChild(ctrl_type);
-        row.AddChild(new Label { Name = "RowLbl_value", Text = "value", CustomMinimumSize = new Vector2(85, 0), VerticalAlignment = VerticalAlignment.Center });
-        var ctrl_value = new SpinBox { Name = "Spin_value", MinValue = -999999999, MaxValue = 999999999, Step = 0.01, AllowGreater = true, AllowLesser = true, CustomMinimumSize = new Vector2(90, 0), SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill };
-        ctrl_value.Value = Convert.ToDouble(existingItem.value, CultureInfo.InvariantCulture);
-        row.AddChild(ctrl_value);
-        var removeBtn = new Button { Name = "BtnRemoveRow", Text = "X", TooltipText = "Quitar elemento" };
-        removeBtn.Pressed += () => { _listRows_DefensePowers.Remove(row); row.QueueFree(); };
-        row.AddChild(removeBtn);
-        _listRows_DefensePowers.Add(row);
-        rowsContainer.AddChild(row);
-    }
-
-    public List<GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.ElementsData> Collect_DefensePowers()
-    {
-        var items = new List<GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.ElementsData>();
-        for (int i = _listRows_DefensePowers.Count - 1; i >= 0; i--)
-        {
-            var r = _listRows_DefensePowers[i];
-            if (!GodotObject.IsInstanceValid(r) || r.IsQueuedForDeletion() || r.GetParent() == null)
-                _listRows_DefensePowers.RemoveAt(i);
-        }
-        foreach (var row in _listRows_DefensePowers)
-        {
-            var obj = new GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.ElementsData();
-            var ctrl_type = FindNodeByName<OptionButton>(row, "Opt_type");
-            if (ctrl_type != null) obj.type = (ElementType)ctrl_type.GetSelectedId();
-            var ctrl_value = FindNodeByName<SpinBox>(row, "Spin_value");
-            if (ctrl_value != null) obj.value = (float)ctrl_value.Value;
-            items.Add(obj);
-        }
-        return items;
-    }
-
-    public void ClearRows_BonusPowers()
-    {
-        _listRows_BonusPowers.Clear();
-        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, "Rows_BonusPowers_");
-        if (rowsContainer == null) return;
-        foreach (Node child in rowsContainer.GetChildren())
-            child.QueueFree();
-    }
-
-    private void OnAdd_BonusPowers() => AddRow_BonusPowers(default(GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.BonusData));
-
-    public void AddRow_BonusPowers(GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.BonusData existingItem = default)
-    {
-        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, "Rows_BonusPowers_");
+        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, "Rows_bonusDataArray_");
         if (rowsContainer == null) return;
         var row = new HBoxContainer { SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 30) };
         row.AddThemeConstantOverride("separation", 6);
@@ -957,22 +622,25 @@ public partial class WindowCustomCharacter : Window
         ctrl_value.Value = Convert.ToDouble(existingItem.value, CultureInfo.InvariantCulture);
         row.AddChild(ctrl_value);
         var removeBtn = new Button { Name = "BtnRemoveRow", Text = "X", TooltipText = "Quitar elemento" };
-        removeBtn.Pressed += () => { _listRows_BonusPowers.Remove(row); row.QueueFree(); };
+        removeBtn.Pressed += () => { _listRows_bonusDataArray.Remove(row); row.QueueFree(); };
         row.AddChild(removeBtn);
-        _listRows_BonusPowers.Add(row);
+        _listRows_bonusDataArray.Add(row);
         rowsContainer.AddChild(row);
     }
 
-    public List<GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.BonusData> Collect_BonusPowers()
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Recolecta los elementos actuales de la lista 'bonusDataArray' desde la UI.
+    /// </summary>
+    public List<GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.BonusData> Collect_bonusDataArray() // Generado de forma automatica
     {
         var items = new List<GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.BonusData>();
-        for (int i = _listRows_BonusPowers.Count - 1; i >= 0; i--)
+        for (int i = _listRows_bonusDataArray.Count - 1; i >= 0; i--)
         {
-            var r = _listRows_BonusPowers[i];
+            var r = _listRows_bonusDataArray[i];
             if (!GodotObject.IsInstanceValid(r) || r.IsQueuedForDeletion() || r.GetParent() == null)
-                _listRows_BonusPowers.RemoveAt(i);
+                _listRows_bonusDataArray.RemoveAt(i);
         }
-        foreach (var row in _listRows_BonusPowers)
+        foreach (var row in _listRows_bonusDataArray)
         {
             var obj = new GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.BonusData();
             var ctrl_type = FindNodeByName<OptionButton>(row, "Opt_type");
@@ -984,51 +652,222 @@ public partial class WindowCustomCharacter : Window
         return items;
     }
 
-    public void ClearRows_AllowedResourceNodeIds()
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Limpia todas las filas generadas para la lista 'damageDataArray'.
+    /// </summary>
+    public void ClearRows_damageDataArray() // Generado de forma automatica
     {
-        _listRows_AllowedResourceNodeIds.Clear();
-        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, "Rows_AllowedResourceNodeIds_");
+        _listRows_damageDataArray.Clear();
+        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, "Rows_damageDataArray_");
         if (rowsContainer == null) return;
         foreach (Node child in rowsContainer.GetChildren())
             child.QueueFree();
     }
 
-    private void OnAdd_AllowedResourceNodeIds() => AddRow_AllowedResourceNodeIds(default(long));
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Agrega una fila vacía por defecto a la lista 'damageDataArray'.
+    /// </summary>
+    private void OnAdd_damageDataArray() => AddRow_damageDataArray(default(GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.ElementsData)); // Generado de forma automatica
 
-    public void AddRow_AllowedResourceNodeIds(long existingItem = default)
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Crea y agrega una fila editable para 'damageDataArray' con un valor inicial opcional.
+    /// </summary>
+    public void AddRow_damageDataArray(GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.ElementsData existingItem = default) // Generado de forma automatica
     {
-        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, "Rows_AllowedResourceNodeIds_");
+        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, "Rows_damageDataArray_");
         if (rowsContainer == null) return;
         var row = new HBoxContainer { SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 30) };
         row.AddThemeConstantOverride("separation", 6);
-        var ctrl = new SpinBox { Name = "Spin_Int64", MinValue = -999999999, MaxValue = 999999999, Step = 1, AllowGreater = true, AllowLesser = true, CustomMinimumSize = new Vector2(90, 0), SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill };
-        ctrl.Value = Convert.ToDouble(existingItem, CultureInfo.InvariantCulture);
-        row.AddChild(ctrl);
+        row.AddChild(new Label { Name = "RowLbl_type", Text = "type", CustomMinimumSize = new Vector2(85, 0), VerticalAlignment = VerticalAlignment.Center });
+        var ctrl_type = new OptionButton { Name = "Opt_type", CustomMinimumSize = new Vector2(100, 0), SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill };
+        ctrl_type.AddItem("BASE", 0);
+        ctrl_type.AddItem("AIR", 1);
+        ctrl_type.AddItem("WATER", 2);
+        ctrl_type.AddItem("DARK", 3);
+        ctrl_type.AddItem("LIGHT", 4);
+        ctrl_type.AddItem("FIRE", 5);
+        ctrl_type.AddItem("EARTH", 6);
+        { int idx = ctrl_type.GetItemIndex((int)existingItem.type); if (idx >= 0) ctrl_type.Select(idx); }
+        row.AddChild(ctrl_type);
+        row.AddChild(new Label { Name = "RowLbl_value", Text = "value", CustomMinimumSize = new Vector2(85, 0), VerticalAlignment = VerticalAlignment.Center });
+        var ctrl_value = new SpinBox { Name = "Spin_value", MinValue = -999999999, MaxValue = 999999999, Step = 0.01, AllowGreater = true, AllowLesser = true, CustomMinimumSize = new Vector2(90, 0), SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill };
+        ctrl_value.Value = Convert.ToDouble(existingItem.value, CultureInfo.InvariantCulture);
+        row.AddChild(ctrl_value);
         var removeBtn = new Button { Name = "BtnRemoveRow", Text = "X", TooltipText = "Quitar elemento" };
-        removeBtn.Pressed += () => { _listRows_AllowedResourceNodeIds.Remove(row); row.QueueFree(); };
+        removeBtn.Pressed += () => { _listRows_damageDataArray.Remove(row); row.QueueFree(); };
         row.AddChild(removeBtn);
-        _listRows_AllowedResourceNodeIds.Add(row);
+        _listRows_damageDataArray.Add(row);
         rowsContainer.AddChild(row);
     }
 
-    public List<long> Collect_AllowedResourceNodeIds()
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Recolecta los elementos actuales de la lista 'damageDataArray' desde la UI.
+    /// </summary>
+    public List<GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.ElementsData> Collect_damageDataArray() // Generado de forma automatica
     {
-        var items = new List<long>();
-        for (int i = _listRows_AllowedResourceNodeIds.Count - 1; i >= 0; i--)
+        var items = new List<GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.ElementsData>();
+        for (int i = _listRows_damageDataArray.Count - 1; i >= 0; i--)
         {
-            var r = _listRows_AllowedResourceNodeIds[i];
+            var r = _listRows_damageDataArray[i];
             if (!GodotObject.IsInstanceValid(r) || r.IsQueuedForDeletion() || r.GetParent() == null)
-                _listRows_AllowedResourceNodeIds.RemoveAt(i);
+                _listRows_damageDataArray.RemoveAt(i);
         }
-        foreach (var row in _listRows_AllowedResourceNodeIds)
+        foreach (var row in _listRows_damageDataArray)
         {
-            var ctrl = FindFirst<SpinBox>(row);
-            if (ctrl != null) items.Add((long)Math.Round(ctrl.Value));
+            var obj = new GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.ElementsData();
+            var ctrl_type = FindNodeByName<OptionButton>(row, "Opt_type");
+            if (ctrl_type != null) obj.type = (ElementType)ctrl_type.GetSelectedId();
+            var ctrl_value = FindNodeByName<SpinBox>(row, "Spin_value");
+            if (ctrl_value != null) obj.value = (float)ctrl_value.Value;
+            items.Add(obj);
         }
         return items;
     }
 
-    private static T FindNodeByName<T>(Node root, string name) where T : Node
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Limpia todas las filas generadas para la lista 'defenseDataArray'.
+    /// </summary>
+    public void ClearRows_defenseDataArray() // Generado de forma automatica
+    {
+        _listRows_defenseDataArray.Clear();
+        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, "Rows_defenseDataArray_");
+        if (rowsContainer == null) return;
+        foreach (Node child in rowsContainer.GetChildren())
+            child.QueueFree();
+    }
+
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Agrega una fila vacía por defecto a la lista 'defenseDataArray'.
+    /// </summary>
+    private void OnAdd_defenseDataArray() => AddRow_defenseDataArray(default(GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.ElementsData)); // Generado de forma automatica
+
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Crea y agrega una fila editable para 'defenseDataArray' con un valor inicial opcional.
+    /// </summary>
+    public void AddRow_defenseDataArray(GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.ElementsData existingItem = default) // Generado de forma automatica
+    {
+        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, "Rows_defenseDataArray_");
+        if (rowsContainer == null) return;
+        var row = new HBoxContainer { SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 30) };
+        row.AddThemeConstantOverride("separation", 6);
+        row.AddChild(new Label { Name = "RowLbl_type", Text = "type", CustomMinimumSize = new Vector2(85, 0), VerticalAlignment = VerticalAlignment.Center });
+        var ctrl_type = new OptionButton { Name = "Opt_type", CustomMinimumSize = new Vector2(100, 0), SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill };
+        ctrl_type.AddItem("BASE", 0);
+        ctrl_type.AddItem("AIR", 1);
+        ctrl_type.AddItem("WATER", 2);
+        ctrl_type.AddItem("DARK", 3);
+        ctrl_type.AddItem("LIGHT", 4);
+        ctrl_type.AddItem("FIRE", 5);
+        ctrl_type.AddItem("EARTH", 6);
+        { int idx = ctrl_type.GetItemIndex((int)existingItem.type); if (idx >= 0) ctrl_type.Select(idx); }
+        row.AddChild(ctrl_type);
+        row.AddChild(new Label { Name = "RowLbl_value", Text = "value", CustomMinimumSize = new Vector2(85, 0), VerticalAlignment = VerticalAlignment.Center });
+        var ctrl_value = new SpinBox { Name = "Spin_value", MinValue = -999999999, MaxValue = 999999999, Step = 0.01, AllowGreater = true, AllowLesser = true, CustomMinimumSize = new Vector2(90, 0), SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill };
+        ctrl_value.Value = Convert.ToDouble(existingItem.value, CultureInfo.InvariantCulture);
+        row.AddChild(ctrl_value);
+        var removeBtn = new Button { Name = "BtnRemoveRow", Text = "X", TooltipText = "Quitar elemento" };
+        removeBtn.Pressed += () => { _listRows_defenseDataArray.Remove(row); row.QueueFree(); };
+        row.AddChild(removeBtn);
+        _listRows_defenseDataArray.Add(row);
+        rowsContainer.AddChild(row);
+    }
+
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Recolecta los elementos actuales de la lista 'defenseDataArray' desde la UI.
+    /// </summary>
+    public List<GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.ElementsData> Collect_defenseDataArray() // Generado de forma automatica
+    {
+        var items = new List<GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.ElementsData>();
+        for (int i = _listRows_defenseDataArray.Count - 1; i >= 0; i--)
+        {
+            var r = _listRows_defenseDataArray[i];
+            if (!GodotObject.IsInstanceValid(r) || r.IsQueuedForDeletion() || r.GetParent() == null)
+                _listRows_defenseDataArray.RemoveAt(i);
+        }
+        foreach (var row in _listRows_defenseDataArray)
+        {
+            var obj = new GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.ElementsData();
+            var ctrl_type = FindNodeByName<OptionButton>(row, "Opt_type");
+            if (ctrl_type != null) obj.type = (ElementType)ctrl_type.GetSelectedId();
+            var ctrl_value = FindNodeByName<SpinBox>(row, "Spin_value");
+            if (ctrl_value != null) obj.value = (float)ctrl_value.Value;
+            items.Add(obj);
+        }
+        return items;
+    }
+
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Limpia todas las filas generadas para la lista 'statsDataArray'.
+    /// </summary>
+    public void ClearRows_statsDataArray() // Generado de forma automatica
+    {
+        _listRows_statsDataArray.Clear();
+        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, "Rows_statsDataArray_");
+        if (rowsContainer == null) return;
+        foreach (Node child in rowsContainer.GetChildren())
+            child.QueueFree();
+    }
+
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Agrega una fila vacía por defecto a la lista 'statsDataArray'.
+    /// </summary>
+    private void OnAdd_statsDataArray() => AddRow_statsDataArray(default(GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.StatsData)); // Generado de forma automatica
+
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Crea y agrega una fila editable para 'statsDataArray' con un valor inicial opcional.
+    /// </summary>
+    public void AddRow_statsDataArray(GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.StatsData existingItem = default) // Generado de forma automatica
+    {
+        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, "Rows_statsDataArray_");
+        if (rowsContainer == null) return;
+        var row = new HBoxContainer { SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 30) };
+        row.AddThemeConstantOverride("separation", 6);
+        row.AddChild(new Label { Name = "RowLbl_type", Text = "type", CustomMinimumSize = new Vector2(85, 0), VerticalAlignment = VerticalAlignment.Center });
+        var ctrl_type = new OptionButton { Name = "Opt_type", CustomMinimumSize = new Vector2(100, 0), SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill };
+        ctrl_type.AddItem("AGILITY", 0);
+        ctrl_type.AddItem("STRENGTH", 1);
+        ctrl_type.AddItem("INTELIGENCI", 2);
+        { int idx = ctrl_type.GetItemIndex((int)existingItem.type); if (idx >= 0) ctrl_type.Select(idx); }
+        row.AddChild(ctrl_type);
+        row.AddChild(new Label { Name = "RowLbl_value", Text = "value", CustomMinimumSize = new Vector2(85, 0), VerticalAlignment = VerticalAlignment.Center });
+        var ctrl_value = new SpinBox { Name = "Spin_value", MinValue = -999999999, MaxValue = 999999999, Step = 1, AllowGreater = true, AllowLesser = true, CustomMinimumSize = new Vector2(90, 0), SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill };
+        ctrl_value.Value = Convert.ToDouble(existingItem.value, CultureInfo.InvariantCulture);
+        row.AddChild(ctrl_value);
+        var removeBtn = new Button { Name = "BtnRemoveRow", Text = "X", TooltipText = "Quitar elemento" };
+        removeBtn.Pressed += () => { _listRows_statsDataArray.Remove(row); row.QueueFree(); };
+        row.AddChild(removeBtn);
+        _listRows_statsDataArray.Add(row);
+        rowsContainer.AddChild(row);
+    }
+
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Recolecta los elementos actuales de la lista 'statsDataArray' desde la UI.
+    /// </summary>
+    public List<GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.StatsData> Collect_statsDataArray() // Generado de forma automatica
+    {
+        var items = new List<GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.StatsData>();
+        for (int i = _listRows_statsDataArray.Count - 1; i >= 0; i--)
+        {
+            var r = _listRows_statsDataArray[i];
+            if (!GodotObject.IsInstanceValid(r) || r.IsQueuedForDeletion() || r.GetParent() == null)
+                _listRows_statsDataArray.RemoveAt(i);
+        }
+        foreach (var row in _listRows_statsDataArray)
+        {
+            var obj = new GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase.StatsData();
+            var ctrl_type = FindNodeByName<OptionButton>(row, "Opt_type");
+            if (ctrl_type != null) obj.type = (StatsType)ctrl_type.GetSelectedId();
+            var ctrl_value = FindNodeByName<SpinBox>(row, "Spin_value");
+            if (ctrl_value != null) obj.value = (int)Math.Round(ctrl_value.Value);
+            items.Add(obj);
+        }
+        return items;
+    }
+
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Busca recursivamente un nodo hijo por su nombre exacto y tipo.
+    /// </summary>
+    private static T FindNodeByName<T>(Node root, string name) where T : Node // Generado de forma automatica
     {
         if (root == null || string.IsNullOrEmpty(name)) return null;
         if (root.Name == name && root is T match) return match;
@@ -1040,7 +879,10 @@ public partial class WindowCustomCharacter : Window
         return null;
     }
 
-    private static T FindNodeByPrefix<T>(Node root, string prefix) where T : Node
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Busca recursivamente un nodo hijo cuyo nombre comience con el prefijo indicado.
+    /// </summary>
+    private static T FindNodeByPrefix<T>(Node root, string prefix) where T : Node // Generado de forma automatica
     {
         if (root == null || string.IsNullOrEmpty(prefix)) return null;
         if (root is T match && root.Name.ToString().StartsWith(prefix, StringComparison.Ordinal)) return match;
@@ -1052,7 +894,10 @@ public partial class WindowCustomCharacter : Window
         return null;
     }
 
-    private static T FindFirst<T>(Node root) where T : Node
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Busca recursivamente el primer nodo descendiente del tipo especificado.
+    /// </summary>
+    private static T FindFirst<T>(Node root) where T : Node // Generado de forma automatica
     {
         if (root == null) return null;
         if (root is T match) return match;

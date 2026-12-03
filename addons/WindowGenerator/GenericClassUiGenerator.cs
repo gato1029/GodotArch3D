@@ -20,11 +20,13 @@ public sealed class UiGroupAttribute : Attribute
     public bool Hidden { get; init; } = false;
     public bool Ignore { get; init; } = false;
 
-    // Nombre de la propiedad controladora (Enum o bool) en la clase modelo
+    // Oculta/muestra TODA la pestaña (Group) según el valor de la propiedad controladora
     public string ShowWhenProperty { get; init; }
-
-    // Valores permitidos del Enum o bool (ej. new object[] { BuildingType.Torre } o new object[] { true })
     public object[] ShowWhenValues { get; init; }
+
+    // Oculta/muestra SOLO este campo/control (y su Label) según el valor de la propiedad controladora
+    public string VisibleWhenProperty { get; init; }
+    public object[] VisibleWhenValues { get; init; }
 
     public UiGroupAttribute(string group) => Group = group;
 }
@@ -32,6 +34,7 @@ public sealed class UiGroupAttribute : Attribute
 public sealed class GeneratedFormBinding
 {
     public sealed record TabVisibilityRule(string PropertyName, HashSet<long> AllowedRawValues);
+    public sealed record FieldVisibilityRule(string PropertyName, HashSet<long> AllowedRawValues, Control[] TargetControls);
 
     public Type ModelType { get; init; }
     public VBoxContainer RootNode { get; init; }
@@ -41,6 +44,7 @@ public sealed class GeneratedFormBinding
     private readonly Dictionary<string, Action<object>> _scalarWriters;
     private readonly Dictionary<string, ListBinding> _listBindings;
     private readonly Dictionary<int, List<TabVisibilityRule>> _tabRulesByIndex;
+    private readonly List<FieldVisibilityRule> _fieldRules;
     private readonly Dictionary<string, Func<long?>> _conditionValueProviders;
 
     internal sealed class ListBinding
@@ -60,6 +64,7 @@ public sealed class GeneratedFormBinding
         Dictionary<string, Action<object>> scalarWriters,
         Dictionary<string, ListBinding> listBindings,
         Dictionary<int, List<TabVisibilityRule>> tabRulesByIndex,
+        List<FieldVisibilityRule> fieldRules,
         Dictionary<string, Func<long?>> conditionValueProviders)
     {
         ModelType = modelType;
@@ -69,6 +74,7 @@ public sealed class GeneratedFormBinding
         _scalarWriters = scalarWriters;
         _listBindings = listBindings;
         _tabRulesByIndex = tabRulesByIndex;
+        _fieldRules = fieldRules;
         _conditionValueProviders = conditionValueProviders;
     }
 
@@ -77,14 +83,7 @@ public sealed class GeneratedFormBinding
         if (string.IsNullOrWhiteSpace(propertyName) || allowedValues == null)
             return;
 
-        var parsed = new HashSet<long>();
-        foreach (var val in allowedValues)
-        {
-            if (val == null) continue;
-            if (TryConvertConditionValue(val, out long numericVal))
-                parsed.Add(numericVal);
-        }
-
+        var parsed = BuildAllowedSet(allowedValues);
         if (parsed.Count == 0)
             return;
 
@@ -94,13 +93,36 @@ public sealed class GeneratedFormBinding
             _tabRulesByIndex[tabIndex] = rules;
         }
 
-        // Evita duplicar la misma regla exacta si varias propiedades del mismo grupo la repiten
         bool exists = rules.Any(r =>
             string.Equals(r.PropertyName, propertyName, StringComparison.Ordinal) &&
             r.AllowedRawValues.SetEquals(parsed));
 
         if (!exists)
             rules.Add(new TabVisibilityRule(propertyName, parsed));
+    }
+
+    internal void RegisterFieldRule(string propertyName, IEnumerable<object> allowedValues, params Control[] targetControls)
+    {
+        if (string.IsNullOrWhiteSpace(propertyName) || allowedValues == null || targetControls == null || targetControls.Length == 0)
+            return;
+
+        var parsed = BuildAllowedSet(allowedValues);
+        if (parsed.Count == 0)
+            return;
+
+        _fieldRules.Add(new FieldVisibilityRule(propertyName, parsed, targetControls));
+    }
+
+    private static HashSet<long> BuildAllowedSet(IEnumerable<object> allowedValues)
+    {
+        var parsed = new HashSet<long>();
+        foreach (var val in allowedValues)
+        {
+            if (val == null) continue;
+            if (TryConvertConditionValue(val, out long numericVal))
+                parsed.Add(numericVal);
+        }
+        return parsed;
     }
 
     internal void RegisterConditionProvider(string propertyName, Func<long?> provider)
@@ -138,51 +160,72 @@ public sealed class GeneratedFormBinding
 
     public void RefreshTabVisibility()
     {
-        if (TabsContainer == null || !GodotObject.IsInstanceValid(TabsContainer))
-            return;
-
-        int tabCount = TabsContainer.GetTabCount();
-        for (int i = 0; i < tabCount; i++)
+        if (TabsContainer != null && GodotObject.IsInstanceValid(TabsContainer))
         {
-            if (!_tabRulesByIndex.TryGetValue(i, out var rules) || rules.Count == 0)
+            int tabCount = TabsContainer.GetTabCount();
+            for (int i = 0; i < tabCount; i++)
             {
-                TabsContainer.SetTabHidden(i, false);
-                continue;
+                if (!_tabRulesByIndex.TryGetValue(i, out var rules) || rules.Count == 0)
+                {
+                    TabsContainer.SetTabHidden(i, false);
+                    continue;
+                }
+
+                bool isVisible = EvaluateRules(rules);
+                TabsContainer.SetTabHidden(i, !isVisible);
             }
 
+            if (TabsContainer.CurrentTab >= 0 && TabsContainer.CurrentTab < tabCount)
+            {
+                if (TabsContainer.IsTabHidden(TabsContainer.CurrentTab))
+                {
+                    for (int i = 0; i < tabCount; i++)
+                    {
+                        if (!TabsContainer.IsTabHidden(i))
+                        {
+                            TabsContainer.CurrentTab = i;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        RefreshFieldVisibility();
+    }
+
+    public void RefreshFieldVisibility()
+    {
+        foreach (var rule in _fieldRules)
+        {
             bool isVisible = false;
-            foreach (var rule in rules)
+            if (_conditionValueProviders.TryGetValue(rule.PropertyName, out var getCurrent))
             {
-                if (_conditionValueProviders.TryGetValue(rule.PropertyName, out var getCurrent))
-                {
-                    long? currentVal = getCurrent();
-                    if (currentVal.HasValue && rule.AllowedRawValues.Contains(currentVal.Value))
-                    {
-                        isVisible = true;
-                        break;
-                    }
-                }
+                long? currentVal = getCurrent();
+                if (currentVal.HasValue && rule.AllowedRawValues.Contains(currentVal.Value))
+                    isVisible = true;
             }
 
-            // SetTabHidden recibe true para ocultar y false para mostrar
-            TabsContainer.SetTabHidden(i, !isVisible);
+            foreach (var ctrl in rule.TargetControls)
+            {
+                if (ctrl != null && GodotObject.IsInstanceValid(ctrl))
+                    ctrl.Visible = isVisible;
+            }
         }
+    }
 
-        // Si la pestaña actualmente seleccionada quedó oculta, mover a la primera visible
-        if (TabsContainer.CurrentTab >= 0 && TabsContainer.CurrentTab < tabCount)
+    private bool EvaluateRules(List<TabVisibilityRule> rules)
+    {
+        foreach (var rule in rules)
         {
-            if (TabsContainer.IsTabHidden(TabsContainer.CurrentTab))
+            if (_conditionValueProviders.TryGetValue(rule.PropertyName, out var getCurrent))
             {
-                for (int i = 0; i < tabCount; i++)
-                {
-                    if (!TabsContainer.IsTabHidden(i))
-                    {
-                        TabsContainer.CurrentTab = i;
-                        break;
-                    }
-                }
+                long? currentVal = getCurrent();
+                if (currentVal.HasValue && rule.AllowedRawValues.Contains(currentVal.Value))
+                    return true;
             }
         }
+        return false;
     }
 
     public void PopulateFromInstance(object instance)
@@ -190,11 +233,10 @@ public sealed class GeneratedFormBinding
         if (instance == null)
             return;
 
-        foreach (var (propName, writer) in _scalarWriters)
+        foreach (var (propPath, writer) in _scalarWriters)
         {
-            var prop = ModelType.GetProperty(propName, BindingFlags.Public | BindingFlags.Instance);
-            if (prop != null && prop.CanRead)
-                writer(prop.GetValue(instance));
+            if (TryGetValueByPath(instance, propPath, out object val))
+                writer(val);
         }
 
         foreach (var (propName, listBinding) in _listBindings)
@@ -219,12 +261,8 @@ public sealed class GeneratedFormBinding
     {
         object instance = targetInstance ?? Activator.CreateInstance(ModelType);
 
-        foreach (var (propName, reader) in _scalarReaders)
-        {
-            var prop = ModelType.GetProperty(propName, BindingFlags.Public | BindingFlags.Instance);
-            if (prop != null && prop.CanWrite)
-                prop.SetValue(instance, reader());
-        }
+        foreach (var (propPath, reader) in _scalarReaders)
+            TrySetValueByPath(instance, propPath, reader());
 
         foreach (var (propName, listBinding) in _listBindings)
         {
@@ -234,6 +272,64 @@ public sealed class GeneratedFormBinding
         }
 
         return instance;
+    }
+
+    private static bool TryGetValueByPath(object root, string path, out object value)
+    {
+        value = null;
+        if (root == null || string.IsNullOrEmpty(path))
+            return false;
+
+        object current = root;
+        foreach (string part in path.Split('.'))
+        {
+            if (current == null)
+                return false;
+
+            var prop = current.GetType().GetProperty(part, BindingFlags.Public | BindingFlags.Instance);
+            if (prop == null || !prop.CanRead)
+                return false;
+
+            current = prop.GetValue(current);
+        }
+
+        value = current;
+        return true;
+    }
+
+    private static void TrySetValueByPath(object root, string path, object value)
+    {
+        if (root == null || string.IsNullOrEmpty(path))
+            return;
+
+        string[] parts = path.Split('.');
+        object current = root;
+
+        for (int i = 0; i < parts.Length - 1; i++)
+        {
+            if (current == null)
+                return;
+
+            var prop = current.GetType().GetProperty(parts[i], BindingFlags.Public | BindingFlags.Instance);
+            if (prop == null)
+                return;
+
+            object next = prop.GetValue(current);
+            if (next == null && !prop.PropertyType.IsValueType)
+            {
+                next = Activator.CreateInstance(prop.PropertyType);
+                prop.SetValue(current, next);
+            }
+
+            current = next;
+        }
+
+        if (current != null)
+        {
+            var leaf = current.GetType().GetProperty(parts[^1], BindingFlags.Public | BindingFlags.Instance);
+            if (leaf != null && leaf.CanWrite)
+                leaf.SetValue(current, value);
+        }
     }
 }
 
@@ -276,7 +372,7 @@ public static class GenericClassUiGenerator
         };
         formRoot.AddChild(tabContainer);
         SetOwnerRecursive(tabContainer, sceneOwner);
-        
+
         var actionBar = new HBoxContainer
         {
             Name = BuildUniqueNodeName("FormActionsBar", null),
@@ -284,7 +380,6 @@ public static class GenericClassUiGenerator
         };
         actionBar.AddThemeConstantOverride("separation", 8);
 
-    
         var btnDelete = new Button
         {
             Name = "BtnDeleteForm",
@@ -297,17 +392,17 @@ public static class GenericClassUiGenerator
             Text = "Guardar"
         };
 
-      
         actionBar.AddChild(btnDelete);
         actionBar.AddChild(btnSave);
         formRoot.AddChild(actionBar);
         SetOwnerRecursive(actionBar, sceneOwner);
-        
+
         var scalarReaders = new Dictionary<string, Func<object>>();
         var scalarWriters = new Dictionary<string, Action<object>>();
         var listBindings = new Dictionary<string, GeneratedFormBinding.ListBinding>();
         var tabs = new Dictionary<string, (int TabIndex, GridContainer Grid, VBoxContainer Lists)>();
         var tabRulesByIndex = new Dictionary<int, List<(string PropName, object[] Values)>>();
+        var pendingFieldRules = new List<(string PropName, object[] Values, Control[] Controls)>();
         var conditionProviders = new Dictionary<string, Func<long?>>();
 
         GeneratedFormBinding formBinding = null;
@@ -369,7 +464,7 @@ public static class GenericClassUiGenerator
         var rawProps = modelType.GetProperties(BindingFlags.Public | BindingFlags.Instance);
 
         var annotated = rawProps
-            .Where(p => p.CanRead && p.CanWrite && p.Name != "Id")
+            .Where(p => p.CanRead && p.CanWrite && !string.Equals(p.Name, "Id", StringComparison.OrdinalIgnoreCase))
             .Where(p => p.GetCustomAttribute<UiIgnoreAttribute>() == null)
             .Select(p =>
             {
@@ -388,7 +483,6 @@ public static class GenericClassUiGenerator
             .OrderBy(x => x.Attr?.Order ?? 1000)
             .ToList();
 
-        // Fallback inicial desde initialInstance para propiedades controladoras si aún no existen en la UI
         foreach (var entry in annotated)
         {
             var propType = Nullable.GetUnderlyingType(entry.Prop.PropertyType) ?? entry.Prop.PropertyType;
@@ -423,10 +517,29 @@ public static class GenericClassUiGenerator
             string labelText = string.IsNullOrWhiteSpace(entry.Attr?.Label) ? entry.Prop.Name : entry.Attr.Label;
             var propType = Nullable.GetUnderlyingType(entry.Prop.PropertyType) ?? entry.Prop.PropertyType;
 
+            Control[] affectedControls;
+
             if (IsListType(propType))
             {
-                var binding = CreateListBlock(entry.Prop, propType, labelText, listsBox, sceneOwner);
+                var (binding, listPanel) = CreateListBlock(entry.Prop, propType, labelText, listsBox, sceneOwner);
                 listBindings[entry.Prop.Name] = binding;
+                affectedControls = new Control[] { listPanel };
+            }
+            else if (IsNestedModelOrStruct(propType))
+            {
+                var nestedPanel = CreateNestedObjectBlock(
+                    nestedProp: entry.Prop,
+                    nestedType: propType,
+                    labelText: labelText,
+                    stepOverride: entry.Attr?.Step ?? 0,
+                    parentListsBox: listsBox,
+                    readers: scalarReaders,
+                    writers: scalarWriters,
+                    sceneOwner: sceneOwner,
+                    onConditionValueChanged: NotifyConditionChanged,
+                    registerConditionProvider: (name, provider) => conditionProviders[name] = provider
+                );
+                affectedControls = new Control[] { nestedPanel };
             }
             else
             {
@@ -439,7 +552,7 @@ public static class GenericClassUiGenerator
                 grid.AddChild(lbl);
                 SetOwnerRecursive(lbl, sceneOwner);
 
-                BuildScalarControl(
+                var createdControl = BuildScalarControl(
                     fieldName: entry.Prop.Name,
                     fieldType: propType,
                     stepOverride: entry.Attr?.Step ?? 0,
@@ -450,8 +563,19 @@ public static class GenericClassUiGenerator
                     onConditionValueChanged: NotifyConditionChanged,
                     registerConditionProvider: (name, provider) => conditionProviders[name] = provider
                 );
+
+                affectedControls = new Control[] { lbl, createdControl };
+            }
+
+            if (entry.Attr != null &&
+                !string.IsNullOrWhiteSpace(entry.Attr.VisibleWhenProperty) &&
+                entry.Attr.VisibleWhenValues is { Length: > 0 })
+            {
+                pendingFieldRules.Add((entry.Attr.VisibleWhenProperty, entry.Attr.VisibleWhenValues, affectedControls));
             }
         }
+
+        var fieldRules = new List<GeneratedFormBinding.FieldVisibilityRule>();
 
         formBinding = new GeneratedFormBinding(
             modelType,
@@ -461,6 +585,7 @@ public static class GenericClassUiGenerator
             scalarWriters,
             listBindings,
             new Dictionary<int, List<GeneratedFormBinding.TabVisibilityRule>>(),
+            fieldRules,
             conditionProviders
         );
 
@@ -470,6 +595,9 @@ public static class GenericClassUiGenerator
                 formBinding.RegisterTabRule(tabIndex, propName, allowedVals);
         }
 
+        foreach (var (propName, allowedVals, ctrls) in pendingFieldRules)
+            formBinding.RegisterFieldRule(propName, allowedVals, ctrls);
+
         if (initialInstance != null)
             formBinding.PopulateFromInstance(initialInstance);
         else
@@ -478,7 +606,109 @@ public static class GenericClassUiGenerator
         return formBinding;
     }
 
-    private static GeneratedFormBinding.ListBinding CreateListBlock(
+    private static Control CreateNestedObjectBlock(
+        PropertyInfo nestedProp,
+        Type nestedType,
+        string labelText,
+        double stepOverride,
+        VBoxContainer parentListsBox,
+        Dictionary<string, Func<object>> readers,
+        Dictionary<string, Action<object>> writers,
+        Node sceneOwner,
+        Action onConditionValueChanged,
+        Action<string, Func<long?>> registerConditionProvider)
+    {
+        string cleanProp = SanitizeNodeName(nestedProp.Name);
+
+        var panel = new PanelContainer
+        {
+            Name = BuildUniqueNodeName($"NestedPanel_{cleanProp}"),
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
+        };
+
+        var mainVBox = new VBoxContainer
+        {
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
+        };
+        mainVBox.Name = BuildUniqueNodeName($"NestedVBox_{cleanProp}", mainVBox);
+        mainVBox.AddThemeConstantOverride("separation", 6);
+
+        var titleLabel = new Label
+        {
+            Name = BuildUniqueNodeName($"NestedTitle_{cleanProp}"),
+            Text = $"{labelText} ({nestedType.Name})",
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+
+        var subGrid = new GridContainer
+        {
+            Columns = 2,
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
+        };
+        subGrid.Name = BuildUniqueNodeName($"SubGrid_{cleanProp}", subGrid);
+        subGrid.AddThemeConstantOverride("h_separation", 12);
+        subGrid.AddThemeConstantOverride("v_separation", 6);
+
+        mainVBox.AddChild(titleLabel);
+        mainVBox.AddChild(subGrid);
+        panel.AddChild(mainVBox);
+        parentListsBox.AddChild(panel);
+
+        var subProps = nestedType
+            .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+            .Where(p => p.CanRead && p.CanWrite && !IsListType(p.PropertyType))
+            .Where(p => p.GetCustomAttribute<UiIgnoreAttribute>() == null)
+            .ToArray();
+
+        var subReaders = new Dictionary<string, Func<object>>();
+        var subWriters = new Dictionary<string, Action<object>>();
+
+        foreach (var sp in subProps)
+        {
+            var spType = Nullable.GetUnderlyingType(sp.PropertyType) ?? sp.PropertyType;
+            string cleanSub = SanitizeNodeName(sp.Name);
+            var spAttr = sp.GetCustomAttribute<UiGroupAttribute>();
+            string subLabelText = string.IsNullOrWhiteSpace(spAttr?.Label) ? sp.Name : spAttr.Label;
+            double subStep = spAttr?.Step > 0 ? spAttr.Step : stepOverride;
+
+            var subLbl = new Label
+            {
+                Name = BuildUniqueNodeName($"Lbl_{cleanProp}_{cleanSub}"),
+                Text = subLabelText,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            subGrid.AddChild(subLbl);
+
+            string controlKey = $"{cleanProp}_{cleanSub}";
+            BuildScalarControl(
+                fieldName: controlKey,
+                fieldType: spType,
+                stepOverride: subStep,
+                parent: subGrid,
+                readers: subReaders,
+                writers: subWriters,
+                sceneOwner: null,
+                onConditionValueChanged: onConditionValueChanged,
+                registerConditionProvider: registerConditionProvider
+            );
+
+            string fullPath = $"{nestedProp.Name}.{sp.Name}";
+            readers[fullPath] = () => subReaders.TryGetValue(controlKey, out var r) ? r() : null;
+            writers[fullPath] = val =>
+            {
+                if (subWriters.TryGetValue(controlKey, out var w))
+                    w(val);
+            };
+        }
+
+        if (sceneOwner != null)
+            SetOwnerRecursive(panel, sceneOwner);
+
+        return panel;
+    }
+
+    private static (GeneratedFormBinding.ListBinding Binding, Control Panel) CreateListBlock(
         PropertyInfo listProp,
         Type listType,
         string labelText,
@@ -678,7 +908,7 @@ public static class GenericClassUiGenerator
         if (sceneOwner != null)
             SetOwnerRecursive(panel, sceneOwner);
 
-        return new GeneratedFormBinding.ListBinding
+        var binding = new GeneratedFormBinding.ListBinding
         {
             ItemType = itemType,
             RowsContainer = rowsContainer,
@@ -686,9 +916,11 @@ public static class GenericClassUiGenerator
             AddRowWithValue = AddRow,
             CollectList = CollectTypedList
         };
+
+        return (binding, panel);
     }
 
-    private static void BuildScalarControl(
+    private static Control BuildScalarControl(
         string fieldName,
         Type fieldType,
         double stepOverride,
@@ -786,6 +1018,8 @@ public static class GenericClassUiGenerator
         parent.AddChild(created);
         if (sceneOwner != null)
             SetOwnerRecursive(created, sceneOwner);
+
+        return created;
     }
 
     public static Type FindTypeByName(string typeName)
@@ -802,6 +1036,21 @@ public static class GenericClassUiGenerator
                 return match;
         }
         return null;
+    }
+
+    private static bool IsNestedModelOrStruct(Type type)
+    {
+        var u = Nullable.GetUnderlyingType(type) ?? type;
+        if (u == typeof(object) || u == typeof(string) || u == typeof(decimal))
+            return false;
+        if (u.IsPrimitive || u.IsEnum)
+            return false;
+        if (typeof(IEnumerable).IsAssignableFrom(u))
+            return false;
+
+        return (u.IsClass || u.IsValueType) &&
+               u.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Any(p => p.CanRead && p.CanWrite && p.GetCustomAttribute<UiIgnoreAttribute>() == null);
     }
 
     private static bool IsListType(Type type)

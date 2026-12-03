@@ -1,15 +1,6 @@
-using Flecs.NET.Core;
 using Godot;
-using GodotEcsArch.sources.WindowsDataBase.Accesories.DataBase;
 using GodotEcsArch.sources.WindowsDataBase.Materials;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
-using static Flecs.NET.Core.Ecs.Units;
-
 
 
 namespace GodotEcsArch.sources.WindowsDataBase.Generic.Facade;

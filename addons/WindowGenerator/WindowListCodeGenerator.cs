@@ -6,7 +6,10 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using System.Text.RegularExpressions;
 using Godot;
+using GodotEcsArch.sources.WindowsDataBase;
+using Environment = System.Environment;
 
 public static class WindowListCodeGenerator
 {
@@ -15,6 +18,14 @@ public static class WindowListCodeGenerator
         string CleanGroupName,
         string PropertyName,
         Type PropertyType,
+        List<long> AllowedRawValues);
+
+    private sealed record FieldRule(
+        string TargetPropertyName,
+        Type TargetPropertyType,
+        bool IsListOrNested,
+        string ControllerPropertyName,
+        Type ControllerPropertyType,
         List<long> AllowedRawValues);
 
     public static string GenerateForModel(
@@ -38,7 +49,339 @@ public static class WindowListCodeGenerator
 
         string code = BuildCode(modelType, cleanClassName, rootBaseClass, @namespace);
         File.WriteAllText(filePath, code, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+
+        EnsureReadyInitializationCalls(cleanClassName, referencePath, uiGenerateDir);
+
         return filePath;
+    }
+
+    public static void EnsureReadyInitializationCalls(string className, string referencePath = null, string uiGenerateDir = null)
+    {
+        if (string.IsNullOrWhiteSpace(className))
+            return;
+
+        string targetFile = FindClassSourceFile(className, referencePath, uiGenerateDir);
+        if (string.IsNullOrWhiteSpace(targetFile) || !File.Exists(targetFile))
+            return;
+
+        string originalContent = File.ReadAllText(targetFile);
+        Encoding encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+        string lineEnding = DetectLineEnding(originalContent);
+
+        var readyMatch = Regex.Match(
+            originalContent,
+            @"(?<sig>(?:public|protected|private|internal)?\s*(?:override\s+)?void\s+_Ready\s*\(\s*\)\s*)\{",
+            RegexOptions.Multiline);
+
+        if (readyMatch.Success)
+        {
+            int openBraceIdx = readyMatch.Index + readyMatch.Length - 1;
+            int closeBraceIdx = FindMatchingBrace(originalContent, openBraceIdx);
+            if (closeBraceIdx <= openBraceIdx)
+                return;
+
+            string body = originalContent.Substring(openBraceIdx + 1, closeBraceIdx - openBraceIdx - 1);
+
+            bool hasTabInit = Regex.IsMatch(body, @"\bInitializeTabVisibility\s*\(\s*\)\s*;");
+            bool hasListInit = Regex.IsMatch(body, @"\bInitializeListAddButtons\s*\(\s*\)\s*;");
+
+            if (hasTabInit && hasListInit)
+                return;
+
+            string bodyIndent = DetectBodyIndent(body, originalContent, readyMatch.Index);
+
+            // Busca la línea completa donde aparece InitializeUI(); (incluso si tiene comentario al costado)
+            var initUiLineMatch = Regex.Match(
+                body,
+                @"^(?<indent>[ \t]*)InitializeUI\s*\(\s*\)\s*;[^\r\n]*(\r?\n|$)",
+                RegexOptions.Multiline);
+
+            string updatedBody;
+            if (initUiLineMatch.Success)
+            {
+                string uiIndent = initUiLineMatch.Groups["indent"].Value;
+                var newLines = new List<string>();
+                if (!hasTabInit)
+                    newLines.Add($"{uiIndent}InitializeTabVisibility(); // Generado de forma automatica");
+                if (!hasListInit)
+                    newLines.Add($"{uiIndent}InitializeListAddButtons(); // Generado de forma automatica");
+
+                string matchedLine = initUiLineMatch.Value;
+                string lineBreak = matchedLine.EndsWith("\r\n", StringComparison.Ordinal)
+                    ? "\r\n"
+                    : (matchedLine.EndsWith("\n", StringComparison.Ordinal) ? "\n" : lineEnding);
+
+                string cleanMatchedLine = matchedLine.EndsWith("\r\n", StringComparison.Ordinal)
+                    ? matchedLine[..^2]
+                    : (matchedLine.EndsWith("\n", StringComparison.Ordinal) ? matchedLine[..^1] : matchedLine);
+
+                string replacement = cleanMatchedLine + lineBreak + string.Join(lineBreak, newLines) + lineBreak;
+                updatedBody = body.Remove(initUiLineMatch.Index, initUiLineMatch.Length)
+                                  .Insert(initUiLineMatch.Index, replacement);
+            }
+            else
+            {
+                var linesToInsert = new List<string>();
+                if (!hasTabInit)
+                    linesToInsert.Add($"{bodyIndent}InitializeTabVisibility(); // Generado de forma automatica");
+                if (!hasListInit)
+                    linesToInsert.Add($"{bodyIndent}InitializeListAddButtons(); // Generado de forma automatica");
+
+                string insertionBlock = string.Join(lineEnding, linesToInsert);
+                string prefix = body.StartsWith("\r\n", StringComparison.Ordinal) || body.StartsWith("\n", StringComparison.Ordinal)
+                    ? string.Empty
+                    : lineEnding;
+
+                updatedBody = $"{prefix}{insertionBlock}{lineEnding}{body}";
+            }
+
+            string updated =
+                originalContent.Substring(0, openBraceIdx + 1) +
+                updatedBody +
+                originalContent.Substring(closeBraceIdx);
+
+            if (!string.Equals(updated, originalContent, StringComparison.Ordinal))
+                File.WriteAllText(targetFile, updated, encoding);
+
+            return;
+        }
+
+        var classMatch = Regex.Match(
+            originalContent,
+            $@"\b(?:partial\s+)?class\s+{Regex.Escape(className)}\b[^{{]*\{{",
+            RegexOptions.Multiline);
+
+        if (!classMatch.Success)
+            return;
+
+        int classOpenIdx = classMatch.Index + classMatch.Length - 1;
+        int classCloseIdx = FindMatchingBrace(originalContent, classOpenIdx);
+        if (classCloseIdx <= classOpenIdx)
+            return;
+
+        string classIndent = DetectMemberIndent(originalContent, classOpenIdx);
+        string innerIndent = classIndent + "    ";
+
+        string newReadyBlock =
+            $"{lineEnding}{classIndent}public override void _Ready(){lineEnding}" +
+            $"{classIndent}{{{lineEnding}" +
+            $"{innerIndent}InitializeTabVisibility(); // Generado de forma automatica{lineEnding}" +
+            $"{innerIndent}InitializeListAddButtons(); // Generado de forma automatica{lineEnding}" +
+            $"{classIndent}}}{lineEnding}";
+
+        string updatedWithReady =
+            originalContent.Substring(0, classCloseIdx) +
+            newReadyBlock +
+            originalContent.Substring(classCloseIdx);
+
+        if (!string.Equals(updatedWithReady, originalContent, StringComparison.Ordinal))
+            File.WriteAllText(targetFile, updatedWithReady, encoding);
+    }
+
+    private static string DetectLineEnding(string content) =>
+        content.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+
+    private static string FindClassSourceFile(string className, string referencePath, string uiGenerateDir = null)
+    {
+        var candidateDirs = new List<string>();
+
+        if (!string.IsNullOrWhiteSpace(uiGenerateDir))
+        {
+            var parentOfUiGen = Directory.GetParent(uiGenerateDir)?.FullName;
+            if (!string.IsNullOrWhiteSpace(parentOfUiGen) && Directory.Exists(parentOfUiGen))
+                candidateDirs.Add(parentOfUiGen);
+        }
+
+        if (!string.IsNullOrWhiteSpace(referencePath))
+        {
+            string globalPath = referencePath.StartsWith("res://", StringComparison.OrdinalIgnoreCase)
+                ? ProjectSettings.GlobalizePath(referencePath)
+                : referencePath;
+
+            string dir = File.Exists(globalPath) ? Path.GetDirectoryName(globalPath) : globalPath;
+            if (!string.IsNullOrWhiteSpace(dir) && Directory.Exists(dir) &&
+                !candidateDirs.Contains(dir, StringComparer.OrdinalIgnoreCase))
+                candidateDirs.Add(dir);
+        }
+
+        string classPattern = $@"\b(?:partial\s+)?class\s+{Regex.Escape(className)}\b";
+
+        foreach (string dir in candidateDirs)
+        {
+            foreach (string file in Directory.EnumerateFiles(dir, "*.cs", SearchOption.TopDirectoryOnly))
+            {
+                if (IsGeneratedFile(file))
+                    continue;
+
+                string text = File.ReadAllText(file);
+                if (Regex.IsMatch(text, classPattern))
+                    return file;
+            }
+        }
+
+        string projectRoot = ProjectSettings.GlobalizePath("res://");
+        if (Directory.Exists(projectRoot))
+        {
+            foreach (string file in Directory.EnumerateFiles(projectRoot, "*.cs", SearchOption.AllDirectories))
+            {
+                if (IsGeneratedFile(file))
+                    continue;
+
+                string text = File.ReadAllText(file);
+                if (Regex.IsMatch(text, classPattern))
+                    return file;
+            }
+        }
+
+        return null;
+    }
+
+    private static bool IsGeneratedFile(string filePath)
+    {
+        return filePath.EndsWith(".generatedWindow.cs", StringComparison.OrdinalIgnoreCase) ||
+               filePath.Contains($"{Path.DirectorySeparatorChar}UIGenerate{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase) ||
+               filePath.Contains($"{Path.AltDirectorySeparatorChar}UIGenerate{Path.AltDirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static int FindMatchingBrace(string content, int openBraceIndex)
+    {
+        int depth = 0;
+        bool inString = false;
+        bool inVerbatimString = false;
+        bool inChar = false;
+        bool inLineComment = false;
+        bool inBlockComment = false;
+
+        for (int i = openBraceIndex; i < content.Length; i++)
+        {
+            char c = content[i];
+            char next = i + 1 < content.Length ? content[i + 1] : '\0';
+
+            if (inLineComment)
+            {
+                if (c == '\n')
+                    inLineComment = false;
+                continue;
+            }
+
+            if (inBlockComment)
+            {
+                if (c == '*' && next == '/')
+                {
+                    inBlockComment = false;
+                    i++;
+                }
+                continue;
+            }
+
+            if (inVerbatimString)
+            {
+                if (c == '"')
+                {
+                    if (next == '"')
+                        i++;
+                    else
+                        inVerbatimString = false;
+                }
+                continue;
+            }
+
+            if (inString)
+            {
+                if (c == '\\')
+                    i++;
+                else if (c == '"')
+                    inString = false;
+                continue;
+            }
+
+            if (inChar)
+            {
+                if (c == '\\')
+                    i++;
+                else if (c == '\'')
+                    inChar = false;
+                continue;
+            }
+
+            if (c == '/' && next == '/')
+            {
+                inLineComment = true;
+                i++;
+                continue;
+            }
+
+            if (c == '/' && next == '*')
+            {
+                inBlockComment = true;
+                i++;
+                continue;
+            }
+
+            if (c == '@' && next == '"')
+            {
+                inVerbatimString = true;
+                i++;
+                continue;
+            }
+
+            if (c == '"')
+            {
+                inString = true;
+                continue;
+            }
+
+            if (c == '\'')
+            {
+                inChar = true;
+                continue;
+            }
+
+            if (c == '{')
+                depth++;
+            else if (c == '}')
+            {
+                depth--;
+                if (depth == 0)
+                    return i;
+            }
+        }
+
+        return -1;
+    }
+
+    private static string DetectBodyIndent(string body, string fullContent, int methodStartIndex)
+    {
+        foreach (string rawLine in body.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None))
+        {
+            if (!string.IsNullOrWhiteSpace(rawLine))
+            {
+                int leadingSpaces = 0;
+                while (leadingSpaces < rawLine.Length && (rawLine[leadingSpaces] == ' ' || rawLine[leadingSpaces] == '\t'))
+                    leadingSpaces++;
+                return rawLine.Substring(0, leadingSpaces);
+            }
+        }
+
+        int lineStart = fullContent.LastIndexOf('\n', Math.Max(0, methodStartIndex - 1));
+        string methodLine = lineStart >= 0 ? fullContent.Substring(lineStart + 1, methodStartIndex - lineStart - 1) : string.Empty;
+        string methodIndent = new string(methodLine.TakeWhile(ch => ch == ' ' || ch == '\t').ToArray());
+        return methodIndent + "    ";
+    }
+
+    private static string DetectMemberIndent(string fullContent, int classOpenBraceIndex)
+    {
+        int lineStart = fullContent.LastIndexOf('\n', Math.Max(0, classOpenBraceIndex - 1));
+        string classLine = lineStart >= 0 ? fullContent.Substring(lineStart + 1, classOpenBraceIndex - lineStart - 1) : string.Empty;
+        string classIndent = new string(classLine.TakeWhile(ch => ch == ' ' || ch == '\t').ToArray());
+        return classIndent + "    ";
+    }
+
+    private static void AppendAutoMethodComment(StringBuilder sb, string pad, string summaryText)
+    {
+        sb.AppendLine($"{pad}    /// <summary>");
+        sb.AppendLine($"{pad}    /// Generado automáticamente por WindowListCodeGenerator: {summaryText}");
+        sb.AppendLine($"{pad}    /// </summary>");
     }
 
     public static string BuildCode(
@@ -53,6 +396,8 @@ public static class WindowListCodeGenerator
         string safeClassName = SanitizeName(string.IsNullOrWhiteSpace(className) ? modelType.Name : className);
         string safeBaseClass = string.IsNullOrWhiteSpace(baseClass) ? "Control" : baseClass;
         string modelCSharpType = GetCSharpType(modelType);
+        bool isValueTypeModel = modelType.IsValueType && !modelType.IsEnum;
+        string defaultModelExpr = isValueTypeModel ? $"default({modelCSharpType})" : $"new {modelCSharpType}()";
 
         var allProps = modelType
             .GetProperties(BindingFlags.Public | BindingFlags.Instance)
@@ -61,17 +406,27 @@ public static class WindowListCodeGenerator
             .ToArray();
 
         var scalarProps = allProps
-            .Where(p => !IsListType(p.PropertyType) && IsSupportedScalarOrEnum(Nullable.GetUnderlyingType(p.PropertyType) ?? p.PropertyType))
+            .Where(p => !IsListType(p.PropertyType) && !IsNestedModelOrStruct(p.PropertyType) &&
+                        IsSupportedScalarOrEnum(Nullable.GetUnderlyingType(p.PropertyType) ?? p.PropertyType))
+            .ToArray();
+
+        var nestedProps = allProps
+            .Where(p => !IsListType(p.PropertyType) && IsNestedModelOrStruct(p.PropertyType))
             .ToArray();
 
         var listProps = allProps
             .Where(p => IsListType(p.PropertyType))
             .ToArray();
 
-        var tabRules = ExtractTabRules(modelType, allProps);
-        var controllerProps = tabRules
-            .Select(r => r.PropertyName)
+        var tabRules = ExtractTabRules(allProps);
+        var fieldRules = ExtractFieldRules(allProps);
+
+        var controllerPropNames = tabRules.Select(r => r.PropertyName)
+            .Concat(fieldRules.Select(r => r.ControllerPropertyName))
             .Distinct(StringComparer.Ordinal)
+            .ToArray();
+
+        var controllerProps = controllerPropNames
             .Select(name => allProps.FirstOrDefault(p => string.Equals(p.Name, name, StringComparison.Ordinal)))
             .Where(p => p != null)
             .ToArray();
@@ -83,6 +438,7 @@ public static class WindowListCodeGenerator
         sb.AppendLine("using System.Globalization;");
         sb.AppendLine("using Godot;");
         sb.AppendLine("using GodotEcsArch.sources.WindowsDataBase;");
+        sb.AppendLine("using Environment = System.Environment;");
         sb.AppendLine();
 
         if (!string.IsNullOrWhiteSpace(@namespace))
@@ -96,7 +452,7 @@ public static class WindowListCodeGenerator
         sb.AppendLine($"{pad}public partial class {safeClassName} : {safeBaseClass}");
         sb.AppendLine($"{pad}{{");
 
-        sb.AppendLine($"{pad}    private {modelCSharpType} _currentData = new();");
+        sb.AppendLine($"{pad}    private {modelCSharpType} _currentData = {defaultModelExpr};");
         sb.AppendLine($"{pad}    public {modelCSharpType} CurrentData => _currentData;");
         sb.AppendLine($"{pad}    public event Action<{modelCSharpType}> DataSaved;");
         sb.AppendLine($"{pad}    public event Action<{modelCSharpType}> DataDeleted;");
@@ -110,9 +466,13 @@ public static class WindowListCodeGenerator
         sb.AppendLine();
 
         // --- SetData ---
-        sb.AppendLine($"{pad}    public void SetData({modelCSharpType} data)");
+        AppendAutoMethodComment(sb, pad, $"Carga los datos de {modelCSharpType} en los controles de la interfaz y refresca visibilidad.");
+        sb.AppendLine($"{pad}    public void SetData({modelCSharpType} data) // Generado de forma automatica");
         sb.AppendLine($"{pad}    {{");
-        sb.AppendLine($"{pad}        _currentData = data ?? new {modelCSharpType}();");
+        if (isValueTypeModel)
+            sb.AppendLine($"{pad}        _currentData = data;");
+        else
+            sb.AppendLine($"{pad}        _currentData = data ?? {defaultModelExpr};");
 
         foreach (var prop in scalarProps)
         {
@@ -128,6 +488,58 @@ public static class WindowListCodeGenerator
             sb.AppendLine($"{pad}            {{");
             EmitWrite(sb, pad + "                ", ctrlVar, pType, $"_currentData.{prop.Name}");
             sb.AppendLine($"{pad}            }}");
+            sb.AppendLine($"{pad}        }}");
+        }
+
+        foreach (var nested in nestedProps)
+        {
+            Type nestedType = Nullable.GetUnderlyingType(nested.PropertyType) ?? nested.PropertyType;
+            bool nestedIsValueType = nestedType.IsValueType && !nestedType.IsEnum;
+            string cleanNested = SanitizeName(nested.Name);
+
+            var subProps = nestedType
+                .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(p => p.CanRead && p.CanWrite && !IsListType(p.PropertyType) && !IsIgnoredProperty(p) &&
+                            IsSupportedScalarOrEnum(Nullable.GetUnderlyingType(p.PropertyType) ?? p.PropertyType))
+                .ToArray();
+
+            if (subProps.Length == 0) continue;
+
+            sb.AppendLine($"{pad}        {{");
+            if (!nestedIsValueType)
+                sb.AppendLine($"{pad}            var nestedObj = _currentData.{nested.Name};");
+
+            foreach (var sp in subProps)
+            {
+                Type spType = Nullable.GetUnderlyingType(sp.PropertyType) ?? sp.PropertyType;
+                string cleanSub = SanitizeName(sp.Name);
+                string ctrlType = GetControlType(spType);
+                string nodeName = GetControlNodeName(spType, $"{cleanNested}_{cleanSub}");
+                string ctrlVar = $"ctrl_{cleanNested}_{cleanSub}";
+                string valExpr = nestedIsValueType
+                    ? $"_currentData.{nested.Name}.{sp.Name}"
+                    : $"nestedObj.{sp.Name}";
+
+                sb.AppendLine($"{pad}            var {ctrlVar} = FindNodeByName<{ctrlType}>(this, \"{nodeName}\");");
+                sb.AppendLine($"{pad}            if ({ctrlVar} != null)");
+                sb.AppendLine($"{pad}            {{");
+                if (!nestedIsValueType)
+                {
+                    sb.AppendLine($"{pad}                if (nestedObj != null)");
+                    sb.AppendLine($"{pad}                {{");
+                    EmitWrite(sb, pad + "                    ", ctrlVar, spType, valExpr);
+                    sb.AppendLine($"{pad}                }}");
+                    sb.AppendLine($"{pad}                else");
+                    sb.AppendLine($"{pad}                {{");
+                    EmitWriteDefault(sb, pad + "                    ", ctrlVar, spType);
+                    sb.AppendLine($"{pad}                }}");
+                }
+                else
+                {
+                    EmitWrite(sb, pad + "                ", ctrlVar, spType, valExpr);
+                }
+                sb.AppendLine($"{pad}            }}");
+            }
             sb.AppendLine($"{pad}        }}");
         }
 
@@ -147,9 +559,11 @@ public static class WindowListCodeGenerator
         sb.AppendLine();
 
         // --- SaveData ---
-        sb.AppendLine($"{pad}    public {modelCSharpType} SaveData()");
+        AppendAutoMethodComment(sb, pad, $"Recolecta los valores de la interfaz en {modelCSharpType} y persiste en DataBaseManager.");
+        sb.AppendLine($"{pad}    public {modelCSharpType} SaveData() // Generado de forma automatica");
         sb.AppendLine($"{pad}    {{");
-        sb.AppendLine($"{pad}        _currentData ??= new {modelCSharpType}();");
+        if (!isValueTypeModel)
+            sb.AppendLine($"{pad}        _currentData ??= {defaultModelExpr};");
 
         foreach (var prop in scalarProps)
         {
@@ -166,10 +580,67 @@ public static class WindowListCodeGenerator
             sb.AppendLine($"{pad}        }}");
         }
 
+        foreach (var nested in nestedProps)
+        {
+            Type nestedType = Nullable.GetUnderlyingType(nested.PropertyType) ?? nested.PropertyType;
+            string nestedCSharpType = GetCSharpType(nestedType);
+            bool nestedIsValueType = nestedType.IsValueType && !nestedType.IsEnum;
+            string cleanNested = SanitizeName(nested.Name);
+
+            var subProps = nestedType
+                .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(p => p.CanRead && p.CanWrite && !IsListType(p.PropertyType) && !IsIgnoredProperty(p) &&
+                            IsSupportedScalarOrEnum(Nullable.GetUnderlyingType(p.PropertyType) ?? p.PropertyType))
+                .ToArray();
+
+            if (subProps.Length == 0) continue;
+
+            sb.AppendLine($"{pad}        {{");
+            if (nestedIsValueType)
+            {
+                sb.AppendLine($"{pad}            var nestedVal = _currentData.{nested.Name};");
+                foreach (var sp in subProps)
+                {
+                    Type spType = Nullable.GetUnderlyingType(sp.PropertyType) ?? sp.PropertyType;
+                    string cleanSub = SanitizeName(sp.Name);
+                    string ctrlType = GetControlType(spType);
+                    string nodeName = GetControlNodeName(spType, $"{cleanNested}_{cleanSub}");
+                    string ctrlVar = $"ctrl_{cleanNested}_{cleanSub}";
+
+                    sb.AppendLine($"{pad}            var {ctrlVar} = FindNodeByName<{ctrlType}>(this, \"{nodeName}\");");
+                    sb.AppendLine($"{pad}            if ({ctrlVar} != null)");
+                    sb.AppendLine($"{pad}                nestedVal.{sp.Name} = {GetReadExpr(ctrlVar, spType)};");
+                }
+                sb.AppendLine($"{pad}            _currentData.{nested.Name} = nestedVal;");
+            }
+            else
+            {
+                sb.AppendLine($"{pad}            var nestedObj = _currentData.{nested.Name} ?? new {nestedCSharpType}();");
+                foreach (var sp in subProps)
+                {
+                    Type spType = Nullable.GetUnderlyingType(sp.PropertyType) ?? sp.PropertyType;
+                    string cleanSub = SanitizeName(sp.Name);
+                    string ctrlType = GetControlType(spType);
+                    string nodeName = GetControlNodeName(spType, $"{cleanNested}_{cleanSub}");
+                    string ctrlVar = $"ctrl_{cleanNested}_{cleanSub}";
+
+                    sb.AppendLine($"{pad}            var {ctrlVar} = FindNodeByName<{ctrlType}>(this, \"{nodeName}\");");
+                    sb.AppendLine($"{pad}            if ({ctrlVar} != null)");
+                    sb.AppendLine($"{pad}                nestedObj.{sp.Name} = {GetReadExpr(ctrlVar, spType)};");
+                }
+                sb.AppendLine($"{pad}            _currentData.{nested.Name} = nestedObj;");
+            }
+            sb.AppendLine($"{pad}        }}");
+        }
+
         foreach (var prop in listProps)
         {
             string cleanProp = SanitizeName(prop.Name);
-            sb.AppendLine($"{pad}        _currentData.{prop.Name} = Collect_{cleanProp}();");
+            Type rawPropType = Nullable.GetUnderlyingType(prop.PropertyType) ?? prop.PropertyType;
+            string collectExpr = rawPropType.IsArray
+                ? $"Collect_{cleanProp}().ToArray()"
+                : $"Collect_{cleanProp}()";
+            sb.AppendLine($"{pad}        _currentData.{prop.Name} = {collectExpr};");
         }
 
         sb.AppendLine($"{pad}        DataBaseManager.Instance.InsertUpdate(_currentData);");
@@ -178,7 +649,8 @@ public static class WindowListCodeGenerator
         sb.AppendLine();
 
         // --- InitializeListAddButtons & Action Buttons ---
-        sb.AppendLine($"{pad}    public void InitializeListAddButtons()");
+        AppendAutoMethodComment(sb, pad, "Conecta los botones de agregar elementos en listas y los botones de guardar/eliminar.");
+        sb.AppendLine($"{pad}    public void InitializeListAddButtons() // Generado de forma automatica");
         sb.AppendLine($"{pad}    {{");
         foreach (var prop in listProps)
         {
@@ -198,28 +670,42 @@ public static class WindowListCodeGenerator
         sb.AppendLine($"{pad}    }}");
         sb.AppendLine();
 
-        sb.AppendLine($"{pad}    private void OnSaveFormPressed()");
+        AppendAutoMethodComment(sb, pad, "Maneja el evento de guardado del formulario y emite DataSaved.");
+        sb.AppendLine($"{pad}    private void OnSaveFormPressed() // Generado de forma automatica");
         sb.AppendLine($"{pad}    {{");
         sb.AppendLine($"{pad}        var saved = SaveData();");
         sb.AppendLine($"{pad}        DataSaved?.Invoke(saved);");
         sb.AppendLine($"{pad}    }}");
         sb.AppendLine();
 
-        sb.AppendLine($"{pad}    private void OnDeleteFormPressed()");
+        AppendAutoMethodComment(sb, pad, "Maneja el borrado del registro actual en base de datos, limpia el formulario y emite DataDeleted.");
+        sb.AppendLine($"{pad}    private void OnDeleteFormPressed() // Generado de forma automatica");
         sb.AppendLine($"{pad}    {{");
-        sb.AppendLine($"{pad}        if (_currentData != null)");
-        sb.AppendLine($"{pad}        {{");
-        sb.AppendLine($"{pad}            if (_currentData.id != 0)");
-        sb.AppendLine($"{pad}                DataBaseManager.Instance.RemoveDirectById<{modelCSharpType}>(_currentData.id);");
-        sb.AppendLine($"{pad}            var deleted = _currentData;");
-        sb.AppendLine($"{pad}            SetData(new {modelCSharpType}());");
-        sb.AppendLine($"{pad}            DataDeleted?.Invoke(deleted);");
-        sb.AppendLine($"{pad}        }}");
+        if (isValueTypeModel)
+        {
+            sb.AppendLine($"{pad}        if (_currentData.id != 0)");
+            sb.AppendLine($"{pad}            DataBaseManager.Instance.RemoveDirectById<{modelCSharpType}>(_currentData.id);");
+            sb.AppendLine($"{pad}        var deleted = _currentData;");
+            sb.AppendLine($"{pad}        SetData({defaultModelExpr});");
+            sb.AppendLine($"{pad}        DataDeleted?.Invoke(deleted);");
+        }
+        else
+        {
+            sb.AppendLine($"{pad}        if (_currentData != null)");
+            sb.AppendLine($"{pad}        {{");
+            sb.AppendLine($"{pad}            if (_currentData.id != 0)");
+            sb.AppendLine($"{pad}                DataBaseManager.Instance.RemoveDirectById<{modelCSharpType}>(_currentData.id);");
+            sb.AppendLine($"{pad}            var deleted = _currentData;");
+            sb.AppendLine($"{pad}            SetData({defaultModelExpr});");
+            sb.AppendLine($"{pad}            DataDeleted?.Invoke(deleted);");
+            sb.AppendLine($"{pad}        }}");
+        }
         sb.AppendLine($"{pad}    }}");
         sb.AppendLine();
 
-        // --- InitializeTabVisibility & RefreshTabVisibility ---
-        sb.AppendLine($"{pad}    public void InitializeTabVisibility()");
+        // --- InitializeTabVisibility, RefreshTabVisibility & RefreshFieldVisibility ---
+        AppendAutoMethodComment(sb, pad, "Suscribe los controles controladores de condiciones y refresca la visibilidad inicial.");
+        sb.AppendLine($"{pad}    public void InitializeTabVisibility() // Generado de forma automatica");
         sb.AppendLine($"{pad}    {{");
         foreach (var cp in controllerProps)
         {
@@ -247,21 +733,29 @@ public static class WindowListCodeGenerator
             Type cpType = Nullable.GetUnderlyingType(cp.PropertyType) ?? cp.PropertyType;
             string cleanCp = SanitizeName(cp.Name);
             if (cpType.IsEnum)
-                sb.AppendLine($"{pad}    private void OnConditionChanged_{cleanCp}(long _) => RefreshTabVisibility();");
+            {
+                AppendAutoMethodComment(sb, pad, $"Actualiza visibilidad cuando cambia el enum '{cp.Name}'.");
+                sb.AppendLine($"{pad}    private void OnConditionChanged_{cleanCp}(long _) => RefreshTabVisibility(); // Generado de forma automatica");
+            }
             else if (cpType == typeof(bool))
-                sb.AppendLine($"{pad}    private void OnConditionBoolChanged_{cleanCp}(bool _) => RefreshTabVisibility();");
+            {
+                AppendAutoMethodComment(sb, pad, $"Actualiza visibilidad cuando cambia el booleano '{cp.Name}'.");
+                sb.AppendLine($"{pad}    private void OnConditionBoolChanged_{cleanCp}(bool _) => RefreshTabVisibility(); // Generado de forma automatica");
+            }
         }
 
         if (controllerProps.Length > 0)
             sb.AppendLine();
 
-        sb.AppendLine($"{pad}    public void RefreshTabVisibility()");
+        AppendAutoMethodComment(sb, pad, "Evalúa las reglas ShowWhenProperty de pestañas y delega RefreshFieldVisibility().");
+        sb.AppendLine($"{pad}    public void RefreshTabVisibility() // Generado de forma automatica");
         sb.AppendLine($"{pad}    {{");
         sb.AppendLine($"{pad}        var tabs = FindFirst<TabContainer>(this);");
-        sb.AppendLine($"{pad}        if (tabs == null) return;");
-        sb.AppendLine($"{pad}        int tabCount = tabs.GetTabCount();");
-        sb.AppendLine($"{pad}        for (int i = 0; i < tabCount; i++)");
-        sb.AppendLine($"{pad}            tabs.SetTabHidden(i, false);");
+        sb.AppendLine($"{pad}        if (tabs != null)");
+        sb.AppendLine($"{pad}        {{");
+        sb.AppendLine($"{pad}            int tabCount = tabs.GetTabCount();");
+        sb.AppendLine($"{pad}            for (int i = 0; i < tabCount; i++)");
+        sb.AppendLine($"{pad}                tabs.SetTabHidden(i, false);");
 
         var groupedRules = tabRules
             .GroupBy(r => r.CleanGroupName, StringComparer.Ordinal)
@@ -270,11 +764,11 @@ public static class WindowListCodeGenerator
         foreach (var grp in groupedRules)
         {
             string cleanGroup = grp.Key;
-            sb.AppendLine($"{pad}        {{");
-            sb.AppendLine($"{pad}            int tabIdx = FindTabIndexByNodeName(tabs, \"{Escape(cleanGroup)}\");");
-            sb.AppendLine($"{pad}            if (tabIdx >= 0)");
             sb.AppendLine($"{pad}            {{");
-            sb.AppendLine($"{pad}                bool visible = false;");
+            sb.AppendLine($"{pad}                int tabIdx = FindTabIndexByNodeName(tabs, \"{Escape(cleanGroup)}\");");
+            sb.AppendLine($"{pad}                if (tabIdx >= 0)");
+            sb.AppendLine($"{pad}                {{");
+            sb.AppendLine($"{pad}                    bool visible = false;");
 
             foreach (var rule in grp)
             {
@@ -284,50 +778,112 @@ public static class WindowListCodeGenerator
 
                 if (propType.IsEnum)
                 {
-                    sb.AppendLine($"{pad}                {{");
-                    sb.AppendLine($"{pad}                    var opt = FindNodeByName<OptionButton>(this, \"Opt_{cleanProp}\");");
-                    sb.AppendLine($"{pad}                    if (opt != null && opt.Selected >= 0)");
                     sb.AppendLine($"{pad}                    {{");
-                    sb.AppendLine($"{pad}                        long currentVal = opt.GetSelectedId();");
-                    sb.AppendLine($"{pad}                        long[] allowed = new long[] {{ {allowedCsv} }};");
-                    sb.AppendLine($"{pad}                        if (Array.IndexOf(allowed, currentVal) >= 0) visible = true;");
+                    sb.AppendLine($"{pad}                        var opt = FindNodeByName<OptionButton>(this, \"Opt_{cleanProp}\");");
+                    sb.AppendLine($"{pad}                        if (opt != null && opt.Selected >= 0)");
+                    sb.AppendLine($"{pad}                        {{");
+                    sb.AppendLine($"{pad}                            long currentVal = opt.GetItemId(opt.Selected);");
+                    sb.AppendLine($"{pad}                            long[] allowed = new long[] {{ {allowedCsv} }};");
+                    sb.AppendLine($"{pad}                            if (Array.IndexOf(allowed, currentVal) >= 0) visible = true;");
+                    sb.AppendLine($"{pad}                        }}");
                     sb.AppendLine($"{pad}                    }}");
-                    sb.AppendLine($"{pad}                }}");
                 }
                 else if (propType == typeof(bool))
                 {
-                    sb.AppendLine($"{pad}                {{");
-                    sb.AppendLine($"{pad}                    var chk = FindNodeByName<CheckBox>(this, \"Chk_{cleanProp}\");");
-                    sb.AppendLine($"{pad}                    if (chk != null)");
                     sb.AppendLine($"{pad}                    {{");
-                    sb.AppendLine($"{pad}                        long currentVal = chk.ButtonPressed ? 1L : 0L;");
-                    sb.AppendLine($"{pad}                        long[] allowed = new long[] {{ {allowedCsv} }};");
-                    sb.AppendLine($"{pad}                        if (Array.IndexOf(allowed, currentVal) >= 0) visible = true;");
+                    sb.AppendLine($"{pad}                        var chk = FindNodeByName<CheckBox>(this, \"Chk_{cleanProp}\");");
+                    sb.AppendLine($"{pad}                        if (chk != null)");
+                    sb.AppendLine($"{pad}                        {{");
+                    sb.AppendLine($"{pad}                            long currentVal = chk.ButtonPressed ? 1L : 0L;");
+                    sb.AppendLine($"{pad}                            long[] allowed = new long[] {{ {allowedCsv} }};");
+                    sb.AppendLine($"{pad}                            if (Array.IndexOf(allowed, currentVal) >= 0) visible = true;");
+                    sb.AppendLine($"{pad}                        }}");
                     sb.AppendLine($"{pad}                    }}");
-                    sb.AppendLine($"{pad}                }}");
                 }
             }
 
-            sb.AppendLine($"{pad}                tabs.SetTabHidden(tabIdx, !visible);");
+            sb.AppendLine($"{pad}                    tabs.SetTabHidden(tabIdx, !visible);");
+            sb.AppendLine($"{pad}                }}");
             sb.AppendLine($"{pad}            }}");
-            sb.AppendLine($"{pad}        }}");
         }
 
-        sb.AppendLine($"{pad}        if (tabs.CurrentTab >= 0 && tabs.CurrentTab < tabCount && tabs.IsTabHidden(tabs.CurrentTab))");
-        sb.AppendLine($"{pad}        {{");
-        sb.AppendLine($"{pad}            for (int i = 0; i < tabCount; i++)");
+        sb.AppendLine($"{pad}            if (tabs.CurrentTab >= 0 && tabs.CurrentTab < tabCount && tabs.IsTabHidden(tabs.CurrentTab))");
         sb.AppendLine($"{pad}            {{");
-        sb.AppendLine($"{pad}                if (!tabs.IsTabHidden(i))");
+        sb.AppendLine($"{pad}                for (int i = 0; i < tabCount; i++)");
         sb.AppendLine($"{pad}                {{");
-        sb.AppendLine($"{pad}                    tabs.CurrentTab = i;");
-        sb.AppendLine($"{pad}                    break;");
+        sb.AppendLine($"{pad}                    if (!tabs.IsTabHidden(i))");
+        sb.AppendLine($"{pad}                    {{");
+        sb.AppendLine($"{pad}                        tabs.CurrentTab = i;");
+        sb.AppendLine($"{pad}                        break;");
+        sb.AppendLine($"{pad}                    }}");
         sb.AppendLine($"{pad}                }}");
         sb.AppendLine($"{pad}            }}");
         sb.AppendLine($"{pad}        }}");
+        sb.AppendLine();
+        sb.AppendLine($"{pad}        RefreshFieldVisibility();");
         sb.AppendLine($"{pad}    }}");
         sb.AppendLine();
 
-        sb.AppendLine($"{pad}    private static int FindTabIndexByNodeName(TabContainer tabs, string nodeName)");
+        AppendAutoMethodComment(sb, pad, "Evalúa las reglas VisibleWhenProperty para mostrar u ocultar campos o bloques individuales.");
+        sb.AppendLine($"{pad}    public void RefreshFieldVisibility() // Generado de forma automatica");
+        sb.AppendLine($"{pad}    {{");
+        foreach (var fr in fieldRules)
+        {
+            string cleanTarget = SanitizeName(fr.TargetPropertyName);
+            string cleanCtrl = SanitizeName(fr.ControllerPropertyName);
+            Type ctrlType = Nullable.GetUnderlyingType(fr.ControllerPropertyType) ?? fr.ControllerPropertyType;
+            Type targetType = Nullable.GetUnderlyingType(fr.TargetPropertyType) ?? fr.TargetPropertyType;
+            string allowedCsv = string.Join(", ", fr.AllowedRawValues.Select(v => $"{v}L"));
+
+            sb.AppendLine($"{pad}        {{");
+            sb.AppendLine($"{pad}            bool visible = false;");
+
+            if (ctrlType.IsEnum)
+            {
+                sb.AppendLine($"{pad}            var optCtrl = FindNodeByName<OptionButton>(this, \"Opt_{cleanCtrl}\");");
+                sb.AppendLine($"{pad}            if (optCtrl != null && optCtrl.Selected >= 0)");
+                sb.AppendLine($"{pad}            {{");
+                sb.AppendLine($"{pad}                long currentVal = optCtrl.GetItemId(optCtrl.Selected);");
+                sb.AppendLine($"{pad}                long[] allowed = new long[] {{ {allowedCsv} }};");
+                sb.AppendLine($"{pad}                visible = Array.IndexOf(allowed, currentVal) >= 0;");
+                sb.AppendLine($"{pad}            }}");
+            }
+            else if (ctrlType == typeof(bool))
+            {
+                sb.AppendLine($"{pad}            var chkCtrl = FindNodeByName<CheckBox>(this, \"Chk_{cleanCtrl}\");");
+                sb.AppendLine($"{pad}            if (chkCtrl != null)");
+                sb.AppendLine($"{pad}            {{");
+                sb.AppendLine($"{pad}                long currentVal = chkCtrl.ButtonPressed ? 1L : 0L;");
+                sb.AppendLine($"{pad}                long[] allowed = new long[] {{ {allowedCsv} }};");
+                sb.AppendLine($"{pad}                visible = Array.IndexOf(allowed, currentVal) >= 0;");
+                sb.AppendLine($"{pad}            }}");
+            }
+
+            if (fr.IsListOrNested)
+            {
+                string panelPrefix = IsListType(fr.TargetPropertyType)
+                    ? $"ListPanel_{cleanTarget}_"
+                    : $"NestedPanel_{cleanTarget}_";
+                sb.AppendLine($"{pad}            var panel = FindNodeByPrefix<Control>(this, \"{panelPrefix}\");");
+                sb.AppendLine($"{pad}            if (panel != null) panel.Visible = visible;");
+            }
+            else
+            {
+                string targetCtrlType = GetControlType(targetType);
+                string targetCtrlName = GetControlNodeName(targetType, cleanTarget);
+                sb.AppendLine($"{pad}            var lblTarget = FindNodeByName<Label>(this, \"Lbl_{cleanTarget}\");");
+                sb.AppendLine($"{pad}            var ctrlTarget = FindNodeByName<{targetCtrlType}>(this, \"{targetCtrlName}\");");
+                sb.AppendLine($"{pad}            if (lblTarget != null) lblTarget.Visible = visible;");
+                sb.AppendLine($"{pad}            if (ctrlTarget != null) ctrlTarget.Visible = visible;");
+            }
+
+            sb.AppendLine($"{pad}        }}");
+        }
+        sb.AppendLine($"{pad}    }}");
+        sb.AppendLine();
+
+        AppendAutoMethodComment(sb, pad, "Busca el índice de pestaña en TabContainer según el nombre del nodo hijo.");
+        sb.AppendLine($"{pad}    private static int FindTabIndexByNodeName(TabContainer tabs, string nodeName) // Generado de forma automatica");
         sb.AppendLine($"{pad}    {{");
         sb.AppendLine($"{pad}        if (tabs == null || string.IsNullOrEmpty(nodeName)) return -1;");
         sb.AppendLine($"{pad}        int count = tabs.GetTabCount();");
@@ -348,7 +904,8 @@ public static class WindowListCodeGenerator
             Type itemType = ResolveItemType(Nullable.GetUnderlyingType(prop.PropertyType) ?? prop.PropertyType);
             string itemCSharpType = GetCSharpType(itemType);
 
-            sb.AppendLine($"{pad}    public void ClearRows_{cleanProp}()");
+            AppendAutoMethodComment(sb, pad, $"Limpia todas las filas generadas para la lista '{prop.Name}'.");
+            sb.AppendLine($"{pad}    public void ClearRows_{cleanProp}() // Generado de forma automatica");
             sb.AppendLine($"{pad}    {{");
             sb.AppendLine($"{pad}        _listRows_{cleanProp}.Clear();");
             sb.AppendLine($"{pad}        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, \"Rows_{cleanProp}_\");");
@@ -358,9 +915,12 @@ public static class WindowListCodeGenerator
             sb.AppendLine($"{pad}    }}");
             sb.AppendLine();
 
-            sb.AppendLine($"{pad}    private void OnAdd_{cleanProp}() => AddRow_{cleanProp}(default({itemCSharpType}));");
+            AppendAutoMethodComment(sb, pad, $"Agrega una fila vacía por defecto a la lista '{prop.Name}'.");
+            sb.AppendLine($"{pad}    private void OnAdd_{cleanProp}() => AddRow_{cleanProp}(default({itemCSharpType})); // Generado de forma automatica");
             sb.AppendLine();
-            sb.AppendLine($"{pad}    public void AddRow_{cleanProp}({itemCSharpType} existingItem = default)");
+
+            AppendAutoMethodComment(sb, pad, $"Crea y agrega una fila editable para '{prop.Name}' con un valor inicial opcional.");
+            sb.AppendLine($"{pad}    public void AddRow_{cleanProp}({itemCSharpType} existingItem = default) // Generado de forma automatica");
             sb.AppendLine($"{pad}    {{");
             sb.AppendLine($"{pad}        var rowsContainer = FindNodeByPrefix<VBoxContainer>(this, \"Rows_{cleanProp}_\");");
             sb.AppendLine($"{pad}        if (rowsContainer == null) return;");
@@ -421,7 +981,8 @@ public static class WindowListCodeGenerator
             sb.AppendLine($"{pad}    }}");
             sb.AppendLine();
 
-            sb.AppendLine($"{pad}    public List<{itemCSharpType}> Collect_{cleanProp}()");
+            AppendAutoMethodComment(sb, pad, $"Recolecta los elementos actuales de la lista '{prop.Name}' desde la UI.");
+            sb.AppendLine($"{pad}    public List<{itemCSharpType}> Collect_{cleanProp}() // Generado de forma automatica");
             sb.AppendLine($"{pad}    {{");
             sb.AppendLine($"{pad}        var items = new List<{itemCSharpType}>();");
             sb.AppendLine($"{pad}        for (int i = _listRows_{cleanProp}.Count - 1; i >= 0; i--)");
@@ -467,7 +1028,8 @@ public static class WindowListCodeGenerator
             sb.AppendLine();
         }
 
-        sb.AppendLine($"{pad}    private static T FindNodeByName<T>(Node root, string name) where T : Node");
+        AppendAutoMethodComment(sb, pad, "Busca recursivamente un nodo hijo por su nombre exacto y tipo.");
+        sb.AppendLine($"{pad}    private static T FindNodeByName<T>(Node root, string name) where T : Node // Generado de forma automatica");
         sb.AppendLine($"{pad}    {{");
         sb.AppendLine($"{pad}        if (root == null || string.IsNullOrEmpty(name)) return null;");
         sb.AppendLine($"{pad}        if (root.Name == name && root is T match) return match;");
@@ -480,7 +1042,8 @@ public static class WindowListCodeGenerator
         sb.AppendLine($"{pad}    }}");
         sb.AppendLine();
 
-        sb.AppendLine($"{pad}    private static T FindNodeByPrefix<T>(Node root, string prefix) where T : Node");
+        AppendAutoMethodComment(sb, pad, "Busca recursivamente un nodo hijo cuyo nombre comience con el prefijo indicado.");
+        sb.AppendLine($"{pad}    private static T FindNodeByPrefix<T>(Node root, string prefix) where T : Node // Generado de forma automatica");
         sb.AppendLine($"{pad}    {{");
         sb.AppendLine($"{pad}        if (root == null || string.IsNullOrEmpty(prefix)) return null;");
         sb.AppendLine($"{pad}        if (root is T match && root.Name.ToString().StartsWith(prefix, StringComparison.Ordinal)) return match;");
@@ -493,7 +1056,8 @@ public static class WindowListCodeGenerator
         sb.AppendLine($"{pad}    }}");
         sb.AppendLine();
 
-        sb.AppendLine($"{pad}    private static T FindFirst<T>(Node root) where T : Node");
+        AppendAutoMethodComment(sb, pad, "Busca recursivamente el primer nodo descendiente del tipo especificado.");
+        sb.AppendLine($"{pad}    private static T FindFirst<T>(Node root) where T : Node // Generado de forma automatica");
         sb.AppendLine($"{pad}    {{");
         sb.AppendLine($"{pad}        if (root == null) return null;");
         sb.AppendLine($"{pad}        if (root is T match) return match;");
@@ -510,6 +1074,15 @@ public static class WindowListCodeGenerator
             sb.AppendLine("}");
 
         return sb.ToString();
+    }
+
+    private static bool IsNestedModelOrStruct(Type t)
+    {
+        var u = Nullable.GetUnderlyingType(t) ?? t;
+        if (u == typeof(object) || u == typeof(string) || u == typeof(decimal)) return false;
+        if (u.IsPrimitive || u.IsEnum) return false;
+        if (typeof(IEnumerable).IsAssignableFrom(u)) return false;
+        return u.IsClass || u.IsValueType;
     }
 
     private static bool IsIgnoredProperty(PropertyInfo prop)
@@ -533,7 +1106,7 @@ public static class WindowListCodeGenerator
     private static bool IsSupportedScalarOrEnum(Type t) =>
         t == typeof(string) || t == typeof(bool) || t.IsEnum || IsNumeric(t);
 
-    private static List<TabGroupRule> ExtractTabRules(Type modelType, PropertyInfo[] props)
+    private static List<TabGroupRule> ExtractTabRules(PropertyInfo[] props)
     {
         var rules = new List<TabGroupRule>();
         string currentGroup = "General";
@@ -555,7 +1128,8 @@ public static class WindowListCodeGenerator
 
                 if (!string.IsNullOrWhiteSpace(showWhenProp) && showWhenVals != null)
                 {
-                    var targetProp = props.FirstOrDefault(p => string.Equals(p.Name, showWhenProp, StringComparison.Ordinal));
+                    var targetProp = props.FirstOrDefault(p =>
+                        string.Equals(p.Name, showWhenProp, StringComparison.Ordinal));
                     if (targetProp != null)
                     {
                         var allowed = new List<long>();
@@ -576,6 +1150,51 @@ public static class WindowListCodeGenerator
                         }
                     }
                 }
+            }
+        }
+
+        return rules;
+    }
+
+    private static List<FieldRule> ExtractFieldRules(PropertyInfo[] props)
+    {
+        var rules = new List<FieldRule>();
+
+        foreach (var prop in props)
+        {
+            var attr = prop.GetCustomAttributes(inherit: false)
+                .FirstOrDefault(a => a.GetType().Name == "UiGroupAttribute");
+
+            if (attr == null) continue;
+
+            var attrType = attr.GetType();
+            string visibleWhenProp = attrType.GetProperty("VisibleWhenProperty")?.GetValue(attr) as string;
+            var visibleWhenVals = attrType.GetProperty("VisibleWhenValues")?.GetValue(attr) as IEnumerable;
+
+            if (string.IsNullOrWhiteSpace(visibleWhenProp) || visibleWhenVals == null)
+                continue;
+
+            var ctrlProp = props.FirstOrDefault(p =>
+                string.Equals(p.Name, visibleWhenProp, StringComparison.Ordinal));
+            if (ctrlProp == null) continue;
+
+            var allowed = new List<long>();
+            foreach (var raw in visibleWhenVals)
+            {
+                if (TryConvertConditionVal(raw, out long num))
+                    allowed.Add(num);
+            }
+
+            if (allowed.Count > 0)
+            {
+                bool isListOrNested = IsListType(prop.PropertyType) || IsNestedModelOrStruct(prop.PropertyType);
+                rules.Add(new FieldRule(
+                    TargetPropertyName: prop.Name,
+                    TargetPropertyType: prop.PropertyType,
+                    IsListOrNested: isListOrNested,
+                    ControllerPropertyName: ctrlProp.Name,
+                    ControllerPropertyType: ctrlProp.PropertyType,
+                    AllowedRawValues: allowed));
             }
         }
 
@@ -615,8 +1234,7 @@ public static class WindowListCodeGenerator
         {
             foreach (string file in Directory.EnumerateFiles(projectRoot, "*.cs", SearchOption.AllDirectories))
             {
-                if (file.EndsWith(".generatedWindow.cs", StringComparison.OrdinalIgnoreCase) ||
-                    file.Contains($"{Path.DirectorySeparatorChar}UIGenerate{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase))
+                if (IsGeneratedFile(file))
                     continue;
 
                 string text = File.ReadAllText(file);
@@ -664,6 +1282,18 @@ public static class WindowListCodeGenerator
             sb.AppendLine($"{pad}{{ int idx = {varName}.GetItemIndex((int){expr}); if (idx >= 0) {varName}.Select(idx); }}");
         else if (IsNumeric(fieldType))
             sb.AppendLine($"{pad}{varName}.Value = Convert.ToDouble({expr}, CultureInfo.InvariantCulture);");
+    }
+
+    private static void EmitWriteDefault(StringBuilder sb, string pad, string varName, Type fieldType)
+    {
+        if (fieldType == typeof(string))
+            sb.AppendLine($"{pad}{varName}.Text = string.Empty;");
+        else if (fieldType == typeof(bool))
+            sb.AppendLine($"{pad}{varName}.ButtonPressed = false;");
+        else if (fieldType.IsEnum)
+            sb.AppendLine($"{pad}if ({varName}.ItemCount > 0) {varName}.Select(0);");
+        else if (IsNumeric(fieldType))
+            sb.AppendLine($"{pad}{varName}.Value = 0;");
     }
 
     private static string GetReadExpr(string varName, Type fieldType)

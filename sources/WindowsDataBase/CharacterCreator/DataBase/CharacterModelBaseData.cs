@@ -76,39 +76,53 @@ public struct GathererTemplateConfig
     }
     public class CharacterModelBaseData : IdDataLong
     {        
+        [UiGroup("General")]
         public string description { get; set; }
         public long idTileSpriteData { get; set; }
+        public UnitDirectionType unitDirectionType { get; set; }
         public string colorBase { get; set; }
         public float scale { get; set; } = 1f;
-        public UnitDirectionType unitDirectionType { get; set; }
         public bool isPersist { get; set; }
 
+        [UiGroup("Configuracion Personaje Y Rol")]
         // --- 2. Tipo, rol y movimiento ---
-        public CharacterType characterType { get; set; }
-        public UnitRoleType unitRoleType { get; set; }
-        public BehaviorType characterBehaviorType { get; set; }
-        public UnitType unitType { get; set; }
+        public CharacterType characterType { get; set; } = CharacterType.MAIN;
+        [UiGroup("Configuracion Personaje Y Rol", VisibleWhenProperty = nameof(characterType), VisibleWhenValues = new object[] { CharacterType.ALIADO, CharacterType.ENEMIGO })]
+        public UnitRoleType unitRoleType { get; set; } = UnitRoleType.NINGUNO;
+        public BehaviorType characterBehaviorType { get; set; } // revisar si aun se usa
+        public UnitType unitType { get; set; } = UnitType.TERRESTRE;
+        
+        [UiGroup("Movimiento")]
         public UnitMoveType unitMoveType { get; set; }
         public UnitMoveData unitMoveData { get; set; }
 
-        // --- 3. Combate y stats generales ---
+        [UiGroup("Personaje Principal",ShowWhenProperty = nameof(characterType), ShowWhenValues = new object[] { CharacterType.MAIN})]
         public UnitAttackType unitAttackType { get; set; }
         public int idProjectile { get; set; } // Puedes mantenerlo aquí como fallback general o usar ArcherConfig
+        
+        // --- 3. Combate y stats generales ---
+        [UiGroup("Stats y Bonus")]
         public BonusData[] bonusDataArray { get; set; }
         public ElementsData[] damageDataArray { get; set; }
         public ElementsData[] defenseDataArray { get; set; }
         public StatsData[] statsDataArray { get; set; }
 
         // --- 4. Parámetros específicos por rol (template) ---
+        [UiGroup("Constructor",ShowWhenProperty = nameof(unitRoleType), ShowWhenValues = new object[] { UnitRoleType.CONSTRUCTOR })]
         public BuilderTemplateConfig BuilderConfig { get; set; }
+        [UiGroup("Guerrero",ShowWhenProperty = nameof(unitRoleType), ShowWhenValues = new object[] { UnitRoleType.GUERRERO })]
         public WarriorTemplateConfig WarriorConfig { get; set; }
+        [UiGroup("Arquero",ShowWhenProperty = nameof(unitRoleType), ShowWhenValues = new object[] { UnitRoleType.ARQUERO })]
         public ArcherTemplateConfig ArcherConfig { get; set; }
+        
+        [UiGroup("Recolector",ShowWhenProperty = nameof(unitRoleType), ShowWhenValues = new object[] { UnitRoleType.RECOLECTOR_TRABAJADOR })]
         public GathererTemplateConfig GathererConfig { get; set; }
 
         // --- 5. Runtime (no persistir directo en LiteDB) ---
+        [UiIgnore]
         [BsonIgnore]
         public List<FastCollider> bodyColliders { get; set; }
-
+        [UiIgnore]
         [BsonIgnore]
         public FastCollider colliderUmbralAtaque { get; set; }
 
