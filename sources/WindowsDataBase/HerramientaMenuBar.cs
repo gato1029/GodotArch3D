@@ -102,7 +102,8 @@ public partial class HerramientaMenuBar : MenuBar
                 FacadeWindowDataSearch<AnimationCharacterBaseData> windowQuery = new FacadeWindowDataSearch<AnimationCharacterBaseData>("res://sources/WindowsDataBase/Character/WindowAnimationCharacterRefact.tscn", this);
                 break;
             case 4:
-                FacadeWindowDataSearch<CharacterModelBaseData> windowQueryModelData = new FacadeWindowDataSearch<CharacterModelBaseData>("res://sources/WindowsDataBase/CharacterCreator/WindowCharacterCreator.tscn", this);
+               
+                FacadeWindowDataSearch<CharacterModelBaseData> windowQueryModelData = new FacadeWindowDataSearch<CharacterModelBaseData>(RuntimeServices.NodeRegistry.GetPath<WindowCustomCharacter>(), this);
                 break;
             case 5:
                 FacadeWindowDataSearch<ResourceSourceData> windowResourcesSource = new FacadeWindowDataSearch<ResourceSourceData>("res://sources/WindowsDataBase/ResourceSource/WindowResourcesSource.tscn", this);

@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://bs7063tahekbt"]
 
 [ext_resource type="Script" uid="uid://dy73joiafs4x2" path="res://sources/WindowsDataBase/Character/WindowCustomCharacter.cs" id="1_gqf2f"]
+[ext_resource type="PackedScene" uid="uid://d1qr2nfxivshq" path="res://addons/WindowGenerator/ControlSelectorGeneric.tscn" id="2_377em"]
+[ext_resource type="Script" uid="uid://cvb000xjes0hb" path="res://addons/WindowGenerator/ControlSelectorGeneric.cs" id="2_urww5"]
 
 [node name="WindowCustomCharacter" type="Window" unique_id=1609996580]
 oversampling_override = 1.0
@@ -8,16 +10,11 @@ position = Vector2i(0, 36)
 size = Vector2i(800, 600)
 script = ExtResource("1_gqf2f")
 
-[node name="GeneratedFormRoot_28133" type="VBoxContainer" parent="." unique_id=49529467]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="GeneratedFormRoot_37011" type="VBoxContainer" parent="." unique_id=1070211572]
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="FormTabs" type="TabContainer" parent="GeneratedFormRoot_28133" unique_id=2100620824]
+[node name="FormTabs" type="TabContainer" parent="GeneratedFormRoot_37011" unique_id=1538847420]
 custom_minimum_size = Vector2(600, 350)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -28,64 +25,61 @@ tab_6/hidden = true
 tab_7/hidden = true
 tab_8/hidden = true
 
-[node name="General" type="ScrollContainer" parent="GeneratedFormRoot_28133/FormTabs" unique_id=766236673]
+[node name="General" type="ScrollContainer" parent="GeneratedFormRoot_37011/FormTabs" unique_id=196026053]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 metadata/_tab_index = 0
 
-[node name="TabBody_78146" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/General" unique_id=1221873057]
+[node name="TabBody_84533" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/General" unique_id=876036950]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="FieldsGrid_64297" type="GridContainer" parent="GeneratedFormRoot_28133/FormTabs/General/TabBody_78146" unique_id=682744386]
+[node name="FieldsGrid_54173" type="GridContainer" parent="GeneratedFormRoot_37011/FormTabs/General/TabBody_84533" unique_id=401619050]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 8
 columns = 2
 
-[node name="Lbl_name" type="Label" parent="GeneratedFormRoot_28133/FormTabs/General/TabBody_78146/FieldsGrid_64297" unique_id=1483315374]
+[node name="Lbl_name" type="Label" parent="GeneratedFormRoot_37011/FormTabs/General/TabBody_84533/FieldsGrid_54173" unique_id=2112663284]
 layout_mode = 2
 text = "name"
 vertical_alignment = 1
 
-[node name="Input_name" type="LineEdit" parent="GeneratedFormRoot_28133/FormTabs/General/TabBody_78146/FieldsGrid_64297" unique_id=2020821572]
+[node name="Input_name" type="LineEdit" parent="GeneratedFormRoot_37011/FormTabs/General/TabBody_84533/FieldsGrid_54173" unique_id=430523315]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Lbl_description" type="Label" parent="GeneratedFormRoot_28133/FormTabs/General/TabBody_78146/FieldsGrid_64297" unique_id=253013511]
+[node name="Lbl_description" type="Label" parent="GeneratedFormRoot_37011/FormTabs/General/TabBody_84533/FieldsGrid_54173" unique_id=277976140]
 layout_mode = 2
 text = "description"
 vertical_alignment = 1
 
-[node name="Input_description" type="LineEdit" parent="GeneratedFormRoot_28133/FormTabs/General/TabBody_78146/FieldsGrid_64297" unique_id=1516474884]
+[node name="Input_description" type="LineEdit" parent="GeneratedFormRoot_37011/FormTabs/General/TabBody_84533/FieldsGrid_54173" unique_id=1764316034]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Lbl_idTileSpriteData" type="Label" parent="GeneratedFormRoot_28133/FormTabs/General/TabBody_78146/FieldsGrid_64297" unique_id=1243446748]
+[node name="Lbl_idTileSpriteData" type="Label" parent="GeneratedFormRoot_37011/FormTabs/General/TabBody_84533/FieldsGrid_54173" unique_id=1129900087]
 layout_mode = 2
 text = "idTileSpriteData"
 vertical_alignment = 1
 
-[node name="Spin_idTileSpriteData" type="SpinBox" parent="GeneratedFormRoot_28133/FormTabs/General/TabBody_78146/FieldsGrid_64297" unique_id=583850358]
-custom_minimum_size = Vector2(90, 0)
+[node name="Selector_idTileSpriteData" type="PanelContainer" parent="GeneratedFormRoot_37011/FormTabs/General/TabBody_84533/FieldsGrid_54173" unique_id=1330204105 instance=ExtResource("2_377em")]
 layout_mode = 2
-size_flags_horizontal = 3
-min_value = -999999999.0
-max_value = 999999999.0
-allow_greater = true
-allow_lesser = true
+size_flags_horizontal = 0
+size_flags_vertical = 4
+script = ExtResource("2_urww5")
 
-[node name="Lbl_unitDirectionType" type="Label" parent="GeneratedFormRoot_28133/FormTabs/General/TabBody_78146/FieldsGrid_64297" unique_id=186370157]
+[node name="Lbl_unitDirectionType" type="Label" parent="GeneratedFormRoot_37011/FormTabs/General/TabBody_84533/FieldsGrid_54173" unique_id=120320016]
 layout_mode = 2
 text = "unitDirectionType"
 vertical_alignment = 1
 
-[node name="Opt_unitDirectionType" type="OptionButton" parent="GeneratedFormRoot_28133/FormTabs/General/TabBody_78146/FieldsGrid_64297" unique_id=1660502561]
+[node name="Opt_unitDirectionType" type="OptionButton" parent="GeneratedFormRoot_37011/FormTabs/General/TabBody_84533/FieldsGrid_54173" unique_id=1276691852]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -98,22 +92,22 @@ popup/item_1/id = 1
 popup/item_2/text = "OCHO"
 popup/item_2/id = 2
 
-[node name="Lbl_colorBase" type="Label" parent="GeneratedFormRoot_28133/FormTabs/General/TabBody_78146/FieldsGrid_64297" unique_id=1288626166]
+[node name="Lbl_colorBase" type="Label" parent="GeneratedFormRoot_37011/FormTabs/General/TabBody_84533/FieldsGrid_54173" unique_id=241088624]
 layout_mode = 2
 text = "colorBase"
 vertical_alignment = 1
 
-[node name="Input_colorBase" type="LineEdit" parent="GeneratedFormRoot_28133/FormTabs/General/TabBody_78146/FieldsGrid_64297" unique_id=155371330]
+[node name="Input_colorBase" type="LineEdit" parent="GeneratedFormRoot_37011/FormTabs/General/TabBody_84533/FieldsGrid_54173" unique_id=1567793924]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Lbl_scale" type="Label" parent="GeneratedFormRoot_28133/FormTabs/General/TabBody_78146/FieldsGrid_64297" unique_id=558211628]
+[node name="Lbl_scale" type="Label" parent="GeneratedFormRoot_37011/FormTabs/General/TabBody_84533/FieldsGrid_54173" unique_id=21301999]
 layout_mode = 2
 text = "scale"
 vertical_alignment = 1
 
-[node name="Spin_scale" type="SpinBox" parent="GeneratedFormRoot_28133/FormTabs/General/TabBody_78146/FieldsGrid_64297" unique_id=1681946403]
+[node name="Spin_scale" type="SpinBox" parent="GeneratedFormRoot_37011/FormTabs/General/TabBody_84533/FieldsGrid_54173" unique_id=1782235025]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -123,44 +117,44 @@ step = 0.01
 allow_greater = true
 allow_lesser = true
 
-[node name="Lbl_isPersist" type="Label" parent="GeneratedFormRoot_28133/FormTabs/General/TabBody_78146/FieldsGrid_64297" unique_id=335653748]
+[node name="Lbl_isPersist" type="Label" parent="GeneratedFormRoot_37011/FormTabs/General/TabBody_84533/FieldsGrid_54173" unique_id=1655549852]
 layout_mode = 2
 text = "isPersist"
 vertical_alignment = 1
 
-[node name="Chk_isPersist" type="CheckBox" parent="GeneratedFormRoot_28133/FormTabs/General/TabBody_78146/FieldsGrid_64297" unique_id=174650634]
+[node name="Chk_isPersist" type="CheckBox" parent="GeneratedFormRoot_37011/FormTabs/General/TabBody_84533/FieldsGrid_54173" unique_id=878255057]
 layout_mode = 2
 
-[node name="ListsContainer_42165" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/General/TabBody_78146" unique_id=149300215]
+[node name="ListsContainer_29576" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/General/TabBody_84533" unique_id=818269501]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="Configuracion Personaje Y Rol" type="ScrollContainer" parent="GeneratedFormRoot_28133/FormTabs" unique_id=1929835091]
+[node name="Configuracion Personaje Y Rol" type="ScrollContainer" parent="GeneratedFormRoot_37011/FormTabs" unique_id=167244509]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 metadata/_tab_index = 1
 
-[node name="TabBody_35392" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Configuracion Personaje Y Rol" unique_id=991556518]
+[node name="TabBody_20221" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Configuracion Personaje Y Rol" unique_id=1252077464]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="FieldsGrid_21771" type="GridContainer" parent="GeneratedFormRoot_28133/FormTabs/Configuracion Personaje Y Rol/TabBody_35392" unique_id=2022051782]
+[node name="FieldsGrid_42770" type="GridContainer" parent="GeneratedFormRoot_37011/FormTabs/Configuracion Personaje Y Rol/TabBody_20221" unique_id=638426320]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 8
 columns = 2
 
-[node name="Lbl_characterType" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Configuracion Personaje Y Rol/TabBody_35392/FieldsGrid_21771" unique_id=2077152938]
+[node name="Lbl_characterType" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Configuracion Personaje Y Rol/TabBody_20221/FieldsGrid_42770" unique_id=1775319007]
 layout_mode = 2
 text = "characterType"
 vertical_alignment = 1
 
-[node name="Opt_characterType" type="OptionButton" parent="GeneratedFormRoot_28133/FormTabs/Configuracion Personaje Y Rol/TabBody_35392/FieldsGrid_21771" unique_id=271349723]
+[node name="Opt_characterType" type="OptionButton" parent="GeneratedFormRoot_37011/FormTabs/Configuracion Personaje Y Rol/TabBody_20221/FieldsGrid_42770" unique_id=1446452262]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -175,13 +169,13 @@ popup/item_2/id = 2
 popup/item_3/text = "ALIADO"
 popup/item_3/id = 3
 
-[node name="Lbl_unitRoleType" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Configuracion Personaje Y Rol/TabBody_35392/FieldsGrid_21771" unique_id=1040513035]
+[node name="Lbl_unitRoleType" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Configuracion Personaje Y Rol/TabBody_20221/FieldsGrid_42770" unique_id=2145535953]
 visible = false
 layout_mode = 2
 text = "unitRoleType"
 vertical_alignment = 1
 
-[node name="Opt_unitRoleType" type="OptionButton" parent="GeneratedFormRoot_28133/FormTabs/Configuracion Personaje Y Rol/TabBody_35392/FieldsGrid_21771" unique_id=1507675968]
+[node name="Opt_unitRoleType" type="OptionButton" parent="GeneratedFormRoot_37011/FormTabs/Configuracion Personaje Y Rol/TabBody_20221/FieldsGrid_42770" unique_id=1996163341]
 visible = false
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
@@ -199,12 +193,12 @@ popup/item_3/id = 3
 popup/item_4/text = "RECOLECTOR_TRABAJADOR"
 popup/item_4/id = 4
 
-[node name="Lbl_characterBehaviorType" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Configuracion Personaje Y Rol/TabBody_35392/FieldsGrid_21771" unique_id=1023906756]
+[node name="Lbl_characterBehaviorType" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Configuracion Personaje Y Rol/TabBody_20221/FieldsGrid_42770" unique_id=1820119196]
 layout_mode = 2
 text = "characterBehaviorType"
 vertical_alignment = 1
 
-[node name="Opt_characterBehaviorType" type="OptionButton" parent="GeneratedFormRoot_28133/FormTabs/Configuracion Personaje Y Rol/TabBody_35392/FieldsGrid_21771" unique_id=744594129]
+[node name="Opt_characterBehaviorType" type="OptionButton" parent="GeneratedFormRoot_37011/FormTabs/Configuracion Personaje Y Rol/TabBody_20221/FieldsGrid_42770" unique_id=170029736]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -217,12 +211,12 @@ popup/item_1/id = 1
 popup/item_2/text = "GENERICO"
 popup/item_2/id = 2
 
-[node name="Lbl_unitType" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Configuracion Personaje Y Rol/TabBody_35392/FieldsGrid_21771" unique_id=275519405]
+[node name="Lbl_unitType" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Configuracion Personaje Y Rol/TabBody_20221/FieldsGrid_42770" unique_id=227444066]
 layout_mode = 2
 text = "unitType"
 vertical_alignment = 1
 
-[node name="Opt_unitType" type="OptionButton" parent="GeneratedFormRoot_28133/FormTabs/Configuracion Personaje Y Rol/TabBody_35392/FieldsGrid_21771" unique_id=344786349]
+[node name="Opt_unitType" type="OptionButton" parent="GeneratedFormRoot_37011/FormTabs/Configuracion Personaje Y Rol/TabBody_20221/FieldsGrid_42770" unique_id=1173986435]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -235,36 +229,36 @@ popup/item_1/id = 1
 popup/item_2/text = "ACUATICO"
 popup/item_2/id = 2
 
-[node name="ListsContainer_38852" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Configuracion Personaje Y Rol/TabBody_35392" unique_id=1563575824]
+[node name="ListsContainer_35766" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Configuracion Personaje Y Rol/TabBody_20221" unique_id=2083785937]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="Movimiento" type="ScrollContainer" parent="GeneratedFormRoot_28133/FormTabs" unique_id=1878169303]
+[node name="Movimiento" type="ScrollContainer" parent="GeneratedFormRoot_37011/FormTabs" unique_id=1476342929]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 metadata/_tab_index = 2
 
-[node name="TabBody_77917" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Movimiento" unique_id=911486570]
+[node name="TabBody_56639" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Movimiento" unique_id=144728525]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="FieldsGrid_44453" type="GridContainer" parent="GeneratedFormRoot_28133/FormTabs/Movimiento/TabBody_77917" unique_id=510096314]
+[node name="FieldsGrid_42934" type="GridContainer" parent="GeneratedFormRoot_37011/FormTabs/Movimiento/TabBody_56639" unique_id=1162767685]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 8
 columns = 2
 
-[node name="Lbl_unitMoveType" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Movimiento/TabBody_77917/FieldsGrid_44453" unique_id=211853112]
+[node name="Lbl_unitMoveType" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Movimiento/TabBody_56639/FieldsGrid_42934" unique_id=484738828]
 layout_mode = 2
 text = "unitMoveType"
 vertical_alignment = 1
 
-[node name="Opt_unitMoveType" type="OptionButton" parent="GeneratedFormRoot_28133/FormTabs/Movimiento/TabBody_77917/FieldsGrid_44453" unique_id=467809948]
+[node name="Opt_unitMoveType" type="OptionButton" parent="GeneratedFormRoot_37011/FormTabs/Movimiento/TabBody_56639/FieldsGrid_42934" unique_id=1051860861]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -281,39 +275,39 @@ popup/item_3/id = 3
 popup/item_4/text = "BUSQUEDA_RADIO_VARIBLE"
 popup/item_4/id = 4
 
-[node name="ListsContainer_66785" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Movimiento/TabBody_77917" unique_id=257515123]
+[node name="ListsContainer_15507" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Movimiento/TabBody_56639" unique_id=531865401]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="NestedPanel_unitMoveData" type="PanelContainer" parent="GeneratedFormRoot_28133/FormTabs/Movimiento/TabBody_77917/ListsContainer_66785" unique_id=1280900837]
+[node name="NestedPanel_unitMoveData" type="PanelContainer" parent="GeneratedFormRoot_37011/FormTabs/Movimiento/TabBody_56639/ListsContainer_15507" unique_id=679805160]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="NestedVBox_unitMoveData_55691" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Movimiento/TabBody_77917/ListsContainer_66785/NestedPanel_unitMoveData" unique_id=1388996496]
+[node name="NestedVBox_unitMoveData_25673" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Movimiento/TabBody_56639/ListsContainer_15507/NestedPanel_unitMoveData" unique_id=380865634]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="NestedTitle_unitMoveData" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Movimiento/TabBody_77917/ListsContainer_66785/NestedPanel_unitMoveData/NestedVBox_unitMoveData_55691" unique_id=1693770780]
+[node name="NestedTitle_unitMoveData" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Movimiento/TabBody_56639/ListsContainer_15507/NestedPanel_unitMoveData/NestedVBox_unitMoveData_25673" unique_id=1149089006]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "unitMoveData (UnitMoveData)"
 vertical_alignment = 1
 
-[node name="SubGrid_unitMoveData_38221" type="GridContainer" parent="GeneratedFormRoot_28133/FormTabs/Movimiento/TabBody_77917/ListsContainer_66785/NestedPanel_unitMoveData/NestedVBox_unitMoveData_55691" unique_id=165567198]
+[node name="SubGrid_unitMoveData_17864" type="GridContainer" parent="GeneratedFormRoot_37011/FormTabs/Movimiento/TabBody_56639/ListsContainer_15507/NestedPanel_unitMoveData/NestedVBox_unitMoveData_25673" unique_id=813882304]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 6
 columns = 2
 
-[node name="Lbl_unitMoveData_radiusMove" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Movimiento/TabBody_77917/ListsContainer_66785/NestedPanel_unitMoveData/NestedVBox_unitMoveData_55691/SubGrid_unitMoveData_38221" unique_id=1446442684]
+[node name="Lbl_unitMoveData_radiusMove" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Movimiento/TabBody_56639/ListsContainer_15507/NestedPanel_unitMoveData/NestedVBox_unitMoveData_25673/SubGrid_unitMoveData_17864" unique_id=766628569]
 layout_mode = 2
 text = "radiusMove"
 vertical_alignment = 1
 
-[node name="Spin_unitMoveData_radiusMove" type="SpinBox" parent="GeneratedFormRoot_28133/FormTabs/Movimiento/TabBody_77917/ListsContainer_66785/NestedPanel_unitMoveData/NestedVBox_unitMoveData_55691/SubGrid_unitMoveData_38221" unique_id=1904527452]
+[node name="Spin_unitMoveData_radiusMove" type="SpinBox" parent="GeneratedFormRoot_37011/FormTabs/Movimiento/TabBody_56639/ListsContainer_15507/NestedPanel_unitMoveData/NestedVBox_unitMoveData_25673/SubGrid_unitMoveData_17864" unique_id=510048645]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -323,12 +317,12 @@ step = 0.01
 allow_greater = true
 allow_lesser = true
 
-[node name="Lbl_unitMoveData_radiusSearch" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Movimiento/TabBody_77917/ListsContainer_66785/NestedPanel_unitMoveData/NestedVBox_unitMoveData_55691/SubGrid_unitMoveData_38221" unique_id=1591634837]
+[node name="Lbl_unitMoveData_radiusSearch" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Movimiento/TabBody_56639/ListsContainer_15507/NestedPanel_unitMoveData/NestedVBox_unitMoveData_25673/SubGrid_unitMoveData_17864" unique_id=1075009946]
 layout_mode = 2
 text = "radiusSearch"
 vertical_alignment = 1
 
-[node name="Spin_unitMoveData_radiusSearch" type="SpinBox" parent="GeneratedFormRoot_28133/FormTabs/Movimiento/TabBody_77917/ListsContainer_66785/NestedPanel_unitMoveData/NestedVBox_unitMoveData_55691/SubGrid_unitMoveData_38221" unique_id=417592474]
+[node name="Spin_unitMoveData_radiusSearch" type="SpinBox" parent="GeneratedFormRoot_37011/FormTabs/Movimiento/TabBody_56639/ListsContainer_15507/NestedPanel_unitMoveData/NestedVBox_unitMoveData_25673/SubGrid_unitMoveData_17864" unique_id=2100374631]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -338,31 +332,31 @@ step = 0.01
 allow_greater = true
 allow_lesser = true
 
-[node name="Personaje Principal" type="ScrollContainer" parent="GeneratedFormRoot_28133/FormTabs" unique_id=1160105638]
+[node name="Personaje Principal" type="ScrollContainer" parent="GeneratedFormRoot_37011/FormTabs" unique_id=1455698782]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 metadata/_tab_index = 3
 
-[node name="TabBody_89384" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Personaje Principal" unique_id=1975768737]
+[node name="TabBody_83410" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Personaje Principal" unique_id=513863146]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="FieldsGrid_21314" type="GridContainer" parent="GeneratedFormRoot_28133/FormTabs/Personaje Principal/TabBody_89384" unique_id=135497534]
+[node name="FieldsGrid_62441" type="GridContainer" parent="GeneratedFormRoot_37011/FormTabs/Personaje Principal/TabBody_83410" unique_id=358699575]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 8
 columns = 2
 
-[node name="Lbl_unitAttackType" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Personaje Principal/TabBody_89384/FieldsGrid_21314" unique_id=1251687478]
+[node name="Lbl_unitAttackType" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Personaje Principal/TabBody_83410/FieldsGrid_62441" unique_id=336414838]
 layout_mode = 2
 text = "unitAttackType"
 vertical_alignment = 1
 
-[node name="Opt_unitAttackType" type="OptionButton" parent="GeneratedFormRoot_28133/FormTabs/Personaje Principal/TabBody_89384/FieldsGrid_21314" unique_id=148239660]
+[node name="Opt_unitAttackType" type="OptionButton" parent="GeneratedFormRoot_37011/FormTabs/Personaje Principal/TabBody_83410/FieldsGrid_62441" unique_id=2081223071]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -373,12 +367,12 @@ popup/item_0/id = 0
 popup/item_1/text = "RANGO"
 popup/item_1/id = 1
 
-[node name="Lbl_idProjectile" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Personaje Principal/TabBody_89384/FieldsGrid_21314" unique_id=788368409]
+[node name="Lbl_idProjectile" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Personaje Principal/TabBody_83410/FieldsGrid_62441" unique_id=1439754205]
 layout_mode = 2
 text = "idProjectile"
 vertical_alignment = 1
 
-[node name="Spin_idProjectile" type="SpinBox" parent="GeneratedFormRoot_28133/FormTabs/Personaje Principal/TabBody_89384/FieldsGrid_21314" unique_id=828608244]
+[node name="Spin_idProjectile" type="SpinBox" parent="GeneratedFormRoot_37011/FormTabs/Personaje Principal/TabBody_83410/FieldsGrid_62441" unique_id=1164364717]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -387,199 +381,199 @@ max_value = 999999999.0
 allow_greater = true
 allow_lesser = true
 
-[node name="ListsContainer_12961" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Personaje Principal/TabBody_89384" unique_id=787618689]
+[node name="ListsContainer_44822" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Personaje Principal/TabBody_83410" unique_id=510826018]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="Stats y Bonus" type="ScrollContainer" parent="GeneratedFormRoot_28133/FormTabs" unique_id=251244122]
+[node name="Stats y Bonus" type="ScrollContainer" parent="GeneratedFormRoot_37011/FormTabs" unique_id=594694346]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 metadata/_tab_index = 4
 
-[node name="TabBody_64348" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus" unique_id=632874363]
+[node name="TabBody_48983" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus" unique_id=658628036]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="FieldsGrid_47561" type="GridContainer" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348" unique_id=1254645736]
+[node name="FieldsGrid_30013" type="GridContainer" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983" unique_id=1465286381]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 8
 columns = 2
 
-[node name="ListsContainer_20106" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348" unique_id=524748567]
+[node name="ListsContainer_81341" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983" unique_id=1703749828]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="ListPanel_bonusDataArray" type="PanelContainer" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348/ListsContainer_20106" unique_id=856126337]
+[node name="ListPanel_bonusDataArray" type="PanelContainer" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983/ListsContainer_81341" unique_id=631182482]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ListVBox_bonusDataArray_23575" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348/ListsContainer_20106/ListPanel_bonusDataArray" unique_id=1910100350]
+[node name="ListVBox_bonusDataArray_74873" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983/ListsContainer_81341/ListPanel_bonusDataArray" unique_id=1663751652]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="ListHeader_bonusDataArray_26266" type="HBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348/ListsContainer_20106/ListPanel_bonusDataArray/ListVBox_bonusDataArray_23575" unique_id=1604769273]
+[node name="ListHeader_bonusDataArray_62718" type="HBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983/ListsContainer_81341/ListPanel_bonusDataArray/ListVBox_bonusDataArray_74873" unique_id=580692474]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ListTitle_bonusDataArray" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348/ListsContainer_20106/ListPanel_bonusDataArray/ListVBox_bonusDataArray_23575/ListHeader_bonusDataArray_26266" unique_id=1122685106]
+[node name="ListTitle_bonusDataArray" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983/ListsContainer_81341/ListPanel_bonusDataArray/ListVBox_bonusDataArray_74873/ListHeader_bonusDataArray_62718" unique_id=1908769848]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "bonusDataArray (BonusData)"
 vertical_alignment = 1
 
-[node name="BtnAdd_bonusDataArray" type="Button" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348/ListsContainer_20106/ListPanel_bonusDataArray/ListVBox_bonusDataArray_23575/ListHeader_bonusDataArray_26266" unique_id=2069860421]
+[node name="BtnAdd_bonusDataArray" type="Button" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983/ListsContainer_81341/ListPanel_bonusDataArray/ListVBox_bonusDataArray_74873/ListHeader_bonusDataArray_62718" unique_id=1044821926]
 layout_mode = 2
 text = "+ Agregar"
 
-[node name="Rows_bonusDataArray_81817" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348/ListsContainer_20106/ListPanel_bonusDataArray/ListVBox_bonusDataArray_23575" unique_id=1121834112]
+[node name="Rows_bonusDataArray_65014" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983/ListsContainer_81341/ListPanel_bonusDataArray/ListVBox_bonusDataArray_74873" unique_id=633139088]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 4
 
-[node name="ListPanel_damageDataArray" type="PanelContainer" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348/ListsContainer_20106" unique_id=71417016]
+[node name="ListPanel_damageDataArray" type="PanelContainer" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983/ListsContainer_81341" unique_id=1515279300]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ListVBox_damageDataArray_32990" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348/ListsContainer_20106/ListPanel_damageDataArray" unique_id=681239098]
+[node name="ListVBox_damageDataArray_68052" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983/ListsContainer_81341/ListPanel_damageDataArray" unique_id=447674181]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="ListHeader_damageDataArray_20442" type="HBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348/ListsContainer_20106/ListPanel_damageDataArray/ListVBox_damageDataArray_32990" unique_id=2128538252]
+[node name="ListHeader_damageDataArray_68013" type="HBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983/ListsContainer_81341/ListPanel_damageDataArray/ListVBox_damageDataArray_68052" unique_id=1365328684]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ListTitle_damageDataArray" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348/ListsContainer_20106/ListPanel_damageDataArray/ListVBox_damageDataArray_32990/ListHeader_damageDataArray_20442" unique_id=1636364221]
+[node name="ListTitle_damageDataArray" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983/ListsContainer_81341/ListPanel_damageDataArray/ListVBox_damageDataArray_68052/ListHeader_damageDataArray_68013" unique_id=582213585]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "damageDataArray (ElementsData)"
 vertical_alignment = 1
 
-[node name="BtnAdd_damageDataArray" type="Button" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348/ListsContainer_20106/ListPanel_damageDataArray/ListVBox_damageDataArray_32990/ListHeader_damageDataArray_20442" unique_id=484017190]
+[node name="BtnAdd_damageDataArray" type="Button" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983/ListsContainer_81341/ListPanel_damageDataArray/ListVBox_damageDataArray_68052/ListHeader_damageDataArray_68013" unique_id=1975021380]
 layout_mode = 2
 text = "+ Agregar"
 
-[node name="Rows_damageDataArray_44975" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348/ListsContainer_20106/ListPanel_damageDataArray/ListVBox_damageDataArray_32990" unique_id=89323604]
+[node name="Rows_damageDataArray_72229" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983/ListsContainer_81341/ListPanel_damageDataArray/ListVBox_damageDataArray_68052" unique_id=1230103458]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 4
 
-[node name="ListPanel_defenseDataArray" type="PanelContainer" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348/ListsContainer_20106" unique_id=674268463]
+[node name="ListPanel_defenseDataArray" type="PanelContainer" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983/ListsContainer_81341" unique_id=1812940763]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ListVBox_defenseDataArray_96549" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348/ListsContainer_20106/ListPanel_defenseDataArray" unique_id=1315180330]
+[node name="ListVBox_defenseDataArray_59383" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983/ListsContainer_81341/ListPanel_defenseDataArray" unique_id=1852135677]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="ListHeader_defenseDataArray_16996" type="HBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348/ListsContainer_20106/ListPanel_defenseDataArray/ListVBox_defenseDataArray_96549" unique_id=649075748]
+[node name="ListHeader_defenseDataArray_40527" type="HBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983/ListsContainer_81341/ListPanel_defenseDataArray/ListVBox_defenseDataArray_59383" unique_id=2126486034]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ListTitle_defenseDataArray" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348/ListsContainer_20106/ListPanel_defenseDataArray/ListVBox_defenseDataArray_96549/ListHeader_defenseDataArray_16996" unique_id=1351541581]
+[node name="ListTitle_defenseDataArray" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983/ListsContainer_81341/ListPanel_defenseDataArray/ListVBox_defenseDataArray_59383/ListHeader_defenseDataArray_40527" unique_id=973783142]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "defenseDataArray (ElementsData)"
 vertical_alignment = 1
 
-[node name="BtnAdd_defenseDataArray" type="Button" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348/ListsContainer_20106/ListPanel_defenseDataArray/ListVBox_defenseDataArray_96549/ListHeader_defenseDataArray_16996" unique_id=1789872590]
+[node name="BtnAdd_defenseDataArray" type="Button" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983/ListsContainer_81341/ListPanel_defenseDataArray/ListVBox_defenseDataArray_59383/ListHeader_defenseDataArray_40527" unique_id=688019417]
 layout_mode = 2
 text = "+ Agregar"
 
-[node name="Rows_defenseDataArray_78699" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348/ListsContainer_20106/ListPanel_defenseDataArray/ListVBox_defenseDataArray_96549" unique_id=723049906]
+[node name="Rows_defenseDataArray_83024" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983/ListsContainer_81341/ListPanel_defenseDataArray/ListVBox_defenseDataArray_59383" unique_id=1680937976]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 4
 
-[node name="ListPanel_statsDataArray" type="PanelContainer" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348/ListsContainer_20106" unique_id=1562159840]
+[node name="ListPanel_statsDataArray" type="PanelContainer" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983/ListsContainer_81341" unique_id=597046016]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ListVBox_statsDataArray_84456" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348/ListsContainer_20106/ListPanel_statsDataArray" unique_id=65468183]
+[node name="ListVBox_statsDataArray_29460" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983/ListsContainer_81341/ListPanel_statsDataArray" unique_id=528144044]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="ListHeader_statsDataArray_53714" type="HBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348/ListsContainer_20106/ListPanel_statsDataArray/ListVBox_statsDataArray_84456" unique_id=1339443269]
+[node name="ListHeader_statsDataArray_91923" type="HBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983/ListsContainer_81341/ListPanel_statsDataArray/ListVBox_statsDataArray_29460" unique_id=321309528]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ListTitle_statsDataArray" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348/ListsContainer_20106/ListPanel_statsDataArray/ListVBox_statsDataArray_84456/ListHeader_statsDataArray_53714" unique_id=1352911870]
+[node name="ListTitle_statsDataArray" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983/ListsContainer_81341/ListPanel_statsDataArray/ListVBox_statsDataArray_29460/ListHeader_statsDataArray_91923" unique_id=2049125907]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "statsDataArray (StatsData)"
 vertical_alignment = 1
 
-[node name="BtnAdd_statsDataArray" type="Button" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348/ListsContainer_20106/ListPanel_statsDataArray/ListVBox_statsDataArray_84456/ListHeader_statsDataArray_53714" unique_id=583000957]
+[node name="BtnAdd_statsDataArray" type="Button" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983/ListsContainer_81341/ListPanel_statsDataArray/ListVBox_statsDataArray_29460/ListHeader_statsDataArray_91923" unique_id=1317243054]
 layout_mode = 2
 text = "+ Agregar"
 
-[node name="Rows_statsDataArray_99000" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Stats y Bonus/TabBody_64348/ListsContainer_20106/ListPanel_statsDataArray/ListVBox_statsDataArray_84456" unique_id=1770577096]
+[node name="Rows_statsDataArray_32514" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Stats y Bonus/TabBody_48983/ListsContainer_81341/ListPanel_statsDataArray/ListVBox_statsDataArray_29460" unique_id=458222068]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 4
 
-[node name="Constructor" type="ScrollContainer" parent="GeneratedFormRoot_28133/FormTabs" unique_id=1348123941]
+[node name="Constructor" type="ScrollContainer" parent="GeneratedFormRoot_37011/FormTabs" unique_id=88499053]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 metadata/_tab_index = 5
 
-[node name="TabBody_68547" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Constructor" unique_id=2073358446]
+[node name="TabBody_47605" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Constructor" unique_id=1758708973]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="FieldsGrid_17077" type="GridContainer" parent="GeneratedFormRoot_28133/FormTabs/Constructor/TabBody_68547" unique_id=1701169681]
+[node name="FieldsGrid_80410" type="GridContainer" parent="GeneratedFormRoot_37011/FormTabs/Constructor/TabBody_47605" unique_id=1804657239]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 8
 columns = 2
 
-[node name="ListsContainer_94214" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Constructor/TabBody_68547" unique_id=115128923]
+[node name="ListsContainer_70657" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Constructor/TabBody_47605" unique_id=1280766481]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="NestedPanel_BuilderConfig" type="PanelContainer" parent="GeneratedFormRoot_28133/FormTabs/Constructor/TabBody_68547/ListsContainer_94214" unique_id=31298376]
+[node name="NestedPanel_BuilderConfig" type="PanelContainer" parent="GeneratedFormRoot_37011/FormTabs/Constructor/TabBody_47605/ListsContainer_70657" unique_id=836563492]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="NestedVBox_BuilderConfig_23630" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Constructor/TabBody_68547/ListsContainer_94214/NestedPanel_BuilderConfig" unique_id=1317660659]
+[node name="NestedVBox_BuilderConfig_56834" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Constructor/TabBody_47605/ListsContainer_70657/NestedPanel_BuilderConfig" unique_id=696258990]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="NestedTitle_BuilderConfig" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Constructor/TabBody_68547/ListsContainer_94214/NestedPanel_BuilderConfig/NestedVBox_BuilderConfig_23630" unique_id=2130950622]
+[node name="NestedTitle_BuilderConfig" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Constructor/TabBody_47605/ListsContainer_70657/NestedPanel_BuilderConfig/NestedVBox_BuilderConfig_56834" unique_id=45058491]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "BuilderConfig (BuilderTemplateConfig)"
 vertical_alignment = 1
 
-[node name="SubGrid_BuilderConfig_49251" type="GridContainer" parent="GeneratedFormRoot_28133/FormTabs/Constructor/TabBody_68547/ListsContainer_94214/NestedPanel_BuilderConfig/NestedVBox_BuilderConfig_23630" unique_id=2137657751]
+[node name="SubGrid_BuilderConfig_88718" type="GridContainer" parent="GeneratedFormRoot_37011/FormTabs/Constructor/TabBody_47605/ListsContainer_70657/NestedPanel_BuilderConfig/NestedVBox_BuilderConfig_56834" unique_id=1203844270]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 6
 columns = 2
 
-[node name="Lbl_BuilderConfig_BuildSpeedMultiplier" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Constructor/TabBody_68547/ListsContainer_94214/NestedPanel_BuilderConfig/NestedVBox_BuilderConfig_23630/SubGrid_BuilderConfig_49251" unique_id=11407774]
+[node name="Lbl_BuilderConfig_BuildSpeedMultiplier" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Constructor/TabBody_47605/ListsContainer_70657/NestedPanel_BuilderConfig/NestedVBox_BuilderConfig_56834/SubGrid_BuilderConfig_88718" unique_id=1242487478]
 layout_mode = 2
 text = "BuildSpeedMultiplier"
 vertical_alignment = 1
 
-[node name="Spin_BuilderConfig_BuildSpeedMultiplier" type="SpinBox" parent="GeneratedFormRoot_28133/FormTabs/Constructor/TabBody_68547/ListsContainer_94214/NestedPanel_BuilderConfig/NestedVBox_BuilderConfig_23630/SubGrid_BuilderConfig_49251" unique_id=937713297]
+[node name="Spin_BuilderConfig_BuildSpeedMultiplier" type="SpinBox" parent="GeneratedFormRoot_37011/FormTabs/Constructor/TabBody_47605/ListsContainer_70657/NestedPanel_BuilderConfig/NestedVBox_BuilderConfig_56834/SubGrid_BuilderConfig_88718" unique_id=1496599540]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -589,12 +583,12 @@ step = 0.01
 allow_greater = true
 allow_lesser = true
 
-[node name="Lbl_BuilderConfig_BuildRange" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Constructor/TabBody_68547/ListsContainer_94214/NestedPanel_BuilderConfig/NestedVBox_BuilderConfig_23630/SubGrid_BuilderConfig_49251" unique_id=215842119]
+[node name="Lbl_BuilderConfig_BuildRange" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Constructor/TabBody_47605/ListsContainer_70657/NestedPanel_BuilderConfig/NestedVBox_BuilderConfig_56834/SubGrid_BuilderConfig_88718" unique_id=769500612]
 layout_mode = 2
 text = "BuildRange"
 vertical_alignment = 1
 
-[node name="Spin_BuilderConfig_BuildRange" type="SpinBox" parent="GeneratedFormRoot_28133/FormTabs/Constructor/TabBody_68547/ListsContainer_94214/NestedPanel_BuilderConfig/NestedVBox_BuilderConfig_23630/SubGrid_BuilderConfig_49251" unique_id=2052573325]
+[node name="Spin_BuilderConfig_BuildRange" type="SpinBox" parent="GeneratedFormRoot_37011/FormTabs/Constructor/TabBody_47605/ListsContainer_70657/NestedPanel_BuilderConfig/NestedVBox_BuilderConfig_56834/SubGrid_BuilderConfig_88718" unique_id=1930504027]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -604,58 +598,58 @@ step = 0.01
 allow_greater = true
 allow_lesser = true
 
-[node name="Guerrero" type="ScrollContainer" parent="GeneratedFormRoot_28133/FormTabs" unique_id=735346496]
+[node name="Guerrero" type="ScrollContainer" parent="GeneratedFormRoot_37011/FormTabs" unique_id=1520169918]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 metadata/_tab_index = 6
 
-[node name="TabBody_59681" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Guerrero" unique_id=876743464]
+[node name="TabBody_32279" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Guerrero" unique_id=1661275060]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="FieldsGrid_98482" type="GridContainer" parent="GeneratedFormRoot_28133/FormTabs/Guerrero/TabBody_59681" unique_id=399941777]
+[node name="FieldsGrid_96619" type="GridContainer" parent="GeneratedFormRoot_37011/FormTabs/Guerrero/TabBody_32279" unique_id=2007396356]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 8
 columns = 2
 
-[node name="ListsContainer_26227" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Guerrero/TabBody_59681" unique_id=2059669986]
+[node name="ListsContainer_90279" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Guerrero/TabBody_32279" unique_id=668354865]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="NestedPanel_WarriorConfig" type="PanelContainer" parent="GeneratedFormRoot_28133/FormTabs/Guerrero/TabBody_59681/ListsContainer_26227" unique_id=1323710272]
+[node name="NestedPanel_WarriorConfig" type="PanelContainer" parent="GeneratedFormRoot_37011/FormTabs/Guerrero/TabBody_32279/ListsContainer_90279" unique_id=1994112139]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="NestedVBox_WarriorConfig_41190" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Guerrero/TabBody_59681/ListsContainer_26227/NestedPanel_WarriorConfig" unique_id=620536110]
+[node name="NestedVBox_WarriorConfig_22164" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Guerrero/TabBody_32279/ListsContainer_90279/NestedPanel_WarriorConfig" unique_id=1565515398]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="NestedTitle_WarriorConfig" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Guerrero/TabBody_59681/ListsContainer_26227/NestedPanel_WarriorConfig/NestedVBox_WarriorConfig_41190" unique_id=1431522550]
+[node name="NestedTitle_WarriorConfig" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Guerrero/TabBody_32279/ListsContainer_90279/NestedPanel_WarriorConfig/NestedVBox_WarriorConfig_22164" unique_id=1842690679]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "WarriorConfig (WarriorTemplateConfig)"
 vertical_alignment = 1
 
-[node name="SubGrid_WarriorConfig_98790" type="GridContainer" parent="GeneratedFormRoot_28133/FormTabs/Guerrero/TabBody_59681/ListsContainer_26227/NestedPanel_WarriorConfig/NestedVBox_WarriorConfig_41190" unique_id=2098352977]
+[node name="SubGrid_WarriorConfig_73544" type="GridContainer" parent="GeneratedFormRoot_37011/FormTabs/Guerrero/TabBody_32279/ListsContainer_90279/NestedPanel_WarriorConfig/NestedVBox_WarriorConfig_22164" unique_id=926478139]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 6
 columns = 2
 
-[node name="Lbl_WarriorConfig_MeleeRange" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Guerrero/TabBody_59681/ListsContainer_26227/NestedPanel_WarriorConfig/NestedVBox_WarriorConfig_41190/SubGrid_WarriorConfig_98790" unique_id=442625006]
+[node name="Lbl_WarriorConfig_MeleeRange" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Guerrero/TabBody_32279/ListsContainer_90279/NestedPanel_WarriorConfig/NestedVBox_WarriorConfig_22164/SubGrid_WarriorConfig_73544" unique_id=1673329479]
 layout_mode = 2
 text = "MeleeRange"
 vertical_alignment = 1
 
-[node name="Spin_WarriorConfig_MeleeRange" type="SpinBox" parent="GeneratedFormRoot_28133/FormTabs/Guerrero/TabBody_59681/ListsContainer_26227/NestedPanel_WarriorConfig/NestedVBox_WarriorConfig_41190/SubGrid_WarriorConfig_98790" unique_id=77933011]
+[node name="Spin_WarriorConfig_MeleeRange" type="SpinBox" parent="GeneratedFormRoot_37011/FormTabs/Guerrero/TabBody_32279/ListsContainer_90279/NestedPanel_WarriorConfig/NestedVBox_WarriorConfig_22164/SubGrid_WarriorConfig_73544" unique_id=641513792]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -665,12 +659,12 @@ step = 0.01
 allow_greater = true
 allow_lesser = true
 
-[node name="Lbl_WarriorConfig_AttackCooldown" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Guerrero/TabBody_59681/ListsContainer_26227/NestedPanel_WarriorConfig/NestedVBox_WarriorConfig_41190/SubGrid_WarriorConfig_98790" unique_id=20419021]
+[node name="Lbl_WarriorConfig_AttackCooldown" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Guerrero/TabBody_32279/ListsContainer_90279/NestedPanel_WarriorConfig/NestedVBox_WarriorConfig_22164/SubGrid_WarriorConfig_73544" unique_id=611905108]
 layout_mode = 2
 text = "AttackCooldown"
 vertical_alignment = 1
 
-[node name="Spin_WarriorConfig_AttackCooldown" type="SpinBox" parent="GeneratedFormRoot_28133/FormTabs/Guerrero/TabBody_59681/ListsContainer_26227/NestedPanel_WarriorConfig/NestedVBox_WarriorConfig_41190/SubGrid_WarriorConfig_98790" unique_id=1990719406]
+[node name="Spin_WarriorConfig_AttackCooldown" type="SpinBox" parent="GeneratedFormRoot_37011/FormTabs/Guerrero/TabBody_32279/ListsContainer_90279/NestedPanel_WarriorConfig/NestedVBox_WarriorConfig_22164/SubGrid_WarriorConfig_73544" unique_id=1664178489]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -680,58 +674,58 @@ step = 0.01
 allow_greater = true
 allow_lesser = true
 
-[node name="Arquero" type="ScrollContainer" parent="GeneratedFormRoot_28133/FormTabs" unique_id=213439862]
+[node name="Arquero" type="ScrollContainer" parent="GeneratedFormRoot_37011/FormTabs" unique_id=226214567]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 metadata/_tab_index = 7
 
-[node name="TabBody_46325" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Arquero" unique_id=2123806102]
+[node name="TabBody_41203" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Arquero" unique_id=1495618827]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="FieldsGrid_33251" type="GridContainer" parent="GeneratedFormRoot_28133/FormTabs/Arquero/TabBody_46325" unique_id=635824432]
+[node name="FieldsGrid_86577" type="GridContainer" parent="GeneratedFormRoot_37011/FormTabs/Arquero/TabBody_41203" unique_id=810471042]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 8
 columns = 2
 
-[node name="ListsContainer_12786" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Arquero/TabBody_46325" unique_id=26066822]
+[node name="ListsContainer_11810" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Arquero/TabBody_41203" unique_id=603495957]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="NestedPanel_ArcherConfig" type="PanelContainer" parent="GeneratedFormRoot_28133/FormTabs/Arquero/TabBody_46325/ListsContainer_12786" unique_id=354782829]
+[node name="NestedPanel_ArcherConfig" type="PanelContainer" parent="GeneratedFormRoot_37011/FormTabs/Arquero/TabBody_41203/ListsContainer_11810" unique_id=374579212]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="NestedVBox_ArcherConfig_17145" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Arquero/TabBody_46325/ListsContainer_12786/NestedPanel_ArcherConfig" unique_id=448598521]
+[node name="NestedVBox_ArcherConfig_40955" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Arquero/TabBody_41203/ListsContainer_11810/NestedPanel_ArcherConfig" unique_id=733497216]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="NestedTitle_ArcherConfig" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Arquero/TabBody_46325/ListsContainer_12786/NestedPanel_ArcherConfig/NestedVBox_ArcherConfig_17145" unique_id=2092256662]
+[node name="NestedTitle_ArcherConfig" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Arquero/TabBody_41203/ListsContainer_11810/NestedPanel_ArcherConfig/NestedVBox_ArcherConfig_40955" unique_id=832848644]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "ArcherConfig (ArcherTemplateConfig)"
 vertical_alignment = 1
 
-[node name="SubGrid_ArcherConfig_96777" type="GridContainer" parent="GeneratedFormRoot_28133/FormTabs/Arquero/TabBody_46325/ListsContainer_12786/NestedPanel_ArcherConfig/NestedVBox_ArcherConfig_17145" unique_id=2067490262]
+[node name="SubGrid_ArcherConfig_12349" type="GridContainer" parent="GeneratedFormRoot_37011/FormTabs/Arquero/TabBody_41203/ListsContainer_11810/NestedPanel_ArcherConfig/NestedVBox_ArcherConfig_40955" unique_id=1969963171]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 6
 columns = 2
 
-[node name="Lbl_ArcherConfig_ProjectileId" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Arquero/TabBody_46325/ListsContainer_12786/NestedPanel_ArcherConfig/NestedVBox_ArcherConfig_17145/SubGrid_ArcherConfig_96777" unique_id=1701665871]
+[node name="Lbl_ArcherConfig_ProjectileId" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Arquero/TabBody_41203/ListsContainer_11810/NestedPanel_ArcherConfig/NestedVBox_ArcherConfig_40955/SubGrid_ArcherConfig_12349" unique_id=2136207956]
 layout_mode = 2
 text = "ProjectileId"
 vertical_alignment = 1
 
-[node name="Spin_ArcherConfig_ProjectileId" type="SpinBox" parent="GeneratedFormRoot_28133/FormTabs/Arquero/TabBody_46325/ListsContainer_12786/NestedPanel_ArcherConfig/NestedVBox_ArcherConfig_17145/SubGrid_ArcherConfig_96777" unique_id=927186859]
+[node name="Spin_ArcherConfig_ProjectileId" type="SpinBox" parent="GeneratedFormRoot_37011/FormTabs/Arquero/TabBody_41203/ListsContainer_11810/NestedPanel_ArcherConfig/NestedVBox_ArcherConfig_40955/SubGrid_ArcherConfig_12349" unique_id=2143347193]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -740,12 +734,12 @@ max_value = 999999999.0
 allow_greater = true
 allow_lesser = true
 
-[node name="Lbl_ArcherConfig_AttackRange" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Arquero/TabBody_46325/ListsContainer_12786/NestedPanel_ArcherConfig/NestedVBox_ArcherConfig_17145/SubGrid_ArcherConfig_96777" unique_id=772338547]
+[node name="Lbl_ArcherConfig_AttackRange" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Arquero/TabBody_41203/ListsContainer_11810/NestedPanel_ArcherConfig/NestedVBox_ArcherConfig_40955/SubGrid_ArcherConfig_12349" unique_id=457161204]
 layout_mode = 2
 text = "AttackRange"
 vertical_alignment = 1
 
-[node name="Spin_ArcherConfig_AttackRange" type="SpinBox" parent="GeneratedFormRoot_28133/FormTabs/Arquero/TabBody_46325/ListsContainer_12786/NestedPanel_ArcherConfig/NestedVBox_ArcherConfig_17145/SubGrid_ArcherConfig_96777" unique_id=1693184995]
+[node name="Spin_ArcherConfig_AttackRange" type="SpinBox" parent="GeneratedFormRoot_37011/FormTabs/Arquero/TabBody_41203/ListsContainer_11810/NestedPanel_ArcherConfig/NestedVBox_ArcherConfig_40955/SubGrid_ArcherConfig_12349" unique_id=344020811]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -755,12 +749,12 @@ step = 0.01
 allow_greater = true
 allow_lesser = true
 
-[node name="Lbl_ArcherConfig_MinAttackRange" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Arquero/TabBody_46325/ListsContainer_12786/NestedPanel_ArcherConfig/NestedVBox_ArcherConfig_17145/SubGrid_ArcherConfig_96777" unique_id=1396561231]
+[node name="Lbl_ArcherConfig_MinAttackRange" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Arquero/TabBody_41203/ListsContainer_11810/NestedPanel_ArcherConfig/NestedVBox_ArcherConfig_40955/SubGrid_ArcherConfig_12349" unique_id=2142138217]
 layout_mode = 2
 text = "MinAttackRange"
 vertical_alignment = 1
 
-[node name="Spin_ArcherConfig_MinAttackRange" type="SpinBox" parent="GeneratedFormRoot_28133/FormTabs/Arquero/TabBody_46325/ListsContainer_12786/NestedPanel_ArcherConfig/NestedVBox_ArcherConfig_17145/SubGrid_ArcherConfig_96777" unique_id=714808667]
+[node name="Spin_ArcherConfig_MinAttackRange" type="SpinBox" parent="GeneratedFormRoot_37011/FormTabs/Arquero/TabBody_41203/ListsContainer_11810/NestedPanel_ArcherConfig/NestedVBox_ArcherConfig_40955/SubGrid_ArcherConfig_12349" unique_id=1840549895]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -770,58 +764,58 @@ step = 0.01
 allow_greater = true
 allow_lesser = true
 
-[node name="Recolector" type="ScrollContainer" parent="GeneratedFormRoot_28133/FormTabs" unique_id=670317922]
+[node name="Recolector" type="ScrollContainer" parent="GeneratedFormRoot_37011/FormTabs" unique_id=1060117490]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 metadata/_tab_index = 8
 
-[node name="TabBody_58959" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Recolector" unique_id=2041889246]
+[node name="TabBody_62897" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Recolector" unique_id=869357303]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="FieldsGrid_75491" type="GridContainer" parent="GeneratedFormRoot_28133/FormTabs/Recolector/TabBody_58959" unique_id=1638636904]
+[node name="FieldsGrid_44355" type="GridContainer" parent="GeneratedFormRoot_37011/FormTabs/Recolector/TabBody_62897" unique_id=1046607538]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 8
 columns = 2
 
-[node name="ListsContainer_81909" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Recolector/TabBody_58959" unique_id=1935825500]
+[node name="ListsContainer_38626" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Recolector/TabBody_62897" unique_id=65454412]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="NestedPanel_GathererConfig" type="PanelContainer" parent="GeneratedFormRoot_28133/FormTabs/Recolector/TabBody_58959/ListsContainer_81909" unique_id=1941819932]
+[node name="NestedPanel_GathererConfig" type="PanelContainer" parent="GeneratedFormRoot_37011/FormTabs/Recolector/TabBody_62897/ListsContainer_38626" unique_id=321451106]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="NestedVBox_GathererConfig_61434" type="VBoxContainer" parent="GeneratedFormRoot_28133/FormTabs/Recolector/TabBody_58959/ListsContainer_81909/NestedPanel_GathererConfig" unique_id=523180275]
+[node name="NestedVBox_GathererConfig_61998" type="VBoxContainer" parent="GeneratedFormRoot_37011/FormTabs/Recolector/TabBody_62897/ListsContainer_38626/NestedPanel_GathererConfig" unique_id=773297946]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="NestedTitle_GathererConfig" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Recolector/TabBody_58959/ListsContainer_81909/NestedPanel_GathererConfig/NestedVBox_GathererConfig_61434" unique_id=920580345]
+[node name="NestedTitle_GathererConfig" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Recolector/TabBody_62897/ListsContainer_38626/NestedPanel_GathererConfig/NestedVBox_GathererConfig_61998" unique_id=795400057]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "GathererConfig (GathererTemplateConfig)"
 vertical_alignment = 1
 
-[node name="SubGrid_GathererConfig_89935" type="GridContainer" parent="GeneratedFormRoot_28133/FormTabs/Recolector/TabBody_58959/ListsContainer_81909/NestedPanel_GathererConfig/NestedVBox_GathererConfig_61434" unique_id=1538877134]
+[node name="SubGrid_GathererConfig_15901" type="GridContainer" parent="GeneratedFormRoot_37011/FormTabs/Recolector/TabBody_62897/ListsContainer_38626/NestedPanel_GathererConfig/NestedVBox_GathererConfig_61998" unique_id=2029430936]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 6
 columns = 2
 
-[node name="Lbl_GathererConfig_CarryCapacity" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Recolector/TabBody_58959/ListsContainer_81909/NestedPanel_GathererConfig/NestedVBox_GathererConfig_61434/SubGrid_GathererConfig_89935" unique_id=1192643034]
+[node name="Lbl_GathererConfig_CarryCapacity" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Recolector/TabBody_62897/ListsContainer_38626/NestedPanel_GathererConfig/NestedVBox_GathererConfig_61998/SubGrid_GathererConfig_15901" unique_id=1537611251]
 layout_mode = 2
 text = "CarryCapacity"
 vertical_alignment = 1
 
-[node name="Spin_GathererConfig_CarryCapacity" type="SpinBox" parent="GeneratedFormRoot_28133/FormTabs/Recolector/TabBody_58959/ListsContainer_81909/NestedPanel_GathererConfig/NestedVBox_GathererConfig_61434/SubGrid_GathererConfig_89935" unique_id=366747648]
+[node name="Spin_GathererConfig_CarryCapacity" type="SpinBox" parent="GeneratedFormRoot_37011/FormTabs/Recolector/TabBody_62897/ListsContainer_38626/NestedPanel_GathererConfig/NestedVBox_GathererConfig_61998/SubGrid_GathererConfig_15901" unique_id=1591311388]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -830,12 +824,12 @@ max_value = 999999999.0
 allow_greater = true
 allow_lesser = true
 
-[node name="Lbl_GathererConfig_GatherSpeedMultiplier" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Recolector/TabBody_58959/ListsContainer_81909/NestedPanel_GathererConfig/NestedVBox_GathererConfig_61434/SubGrid_GathererConfig_89935" unique_id=1091881630]
+[node name="Lbl_GathererConfig_GatherSpeedMultiplier" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Recolector/TabBody_62897/ListsContainer_38626/NestedPanel_GathererConfig/NestedVBox_GathererConfig_61998/SubGrid_GathererConfig_15901" unique_id=1231079965]
 layout_mode = 2
 text = "GatherSpeedMultiplier"
 vertical_alignment = 1
 
-[node name="Spin_GathererConfig_GatherSpeedMultiplier" type="SpinBox" parent="GeneratedFormRoot_28133/FormTabs/Recolector/TabBody_58959/ListsContainer_81909/NestedPanel_GathererConfig/NestedVBox_GathererConfig_61434/SubGrid_GathererConfig_89935" unique_id=406737909]
+[node name="Spin_GathererConfig_GatherSpeedMultiplier" type="SpinBox" parent="GeneratedFormRoot_37011/FormTabs/Recolector/TabBody_62897/ListsContainer_38626/NestedPanel_GathererConfig/NestedVBox_GathererConfig_61998/SubGrid_GathererConfig_15901" unique_id=490234976]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -845,12 +839,12 @@ step = 0.01
 allow_greater = true
 allow_lesser = true
 
-[node name="Lbl_GathererConfig_GatherRange" type="Label" parent="GeneratedFormRoot_28133/FormTabs/Recolector/TabBody_58959/ListsContainer_81909/NestedPanel_GathererConfig/NestedVBox_GathererConfig_61434/SubGrid_GathererConfig_89935" unique_id=119075671]
+[node name="Lbl_GathererConfig_GatherRange" type="Label" parent="GeneratedFormRoot_37011/FormTabs/Recolector/TabBody_62897/ListsContainer_38626/NestedPanel_GathererConfig/NestedVBox_GathererConfig_61998/SubGrid_GathererConfig_15901" unique_id=1779675865]
 layout_mode = 2
 text = "GatherRange"
 vertical_alignment = 1
 
-[node name="Spin_GathererConfig_GatherRange" type="SpinBox" parent="GeneratedFormRoot_28133/FormTabs/Recolector/TabBody_58959/ListsContainer_81909/NestedPanel_GathererConfig/NestedVBox_GathererConfig_61434/SubGrid_GathererConfig_89935" unique_id=1307056023]
+[node name="Spin_GathererConfig_GatherRange" type="SpinBox" parent="GeneratedFormRoot_37011/FormTabs/Recolector/TabBody_62897/ListsContainer_38626/NestedPanel_GathererConfig/NestedVBox_GathererConfig_61998/SubGrid_GathererConfig_15901" unique_id=1431484388]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -860,15 +854,15 @@ step = 0.01
 allow_greater = true
 allow_lesser = true
 
-[node name="FormActionsBar" type="HBoxContainer" parent="GeneratedFormRoot_28133" unique_id=1215168771]
+[node name="FormActionsBar" type="HBoxContainer" parent="GeneratedFormRoot_37011" unique_id=1193739817]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="BtnDeleteForm" type="Button" parent="GeneratedFormRoot_28133/FormActionsBar" unique_id=40215799]
+[node name="BtnDeleteForm" type="Button" parent="GeneratedFormRoot_37011/FormActionsBar" unique_id=1441415519]
 layout_mode = 2
 text = "Eliminar"
 
-[node name="BtnSaveForm" type="Button" parent="GeneratedFormRoot_28133/FormActionsBar" unique_id=386015038]
+[node name="BtnSaveForm" type="Button" parent="GeneratedFormRoot_37011/FormActionsBar" unique_id=1701529877]
 layout_mode = 2
 text = "Guardar"

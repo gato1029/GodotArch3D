@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://d1qr2nfxivshq"]
+
+[ext_resource type="Script" uid="uid://cvb000xjes0hb" path="res://addons/WindowGenerator/ControlSelectorGeneric.cs" id="1_xu3un"]
+[ext_resource type="Texture2D" uid="uid://ldqgfwg01ovw" path="res://resources/Textures/iconos/401777844281.png" id="2_lh62i"]
+
+[node name="ControlSelectorGeneric" type="PanelContainer" unique_id=1330204105]
+offset_right = 147.0
+offset_bottom = 64.0
+size_flags_horizontal = 0
+size_flags_vertical = 4
+script = ExtResource("1_xu3un")
+
+[node name="HBoxContainerTexture" type="HBoxContainer" parent="." unique_id=335923423]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+
+[node name="LabelId" type="Label" parent="HBoxContainerTexture" unique_id=1619821566]
+layout_mode = 2
+text = "999999"
+
+[node name="Textura" type="TextureRect" parent="HBoxContainerTexture" unique_id=1703464347]
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+texture = ExtResource("2_lh62i")

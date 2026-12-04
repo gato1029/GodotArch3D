@@ -6,7 +6,7 @@ using Godot;
 using GodotEcsArch.sources.WindowsDataBase;
 using Environment = System.Environment;
 
-public partial class WindowCustomCharacter : Window
+public partial class WindowCustomCharacter : Window, IGeneratedDataWindow<GodotEcsArch.sources.WindowsDataBase.CharacterCreator.DataBase.CharacterModelBaseData>
 {
     private GodotEcsArch.sources.WindowsDataBase.CharacterCreator.DataBase.CharacterModelBaseData _currentData = new GodotEcsArch.sources.WindowsDataBase.CharacterCreator.DataBase.CharacterModelBaseData();
     public GodotEcsArch.sources.WindowsDataBase.CharacterCreator.DataBase.CharacterModelBaseData CurrentData => _currentData;
@@ -16,6 +16,18 @@ public partial class WindowCustomCharacter : Window
     private readonly List<HBoxContainer> _listRows_damageDataArray = new();
     private readonly List<HBoxContainer> _listRows_defenseDataArray = new();
     private readonly List<HBoxContainer> _listRows_statsDataArray = new();
+
+    /// <summary>
+    /// Generado automáticamente por WindowListCodeGenerator: Enlaza cada ControlSelectorGeneric con su tipo de dato mediante BindType.
+    /// </summary>
+    public void InitializeSelectors() // Generado de forma automatica
+    {
+        {
+            var sel_idTileSpriteData = FindNodeByName<ControlSelectorGeneric>(this, "Selector_idTileSpriteData");
+            if (sel_idTileSpriteData != null)
+                sel_idTileSpriteData.BindType<TileSpriteData>();
+        }
+    }
 
     /// <summary>
     /// Generado automáticamente por WindowListCodeGenerator: Carga los datos de GodotEcsArch.sources.WindowsDataBase.CharacterCreator.DataBase.CharacterModelBaseData en los controles de la interfaz y refresca visibilidad.
@@ -31,10 +43,10 @@ public partial class WindowCustomCharacter : Window
             }
         }
         {
-            var ctrl_idTileSpriteData = FindNodeByName<SpinBox>(this, "Spin_idTileSpriteData");
+            var ctrl_idTileSpriteData = FindNodeByName<ControlSelectorGeneric>(this, "Selector_idTileSpriteData");
             if (ctrl_idTileSpriteData != null)
             {
-                ctrl_idTileSpriteData.Value = Convert.ToDouble(_currentData.idTileSpriteData, CultureInfo.InvariantCulture);
+                ctrl_idTileSpriteData.SetId(_currentData.idTileSpriteData);
             }
         }
         {
@@ -230,9 +242,9 @@ public partial class WindowCustomCharacter : Window
                 _currentData.description = ctrl_description.Text;
         }
         {
-            var ctrl_idTileSpriteData = FindNodeByName<SpinBox>(this, "Spin_idTileSpriteData");
+            var ctrl_idTileSpriteData = FindNodeByName<ControlSelectorGeneric>(this, "Selector_idTileSpriteData");
             if (ctrl_idTileSpriteData != null)
-                _currentData.idTileSpriteData = (long)Math.Round(ctrl_idTileSpriteData.Value);
+                _currentData.idTileSpriteData = ctrl_idTileSpriteData.GetId();
         }
         {
             var ctrl_unitDirectionType = FindNodeByName<OptionButton>(this, "Opt_unitDirectionType");

@@ -1,15 +1,19 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 using Godot;
-using GodotEcsArch.sources.WindowsDataBase;
-using Environment = System.Environment;
+
+public interface IGeneratedDataWindow<T>
+{
+    event Action<T> DataSaved;
+    event Action<T> DataDeleted;
+    void SetData(T data);
+}
 
 public static class WindowListCodeGenerator
 {
@@ -27,6 +31,11 @@ public static class WindowListCodeGenerator
         string ControllerPropertyName,
         Type ControllerPropertyType,
         List<long> AllowedRawValues);
+
+    private sealed record SelectorBindingInfo(
+        string FieldName,
+        string CleanFieldName,
+        Type TargetSelectorType);
 
     public static string GenerateForModel(
         Type modelType,
@@ -84,13 +93,13 @@ public static class WindowListCodeGenerator
 
             bool hasTabInit = Regex.IsMatch(body, @"\bInitializeTabVisibility\s*\(\s*\)\s*;");
             bool hasListInit = Regex.IsMatch(body, @"\bInitializeListAddButtons\s*\(\s*\)\s*;");
+            bool hasSelectorInit = Regex.IsMatch(body, @"\bInitializeSelectors\s*\(\s*\)\s*;");
 
-            if (hasTabInit && hasListInit)
+            if (hasTabInit && hasListInit && hasSelectorInit)
                 return;
 
             string bodyIndent = DetectBodyIndent(body, originalContent, readyMatch.Index);
 
-            // Busca la línea completa donde aparece InitializeUI(); (incluso si tiene comentario al costado)
             var initUiLineMatch = Regex.Match(
                 body,
                 @"^(?<indent>[ \t]*)InitializeUI\s*\(\s*\)\s*;[^\r\n]*(\r?\n|$)",
@@ -105,6 +114,8 @@ public static class WindowListCodeGenerator
                     newLines.Add($"{uiIndent}InitializeTabVisibility(); // Generado de forma automatica");
                 if (!hasListInit)
                     newLines.Add($"{uiIndent}InitializeListAddButtons(); // Generado de forma automatica");
+                if (!hasSelectorInit)
+                    newLines.Add($"{uiIndent}InitializeSelectors(); // Generado de forma automatica");
 
                 string matchedLine = initUiLineMatch.Value;
                 string lineBreak = matchedLine.EndsWith("\r\n", StringComparison.Ordinal)
@@ -126,6 +137,8 @@ public static class WindowListCodeGenerator
                     linesToInsert.Add($"{bodyIndent}InitializeTabVisibility(); // Generado de forma automatica");
                 if (!hasListInit)
                     linesToInsert.Add($"{bodyIndent}InitializeListAddButtons(); // Generado de forma automatica");
+                if (!hasSelectorInit)
+                    linesToInsert.Add($"{bodyIndent}InitializeSelectors(); // Generado de forma automatica");
 
                 string insertionBlock = string.Join(lineEnding, linesToInsert);
                 string prefix = body.StartsWith("\r\n", StringComparison.Ordinal) || body.StartsWith("\n", StringComparison.Ordinal)
@@ -167,6 +180,7 @@ public static class WindowListCodeGenerator
             $"{classIndent}{{{lineEnding}" +
             $"{innerIndent}InitializeTabVisibility(); // Generado de forma automatica{lineEnding}" +
             $"{innerIndent}InitializeListAddButtons(); // Generado de forma automatica{lineEnding}" +
+            $"{innerIndent}InitializeSelectors(); // Generado de forma automatica{lineEnding}" +
             $"{classIndent}}}{lineEnding}";
 
         string updatedWithReady =
@@ -418,6 +432,7 @@ public static class WindowListCodeGenerator
             .Where(p => IsListType(p.PropertyType))
             .ToArray();
 
+        var selectorBindings = ExtractSelectorBindings(scalarProps, nestedProps);
         var tabRules = ExtractTabRules(allProps);
         var fieldRules = ExtractFieldRules(allProps);
 
@@ -449,7 +464,7 @@ public static class WindowListCodeGenerator
 
         string pad = !string.IsNullOrWhiteSpace(@namespace) ? "    " : string.Empty;
 
-        sb.AppendLine($"{pad}public partial class {safeClassName} : {safeBaseClass}");
+        sb.AppendLine($"{pad}public partial class {safeClassName} : {safeBaseClass}, IGeneratedDataWindow<{modelCSharpType}>");
         sb.AppendLine($"{pad}{{");
 
         sb.AppendLine($"{pad}    private {modelCSharpType} _currentData = {defaultModelExpr};");
@@ -465,6 +480,35 @@ public static class WindowListCodeGenerator
 
         sb.AppendLine();
 
+        // --- InitializeSelectors ---
+        AppendAutoMethodComment(sb, pad, "Enlaza cada ControlSelectorGeneric con su tipo de dato mediante BindType.");
+        sb.AppendLine($"{pad}    public void InitializeSelectors() // Generado de forma automatica");
+        sb.AppendLine($"{pad}    {{");
+        if (selectorBindings.Count == 0)
+        {
+            sb.AppendLine($"{pad}        // Sin selectores configurados");
+        }
+        else
+        {
+            foreach (var sel in selectorBindings)
+            {
+                string selectorNodeName = $"Selector_{sel.CleanFieldName}";
+                string selectorVar = $"sel_{sel.CleanFieldName}";
+                string targetTypeCSharp = GetCSharpType(sel.TargetSelectorType);
+
+                sb.AppendLine($"{pad}        {{");
+                sb.AppendLine($"{pad}            var {selectorVar} = FindNodeByName<ControlSelectorGeneric>(this, \"{selectorNodeName}\");");
+                sb.AppendLine($"{pad}            if ({selectorVar} != null)");
+                if (sel.TargetSelectorType.IsPublic || sel.TargetSelectorType.IsNestedPublic)
+                    sb.AppendLine($"{pad}                {selectorVar}.BindType<{targetTypeCSharp}>();");
+                else
+                    sb.AppendLine($"{pad}                {selectorVar}.BindType(typeof({targetTypeCSharp}));");
+                sb.AppendLine($"{pad}        }}");
+            }
+        }
+        sb.AppendLine($"{pad}    }}");
+        sb.AppendLine();
+
         // --- SetData ---
         AppendAutoMethodComment(sb, pad, $"Carga los datos de {modelCSharpType} en los controles de la interfaz y refresca visibilidad.");
         sb.AppendLine($"{pad}    public void SetData({modelCSharpType} data) // Generado de forma automatica");
@@ -478,15 +522,21 @@ public static class WindowListCodeGenerator
         {
             Type pType = Nullable.GetUnderlyingType(prop.PropertyType) ?? prop.PropertyType;
             string cleanProp = SanitizeName(prop.Name);
-            string ctrlType = GetControlType(pType);
-            string nodeName = GetControlNodeName(pType, cleanProp);
+            Type selectorType = GetSelectorTargetType(prop);
+            bool isSelector = selectorType != null && (pType == typeof(long) || pType == typeof(int));
+
+            string ctrlType = isSelector ? "ControlSelectorGeneric" : GetControlType(pType);
+            string nodeName = isSelector ? $"Selector_{cleanProp}" : GetControlNodeName(pType, cleanProp);
             string ctrlVar = $"ctrl_{cleanProp}";
 
             sb.AppendLine($"{pad}        {{");
             sb.AppendLine($"{pad}            var {ctrlVar} = FindNodeByName<{ctrlType}>(this, \"{nodeName}\");");
             sb.AppendLine($"{pad}            if ({ctrlVar} != null)");
             sb.AppendLine($"{pad}            {{");
-            EmitWrite(sb, pad + "                ", ctrlVar, pType, $"_currentData.{prop.Name}");
+            if (isSelector)
+                sb.AppendLine($"{pad}                {ctrlVar}.SetId(_currentData.{prop.Name});");
+            else
+                EmitWrite(sb, pad + "                ", ctrlVar, pType, $"_currentData.{prop.Name}");
             sb.AppendLine($"{pad}            }}");
             sb.AppendLine($"{pad}        }}");
         }
@@ -513,8 +563,11 @@ public static class WindowListCodeGenerator
             {
                 Type spType = Nullable.GetUnderlyingType(sp.PropertyType) ?? sp.PropertyType;
                 string cleanSub = SanitizeName(sp.Name);
-                string ctrlType = GetControlType(spType);
-                string nodeName = GetControlNodeName(spType, $"{cleanNested}_{cleanSub}");
+                Type selectorType = GetSelectorTargetType(sp);
+                bool isSelector = selectorType != null && (spType == typeof(long) || spType == typeof(int));
+
+                string ctrlType = isSelector ? "ControlSelectorGeneric" : GetControlType(spType);
+                string nodeName = isSelector ? $"Selector_{cleanNested}_{cleanSub}" : GetControlNodeName(spType, $"{cleanNested}_{cleanSub}");
                 string ctrlVar = $"ctrl_{cleanNested}_{cleanSub}";
                 string valExpr = nestedIsValueType
                     ? $"_currentData.{nested.Name}.{sp.Name}"
@@ -527,16 +580,25 @@ public static class WindowListCodeGenerator
                 {
                     sb.AppendLine($"{pad}                if (nestedObj != null)");
                     sb.AppendLine($"{pad}                {{");
-                    EmitWrite(sb, pad + "                    ", ctrlVar, spType, valExpr);
+                    if (isSelector)
+                        sb.AppendLine($"{pad}                    {ctrlVar}.SetId({valExpr});");
+                    else
+                        EmitWrite(sb, pad + "                    ", ctrlVar, spType, valExpr);
                     sb.AppendLine($"{pad}                }}");
                     sb.AppendLine($"{pad}                else");
                     sb.AppendLine($"{pad}                {{");
-                    EmitWriteDefault(sb, pad + "                    ", ctrlVar, spType);
+                    if (isSelector)
+                        sb.AppendLine($"{pad}                    {ctrlVar}.SetId(-1);");
+                    else
+                        EmitWriteDefault(sb, pad + "                    ", ctrlVar, spType);
                     sb.AppendLine($"{pad}                }}");
                 }
                 else
                 {
-                    EmitWrite(sb, pad + "                ", ctrlVar, spType, valExpr);
+                    if (isSelector)
+                        sb.AppendLine($"{pad}                {ctrlVar}.SetId({valExpr});");
+                    else
+                        EmitWrite(sb, pad + "                ", ctrlVar, spType, valExpr);
                 }
                 sb.AppendLine($"{pad}            }}");
             }
@@ -569,14 +631,20 @@ public static class WindowListCodeGenerator
         {
             Type pType = Nullable.GetUnderlyingType(prop.PropertyType) ?? prop.PropertyType;
             string cleanProp = SanitizeName(prop.Name);
-            string ctrlType = GetControlType(pType);
-            string nodeName = GetControlNodeName(pType, cleanProp);
+            Type selectorType = GetSelectorTargetType(prop);
+            bool isSelector = selectorType != null && (pType == typeof(long) || pType == typeof(int));
+
+            string ctrlType = isSelector ? "ControlSelectorGeneric" : GetControlType(pType);
+            string nodeName = isSelector ? $"Selector_{cleanProp}" : GetControlNodeName(pType, cleanProp);
             string ctrlVar = $"ctrl_{cleanProp}";
+            string readExpr = isSelector
+                ? (pType == typeof(int) ? $"(int){ctrlVar}.GetId()" : $"{ctrlVar}.GetId()")
+                : GetReadExpr(ctrlVar, pType);
 
             sb.AppendLine($"{pad}        {{");
             sb.AppendLine($"{pad}            var {ctrlVar} = FindNodeByName<{ctrlType}>(this, \"{nodeName}\");");
             sb.AppendLine($"{pad}            if ({ctrlVar} != null)");
-            sb.AppendLine($"{pad}                _currentData.{prop.Name} = {GetReadExpr(ctrlVar, pType)};");
+            sb.AppendLine($"{pad}                _currentData.{prop.Name} = {readExpr};");
             sb.AppendLine($"{pad}        }}");
         }
 
@@ -603,13 +671,19 @@ public static class WindowListCodeGenerator
                 {
                     Type spType = Nullable.GetUnderlyingType(sp.PropertyType) ?? sp.PropertyType;
                     string cleanSub = SanitizeName(sp.Name);
-                    string ctrlType = GetControlType(spType);
-                    string nodeName = GetControlNodeName(spType, $"{cleanNested}_{cleanSub}");
+                    Type selectorType = GetSelectorTargetType(sp);
+                    bool isSelector = selectorType != null && (spType == typeof(long) || spType == typeof(int));
+
+                    string ctrlType = isSelector ? "ControlSelectorGeneric" : GetControlType(spType);
+                    string nodeName = isSelector ? $"Selector_{cleanNested}_{cleanSub}" : GetControlNodeName(spType, $"{cleanNested}_{cleanSub}");
                     string ctrlVar = $"ctrl_{cleanNested}_{cleanSub}";
+                    string readExpr = isSelector
+                        ? (spType == typeof(int) ? $"(int){ctrlVar}.GetId()" : $"{ctrlVar}.GetId()")
+                        : GetReadExpr(ctrlVar, spType);
 
                     sb.AppendLine($"{pad}            var {ctrlVar} = FindNodeByName<{ctrlType}>(this, \"{nodeName}\");");
                     sb.AppendLine($"{pad}            if ({ctrlVar} != null)");
-                    sb.AppendLine($"{pad}                nestedVal.{sp.Name} = {GetReadExpr(ctrlVar, spType)};");
+                    sb.AppendLine($"{pad}                nestedVal.{sp.Name} = {readExpr};");
                 }
                 sb.AppendLine($"{pad}            _currentData.{nested.Name} = nestedVal;");
             }
@@ -620,13 +694,19 @@ public static class WindowListCodeGenerator
                 {
                     Type spType = Nullable.GetUnderlyingType(sp.PropertyType) ?? sp.PropertyType;
                     string cleanSub = SanitizeName(sp.Name);
-                    string ctrlType = GetControlType(spType);
-                    string nodeName = GetControlNodeName(spType, $"{cleanNested}_{cleanSub}");
+                    Type selectorType = GetSelectorTargetType(sp);
+                    bool isSelector = selectorType != null && (spType == typeof(long) || spType == typeof(int));
+
+                    string ctrlType = isSelector ? "ControlSelectorGeneric" : GetControlType(spType);
+                    string nodeName = isSelector ? $"Selector_{cleanNested}_{cleanSub}" : GetControlNodeName(spType, $"{cleanNested}_{cleanSub}");
                     string ctrlVar = $"ctrl_{cleanNested}_{cleanSub}";
+                    string readExpr = isSelector
+                        ? (spType == typeof(int) ? $"(int){ctrlVar}.GetId()" : $"{ctrlVar}.GetId()")
+                        : GetReadExpr(ctrlVar, spType);
 
                     sb.AppendLine($"{pad}            var {ctrlVar} = FindNodeByName<{ctrlType}>(this, \"{nodeName}\");");
                     sb.AppendLine($"{pad}            if ({ctrlVar} != null)");
-                    sb.AppendLine($"{pad}                nestedObj.{sp.Name} = {GetReadExpr(ctrlVar, spType)};");
+                    sb.AppendLine($"{pad}                nestedObj.{sp.Name} = {readExpr};");
                 }
                 sb.AppendLine($"{pad}            _currentData.{nested.Name} = nestedObj;");
             }
@@ -929,17 +1009,18 @@ public static class WindowListCodeGenerator
             bool isNullableOrRef = !itemType.IsValueType || Nullable.GetUnderlyingType(itemType) != null;
             if (IsSimpleOrEnum(itemType))
             {
-                EmitControl(sb, pad + "        ", "ctrl", itemType, itemType.Name);
+                Type listItemSelectorType = GetSelectorTargetType(prop);
+                EmitControl(sb, pad + "        ", "ctrl", itemType, itemType.Name, listItemSelectorType);
                 if (isNullableOrRef)
                 {
                     sb.AppendLine($"{pad}        if (existingItem != null)");
                     sb.AppendLine($"{pad}        {{");
-                    EmitWrite(sb, pad + "            ", "ctrl", itemType, "existingItem");
+                    EmitWrite(sb, pad + "            ", "ctrl", itemType, "existingItem", listItemSelectorType);
                     sb.AppendLine($"{pad}        }}");
                 }
                 else
                 {
-                    EmitWrite(sb, pad + "        ", "ctrl", itemType, "existingItem");
+                    EmitWrite(sb, pad + "        ", "ctrl", itemType, "existingItem", listItemSelectorType);
                 }
                 sb.AppendLine($"{pad}        row.AddChild(ctrl);");
             }
@@ -955,19 +1036,20 @@ public static class WindowListCodeGenerator
                     Type spType = Nullable.GetUnderlyingType(sp.PropertyType) ?? sp.PropertyType;
                     string cleanSub = SanitizeName(sp.Name);
                     string ctrlVar = $"ctrl_{cleanSub}";
+                    Type subSelectorType = GetSelectorTargetType(sp);
 
                     sb.AppendLine($"{pad}        row.AddChild(new Label {{ Name = \"RowLbl_{cleanSub}\", Text = \"{Escape(sp.Name)}\", CustomMinimumSize = new Vector2(85, 0), VerticalAlignment = VerticalAlignment.Center }});");
-                    EmitControl(sb, pad + "        ", ctrlVar, spType, sp.Name);
+                    EmitControl(sb, pad + "        ", ctrlVar, spType, sp.Name, subSelectorType);
                     if (isNullableOrRef)
                     {
                         sb.AppendLine($"{pad}        if (existingItem != null)");
                         sb.AppendLine($"{pad}        {{");
-                        EmitWrite(sb, pad + "            ", ctrlVar, spType, $"existingItem.{sp.Name}");
+                        EmitWrite(sb, pad + "            ", ctrlVar, spType, $"existingItem.{sp.Name}", subSelectorType);
                         sb.AppendLine($"{pad}        }}");
                     }
                     else
                     {
-                        EmitWrite(sb, pad + "        ", ctrlVar, spType, $"existingItem.{sp.Name}");
+                        EmitWrite(sb, pad + "        ", ctrlVar, spType, $"existingItem.{sp.Name}", subSelectorType);
                     }
                     sb.AppendLine($"{pad}        row.AddChild({ctrlVar});");
                 }
@@ -996,9 +1078,15 @@ public static class WindowListCodeGenerator
 
             if (IsSimpleOrEnum(itemType))
             {
-                string ctrlType = GetControlType(itemType);
+                Type listItemSelectorType = GetSelectorTargetType(prop);
+                bool isRowSelector = listItemSelectorType != null && (itemType == typeof(long) || itemType == typeof(int));
+                string ctrlType = isRowSelector ? "ControlSelectorGeneric" : GetControlType(itemType);
+                string readExpr = isRowSelector
+                    ? (itemType == typeof(int) ? "(int)ctrl.GetId()" : "ctrl.GetId()")
+                    : GetReadExpr("ctrl", itemType);
+
                 sb.AppendLine($"{pad}            var ctrl = FindFirst<{ctrlType}>(row);");
-                sb.AppendLine($"{pad}            if (ctrl != null) items.Add({GetReadExpr("ctrl", itemType)});");
+                sb.AppendLine($"{pad}            if (ctrl != null) items.Add({readExpr});");
             }
             else
             {
@@ -1012,12 +1100,18 @@ public static class WindowListCodeGenerator
                 {
                     Type spType = Nullable.GetUnderlyingType(sp.PropertyType) ?? sp.PropertyType;
                     string cleanSub = SanitizeName(sp.Name);
-                    string ctrlType = GetControlType(spType);
-                    string nodeName = GetControlNodeName(spType, cleanSub);
+                    Type subSelectorType = GetSelectorTargetType(sp);
+                    bool isSubSelector = subSelectorType != null && (spType == typeof(long) || spType == typeof(int));
+
+                    string ctrlType = isSubSelector ? "ControlSelectorGeneric" : GetControlType(spType);
+                    string nodeName = isSubSelector ? $"Selector_{cleanSub}" : GetControlNodeName(spType, cleanSub);
                     string ctrlVar = $"ctrl_{cleanSub}";
+                    string readExpr = isSubSelector
+                        ? (spType == typeof(int) ? $"(int){ctrlVar}.GetId()" : $"{ctrlVar}.GetId()")
+                        : GetReadExpr(ctrlVar, spType);
 
                     sb.AppendLine($"{pad}            var {ctrlVar} = FindNodeByName<{ctrlType}>(row, \"{nodeName}\");");
-                    sb.AppendLine($"{pad}            if ({ctrlVar} != null) obj.{sp.Name} = {GetReadExpr(ctrlVar, spType)};");
+                    sb.AppendLine($"{pad}            if ({ctrlVar} != null) obj.{sp.Name} = {readExpr};");
                 }
                 sb.AppendLine($"{pad}            items.Add(obj);");
             }
@@ -1074,6 +1168,77 @@ public static class WindowListCodeGenerator
             sb.AppendLine("}");
 
         return sb.ToString();
+    }
+
+    private static List<SelectorBindingInfo> ExtractSelectorBindings(PropertyInfo[] scalarProps, PropertyInfo[] nestedProps)
+    {
+        var list = new List<SelectorBindingInfo>();
+
+        foreach (var prop in scalarProps)
+        {
+            Type pType = Nullable.GetUnderlyingType(prop.PropertyType) ?? prop.PropertyType;
+            Type targetSelectorType = GetSelectorTargetType(prop);
+            if (targetSelectorType != null && (pType == typeof(long) || pType == typeof(int)))
+            {
+                list.Add(new SelectorBindingInfo(
+                    FieldName: prop.Name,
+                    CleanFieldName: SanitizeName(prop.Name),
+                    TargetSelectorType: targetSelectorType));
+            }
+        }
+
+        foreach (var nested in nestedProps)
+        {
+            Type nestedType = Nullable.GetUnderlyingType(nested.PropertyType) ?? nested.PropertyType;
+            string cleanNested = SanitizeName(nested.Name);
+
+            var subProps = nestedType
+                .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(p => p.CanRead && p.CanWrite && !IsListType(p.PropertyType) && !IsIgnoredProperty(p) &&
+                            IsSupportedScalarOrEnum(Nullable.GetUnderlyingType(p.PropertyType) ?? p.PropertyType))
+                .ToArray();
+
+            foreach (var sp in subProps)
+            {
+                Type spType = Nullable.GetUnderlyingType(sp.PropertyType) ?? sp.PropertyType;
+                Type targetSelectorType = GetSelectorTargetType(sp);
+                if (targetSelectorType != null && (spType == typeof(long) || spType == typeof(int)))
+                {
+                    string cleanSub = SanitizeName(sp.Name);
+                    list.Add(new SelectorBindingInfo(
+                        FieldName: $"{nested.Name}.{sp.Name}",
+                        CleanFieldName: $"{cleanNested}_{cleanSub}",
+                        TargetSelectorType: targetSelectorType));
+                }
+            }
+        }
+
+        return list;
+    }
+
+    private static Type GetSelectorTargetType(PropertyInfo prop)
+    {
+        if (prop == null)
+            return null;
+
+        foreach (var attr in prop.GetCustomAttributes(inherit: false))
+        {
+            string attrName = attr.GetType().Name;
+            if (attrName == "UiSelectorAttribute")
+            {
+                var targetProp = attr.GetType().GetProperty("TargetType");
+                if (targetProp?.GetValue(attr) is Type t)
+                    return t;
+            }
+            else if (attrName == "UiGroupAttribute")
+            {
+                var selectorProp = attr.GetType().GetProperty("SelectorType");
+                if (selectorProp?.GetValue(attr) is Type t)
+                    return t;
+            }
+        }
+
+        return null;
     }
 
     private static bool IsNestedModelOrStruct(Type t)
@@ -1246,10 +1411,19 @@ public static class WindowListCodeGenerator
         return projectRoot;
     }
 
-    private static void EmitControl(StringBuilder sb, string pad, string varName, Type fieldType, string fieldName)
+    private static void EmitControl(StringBuilder sb, string pad, string varName, Type fieldType, string fieldName, Type selectorTargetType = null)
     {
         string clean = SanitizeName(fieldName);
-        if (fieldType == typeof(string))
+        if (selectorTargetType != null && (fieldType == typeof(long) || fieldType == typeof(int)))
+        {
+            string targetCSharp = GetCSharpType(selectorTargetType);
+            sb.AppendLine($"{pad}var {varName} = new ControlSelectorGeneric {{ Name = \"Selector_{clean}\" }};");
+            if (selectorTargetType.IsPublic || selectorTargetType.IsNestedPublic)
+                sb.AppendLine($"{pad}{varName}.BindType<{targetCSharp}>();");
+            else
+                sb.AppendLine($"{pad}{varName}.BindType(typeof({targetCSharp}));");
+        }
+        else if (fieldType == typeof(string))
             sb.AppendLine($"{pad}var {varName} = new LineEdit {{ Name = \"Input_{clean}\", CustomMinimumSize = new Vector2(100, 0), SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill }};");
         else if (fieldType == typeof(bool))
             sb.AppendLine($"{pad}var {varName} = new CheckBox {{ Name = \"Chk_{clean}\" }};");
@@ -1272,9 +1446,11 @@ public static class WindowListCodeGenerator
             sb.AppendLine($"{pad}var {varName} = new Label {{ Name = \"Info_{clean}\", Text = \"[{Escape(fieldType.Name)}]\" }};");
     }
 
-    private static void EmitWrite(StringBuilder sb, string pad, string varName, Type fieldType, string expr)
+    private static void EmitWrite(StringBuilder sb, string pad, string varName, Type fieldType, string expr, Type selectorTargetType = null)
     {
-        if (fieldType == typeof(string))
+        if (selectorTargetType != null && (fieldType == typeof(long) || fieldType == typeof(int)))
+            sb.AppendLine($"{pad}{varName}.SetId({expr});");
+        else if (fieldType == typeof(string))
             sb.AppendLine($"{pad}{varName}.Text = {expr}?.ToString() ?? string.Empty;");
         else if (fieldType == typeof(bool))
             sb.AppendLine($"{pad}{varName}.ButtonPressed = {expr};");

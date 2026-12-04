@@ -11,6 +11,15 @@ public sealed class UiIgnoreAttribute : Attribute
 }
 
 [AttributeUsage(AttributeTargets.Property, Inherited = false, AllowMultiple = false)]
+public sealed class UiSelectorAttribute : Attribute
+{
+    public Type TargetType { get; }
+    public string ScenePath { get; init; }
+
+    public UiSelectorAttribute(Type targetType) => TargetType = targetType;
+}
+
+[AttributeUsage(AttributeTargets.Property, Inherited = false, AllowMultiple = false)]
 public sealed class UiGroupAttribute : Attribute
 {
     public string Group { get; }
@@ -19,6 +28,8 @@ public sealed class UiGroupAttribute : Attribute
     public double Step { get; init; } = 0;
     public bool Hidden { get; init; } = false;
     public bool Ignore { get; init; } = false;
+    public Type SelectorType { get; init; }
+    public string SelectorScenePath { get; init; }
 
     // Oculta/muestra TODA la pestaña (Group) según el valor de la propiedad controladora
     public string ShowWhenProperty { get; init; }
@@ -336,6 +347,7 @@ public sealed class GeneratedFormBinding
 public static class GenericClassUiGenerator
 {
     public const string DefaultRootName = "GeneratedFormRoot";
+    public const string DefaultControlSelectorScenePath = "D:/GitKraken/GodotArch3D/addons/WindowGenerator/ControlSelectorGeneric.tscn";
 
     public static GeneratedFormBinding Generate(
         Type modelType,
@@ -552,6 +564,8 @@ public static class GenericClassUiGenerator
                 grid.AddChild(lbl);
                 SetOwnerRecursive(lbl, sceneOwner);
 
+                var (selectorType, selectorScenePath) = ResolveSelectorConfig(entry.Prop);
+
                 var createdControl = BuildScalarControl(
                     fieldName: entry.Prop.Name,
                     fieldType: propType,
@@ -561,7 +575,9 @@ public static class GenericClassUiGenerator
                     writers: scalarWriters,
                     sceneOwner: sceneOwner,
                     onConditionValueChanged: NotifyConditionChanged,
-                    registerConditionProvider: (name, provider) => conditionProviders[name] = provider
+                    registerConditionProvider: (name, provider) => conditionProviders[name] = provider,
+                    selectorType: selectorType,
+                    selectorScenePath: selectorScenePath
                 );
 
                 affectedControls = new Control[] { lbl, createdControl };
@@ -681,6 +697,8 @@ public static class GenericClassUiGenerator
             subGrid.AddChild(subLbl);
 
             string controlKey = $"{cleanProp}_{cleanSub}";
+            var (selectorType, selectorScenePath) = ResolveSelectorConfig(sp);
+
             BuildScalarControl(
                 fieldName: controlKey,
                 fieldType: spType,
@@ -690,7 +708,9 @@ public static class GenericClassUiGenerator
                 writers: subWriters,
                 sceneOwner: null,
                 onConditionValueChanged: onConditionValueChanged,
-                registerConditionProvider: registerConditionProvider
+                registerConditionProvider: registerConditionProvider,
+                selectorType: selectorType,
+                selectorScenePath: selectorScenePath
             );
 
             string fullPath = $"{nestedProp.Name}.{sp.Name}";
@@ -802,6 +822,8 @@ public static class GenericClassUiGenerator
 
             if (IsSimpleOrEnum(itemType))
             {
+                var (selectorType, selectorScenePath) = ResolveSelectorConfig(listProp);
+
                 BuildScalarControl(
                     fieldName: itemType.Name,
                     fieldType: itemType,
@@ -809,7 +831,9 @@ public static class GenericClassUiGenerator
                     parent: rowBox,
                     readers: rowReaders,
                     writers: rowWriters,
-                    sceneOwner: null
+                    sceneOwner: null,
+                    selectorType: selectorType,
+                    selectorScenePath: selectorScenePath
                 );
 
                 if (rowWriters.TryGetValue(itemType.Name, out var writeSingle))
@@ -844,6 +868,8 @@ public static class GenericClassUiGenerator
                     };
                     rowBox.AddChild(fieldLabel);
 
+                    var (selectorType, selectorScenePath) = ResolveSelectorConfig(p);
+
                     BuildScalarControl(
                         fieldName: p.Name,
                         fieldType: pType,
@@ -851,7 +877,9 @@ public static class GenericClassUiGenerator
                         parent: rowBox,
                         readers: rowReaders,
                         writers: rowWriters,
-                        sceneOwner: null
+                        sceneOwner: null,
+                        selectorType: selectorType,
+                        selectorScenePath: selectorScenePath
                     );
 
                     if (rowWriters.TryGetValue(p.Name, out var writeField))
@@ -929,12 +957,86 @@ public static class GenericClassUiGenerator
         Dictionary<string, Action<object>> writers,
         Node sceneOwner,
         Action onConditionValueChanged = null,
-        Action<string, Func<long?>> registerConditionProvider = null)
+        Action<string, Func<long?>> registerConditionProvider = null,
+        Type selectorType = null,
+        string selectorScenePath = null)
     {
         string cleanField = SanitizeNodeName(fieldName);
         Control created;
 
-        if (fieldType == typeof(string))
+        if (selectorType != null && (fieldType == typeof(long) || fieldType == typeof(int)))
+        {
+            ControlSelectorGeneric selector = null;
+            string scenePath = string.IsNullOrWhiteSpace(selectorScenePath)
+                ? DefaultControlSelectorScenePath
+                : selectorScenePath;
+
+            if (string.IsNullOrWhiteSpace(scenePath))
+            {
+                GD.PushError($"[GenericClassUiGenerator] '{fieldName}' tiene SelectorType={selectorType.Name} pero la ruta de escena está vacía.");
+            }
+            else if (!ResourceLoader.Exists(scenePath))
+            {
+                GD.PushError($"[GenericClassUiGenerator] No existe '{scenePath}' para '{fieldName}' ({selectorType.Name}).");
+            }
+            else
+            {
+                PackedScene packedScene = null;
+                try
+                {
+                    packedScene = GD.Load<PackedScene>(scenePath);
+                }
+                catch (Exception ex)
+                {
+                    GD.PushError($"[GenericClassUiGenerator] Excepción al cargar '{scenePath}': {ex.Message}");
+                }
+
+                if (packedScene == null)
+                {
+                    GD.PushError($"[GenericClassUiGenerator] GD.Load<PackedScene> retornó null en '{scenePath}'.");
+                }
+                else
+                {
+                    Node instance = null;
+                    try
+                    {
+                        instance = packedScene.Instantiate();
+                    }
+                    catch (Exception ex)
+                    {
+                        GD.PushError($"[GenericClassUiGenerator] Excepción al instanciar '{scenePath}': {ex.Message}");
+                    }
+
+                    selector = instance as ControlSelectorGeneric;
+                    if (selector == null)
+                    {
+                        GD.PushError($"[GenericClassUiGenerator] La raíz de '{scenePath}' es '{instance?.GetType().Name ?? "null"}' y no ControlSelectorGeneric.");
+                        instance?.Free();
+                    }
+                }
+            }
+
+            if (selector == null)
+            {
+                GD.PushWarning($"[GenericClassUiGenerator] Fallback a new ControlSelectorGeneric() sin escena para '{fieldName}'.");
+                selector = new ControlSelectorGeneric();
+            }
+
+            selector.Name = BuildUniqueNodeName($"Selector_{cleanField}");
+            selector.BindType(selectorType);
+            created = selector;
+
+            readers[fieldName] = () => fieldType == typeof(int)
+                ? (int)selector.GetId()
+                : selector.GetId();
+
+            writers[fieldName] = v =>
+            {
+                long idVal = v != null ? Convert.ToInt64(v) : -1L;
+                selector.SetId(idVal);
+            };
+        }
+        else if (fieldType == typeof(string))
         {
             var input = new LineEdit
             {
@@ -1022,6 +1124,19 @@ public static class GenericClassUiGenerator
         return created;
     }
 
+    private static (Type TargetType, string ScenePath) ResolveSelectorConfig(PropertyInfo prop)
+    {
+        var selectorAttr = prop.GetCustomAttribute<UiSelectorAttribute>();
+        var groupAttr = prop.GetCustomAttribute<UiGroupAttribute>();
+
+        Type targetType = selectorAttr?.TargetType ?? groupAttr?.SelectorType;
+        string scenePath = !string.IsNullOrWhiteSpace(selectorAttr?.ScenePath)
+            ? selectorAttr.ScenePath
+            : groupAttr?.SelectorScenePath;
+
+        return (targetType, scenePath);
+    }
+
     public static Type FindTypeByName(string typeName)
     {
         if (string.IsNullOrWhiteSpace(typeName))
@@ -1076,8 +1191,14 @@ public static class GenericClassUiGenerator
 
     private static void SetOwnerRecursive(Node node, Node owner)
     {
-        if (owner != null && node != owner)
-            node.Owner = owner;
+        if (node == null || owner == null || node == owner)
+            return;
+
+        node.Owner = owner;
+
+        // Si el nodo viene de una subescena (.tscn), sus hijos pertenecen a la subescena
+        if (!string.IsNullOrEmpty(node.SceneFilePath))
+            return;
 
         foreach (Node child in node.GetChildren())
             SetOwnerRecursive(child, owner);

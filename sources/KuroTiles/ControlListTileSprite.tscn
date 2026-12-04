@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3 uid="uid://c3ttigs8l4153"]
+[gd_scene format=3 uid="uid://c3ttigs8l4153"]
 
 [ext_resource type="Script" uid="uid://k7dnkrcoe4gy" path="res://sources/KuroTiles/ControlListTileSprite.cs" id="1_ysyma"]
 
-[node name="ControlListTileSprite" type="MarginContainer"]
+[node name="ControlListTileSprite" type="MarginContainer" unique_id=998331721]
 custom_minimum_size = Vector2(60, 60)
 anchors_preset = 15
 anchor_right = 1.0
@@ -13,23 +13,23 @@ size_flags_horizontal = 4
 size_flags_vertical = 4
 script = ExtResource("1_ysyma")
 
-[node name="PanelContainerTile" type="PanelContainer" parent="."]
+[node name="PanelContainerTile" type="PanelContainer" parent="." unique_id=1268211938]
 layout_mode = 2
 
-[node name="ScrollContainerUI" type="ScrollContainer" parent="PanelContainerTile"]
+[node name="ScrollContainerUI" type="ScrollContainer" parent="PanelContainerTile" unique_id=506973248]
 layout_mode = 2
 vertical_scroll_mode = 0
 
-[node name="MarginContainer" type="MarginContainer" parent="PanelContainerTile/ScrollContainerUI"]
+[node name="MarginContainer" type="MarginContainer" parent="PanelContainerTile/ScrollContainerUI" unique_id=2096905680]
 layout_mode = 2
 theme_override_constants/margin_left = 5
 theme_override_constants/margin_top = 5
 theme_override_constants/margin_right = 5
 theme_override_constants/margin_bottom = 5
 
-[node name="HBoxContainerTiles" type="HBoxContainer" parent="PanelContainerTile/ScrollContainerUI/MarginContainer"]
-clip_contents = true
+[node name="HBoxContainerTiles" type="HBoxContainer" parent="PanelContainerTile/ScrollContainerUI/MarginContainer" unique_id=530529693]
 custom_minimum_size = Vector2(50, 50)
+clip_contents = true
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_constants/separation = 5

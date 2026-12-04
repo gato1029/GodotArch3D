@@ -78,6 +78,7 @@ public struct GathererTemplateConfig
     {        
         [UiGroup("General")]
         public string description { get; set; }
+        [UiSelector(typeof(TileSpriteData))]
         public long idTileSpriteData { get; set; }
         public UnitDirectionType unitDirectionType { get; set; }
         public string colorBase { get; set; }
