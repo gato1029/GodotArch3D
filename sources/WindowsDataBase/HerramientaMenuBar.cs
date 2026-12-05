@@ -19,9 +19,22 @@ using GodotEcsArch.sources.WindowsDataBase.TileSprite;
 using GodotEcsArch.sources.WindowsDataBase.TilesTexture;
 using System;
 using System.Collections.Generic;
+using GodotEcsArch.sources.WindowsDataBase.Blueprint.DataBase;
+using GodotEcsArch.sources.WindowsDataBase.Portals;
 
+public sealed record MenuEntry(
+    string Label,
+    int Id,
+    Action OnPressed,
+    bool IsCheckable = false,
+    bool InitialChecked = false
+);
 public partial class HerramientaMenuBar : MenuBar
 {
+    
+    private PopupMenu menuEditorMundo;
+    private Dictionary<long, Action> editorMundoActions = new();
+    
     [Export]
     public SubViewport viewportMainEditor;
     PopupMenu editor;
@@ -37,6 +50,7 @@ public partial class HerramientaMenuBar : MenuBar
     PopupMenu menuComponentes;
     PopupMenu menuArmamento;
     PopupMenu menuMapas;
+    
     public override void _Ready()
 	{
         editor = GetNode<PopupMenu>("Editor");
@@ -57,14 +71,70 @@ public partial class HerramientaMenuBar : MenuBar
 
         menuMapas = GetNode<PopupMenu>("Mapas");
         menuMapas.IdPressed += MenuMapas_IdPressed;
+        
+       SetupMenuEditorMundo();
     }
+
+ 
 
     private void MenuMapas_IdPressed(long id)
     {
 
     }
 
-   
+    private void SetupMenuEditorMundo()
+    {
+        // Si el nodo "EditorMundo" ya existe como hijo del MenuBar en la escena:
+        menuEditorMundo = new PopupMenu { Name = "EditorMundo" };
+        AddChild(menuEditorMundo);
+
+        var entries = new List<MenuEntry>
+        {
+            new("Portales", 0, () => OpenSearchWindow<PortalConfigData>(RuntimeServices.NodeRegistry.GetPath<WindowPortals>())),
+            new("Planos", 1, () => OpenSearchWindow<BlueprintData>(RuntimeServices.NodeRegistry.GetPath<WindowPlanos>())),
+          //  new("Materiales de recursos", 2, () => OpenSearchWindow<ResourceSourceData>(RuntimeServices.NodeRegistry.GetPath<WindowResourceMaterial>())),
+        };
+
+        editorMundoActions = BuildPopupMenu(menuEditorMundo, entries);
+        menuEditorMundo.IdPressed += MenuEditorMundo_IdPressed;
+    }
+
+    private void MenuEditorMundo_IdPressed(long id)
+    {
+        if (editorMundoActions.TryGetValue(id, out var action))
+        {
+            action?.Invoke();
+        }
+    }
+
+    private void OpenSearchWindow<T>(string scenePath, Action<FacadeWindowDataSearch<T>> configure = null)
+        where T : class
+    {
+        var window = new FacadeWindowDataSearch<T>(scenePath, this);
+        configure?.Invoke(window);
+    }
+    private Dictionary<long, Action> BuildPopupMenu(PopupMenu popup, IEnumerable<MenuEntry> entries)
+    {
+        var actions = new Dictionary<long, Action>();
+
+        foreach (var entry in entries)
+        {
+            if (entry.IsCheckable)
+            {
+                popup.AddCheckItem(entry.Label, entry.Id);
+                int idx = popup.GetItemIndex(entry.Id);
+                popup.SetItemChecked(idx, entry.InitialChecked);
+            }
+            else
+            {
+                popup.AddItem(entry.Label, entry.Id);
+            }
+
+            actions[entry.Id] = entry.OnPressed;
+        }
+
+        return actions;
+    }
 
     
 
@@ -96,7 +166,7 @@ public partial class HerramientaMenuBar : MenuBar
                 FacadeWindowDataSearch<TerrainData> winTerrain = new FacadeWindowDataSearch<TerrainData>("res://sources/WindowsDataBase/Terrain/windowTerrain.tscn", this);            
                 break;
             case 2:
-                FacadeWindowDataSearch<BuildingData> winBuilding = new FacadeWindowDataSearch<BuildingData>("res://sources/WindowsDataBase/Building/WindowBuilding.tscn", this);
+                FacadeWindowDataSearch<BuildingData> winBuilding = new FacadeWindowDataSearch<BuildingData>(RuntimeServices.NodeRegistry.GetPath<WindowCustomBuilding>(), this);
                 break;                        
             case 3:
                 FacadeWindowDataSearch<AnimationCharacterBaseData> windowQuery = new FacadeWindowDataSearch<AnimationCharacterBaseData>("res://sources/WindowsDataBase/Character/WindowAnimationCharacterRefact.tscn", this);
@@ -106,7 +176,7 @@ public partial class HerramientaMenuBar : MenuBar
                 FacadeWindowDataSearch<CharacterModelBaseData> windowQueryModelData = new FacadeWindowDataSearch<CharacterModelBaseData>(RuntimeServices.NodeRegistry.GetPath<WindowCustomCharacter>(), this);
                 break;
             case 5:
-                FacadeWindowDataSearch<ResourceSourceData> windowResourcesSource = new FacadeWindowDataSearch<ResourceSourceData>("res://sources/WindowsDataBase/ResourceSource/WindowResourcesSource.tscn", this);
+                FacadeWindowDataSearch<ResourceSourceData> windowResourcesSource = new FacadeWindowDataSearch<ResourceSourceData>(RuntimeServices.NodeRegistry.GetPath<WindowResourceMaterial>(), this);
                 break;
             case 6:
                 FacadeWindowDataSearch<BulletData> windowprojectile = new FacadeWindowDataSearch<BulletData>("res://sources/WindowsDataBase/Projectile/WindowProjectile.tscn", this);

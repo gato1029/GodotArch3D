@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://dy73joiafs4x2" path="res://sources/WindowsDataBase/Character/WindowCustomCharacter.cs" id="1_gqf2f"]
 [ext_resource type="PackedScene" uid="uid://d1qr2nfxivshq" path="res://addons/WindowGenerator/ControlSelectorGeneric.tscn" id="2_377em"]
-[ext_resource type="Script" uid="uid://cvb000xjes0hb" path="res://addons/WindowGenerator/ControlSelectorGeneric.cs" id="2_urww5"]
 
 [node name="WindowCustomCharacter" type="Window" unique_id=1609996580]
 oversampling_override = 1.0
@@ -11,6 +10,11 @@ size = Vector2i(800, 600)
 script = ExtResource("1_gqf2f")
 
 [node name="GeneratedFormRoot_37011" type="VBoxContainer" parent="." unique_id=1070211572]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
@@ -68,11 +72,8 @@ layout_mode = 2
 text = "idTileSpriteData"
 vertical_alignment = 1
 
-[node name="Selector_idTileSpriteData" type="PanelContainer" parent="GeneratedFormRoot_37011/FormTabs/General/TabBody_84533/FieldsGrid_54173" unique_id=1330204105 instance=ExtResource("2_377em")]
+[node name="Selector_idTileSpriteData" parent="GeneratedFormRoot_37011/FormTabs/General/TabBody_84533/FieldsGrid_54173" unique_id=1330204105 instance=ExtResource("2_377em")]
 layout_mode = 2
-size_flags_horizontal = 0
-size_flags_vertical = 4
-script = ExtResource("2_urww5")
 
 [node name="Lbl_unitDirectionType" type="Label" parent="GeneratedFormRoot_37011/FormTabs/General/TabBody_84533/FieldsGrid_54173" unique_id=120320016]
 layout_mode = 2

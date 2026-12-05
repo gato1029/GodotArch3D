@@ -19,6 +19,7 @@ public enum PortalType
 }
 public class PortalConfigData:IdDataLong
 {
+    [UiSelector(typeof(TileSpriteData))]
     public long idTileSprite { get; set; }          // Gráfico del portal en el mapa
     public PortalType type { get; set; }            // Enum: MonsterSpawn, Miniworld, BuildingSchema, Hybrid
     public int difficultyLevel { get; set; }        // Nivel de dificultad que afectará a la ruleta de pesos

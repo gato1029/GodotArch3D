@@ -29,6 +29,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using GodotEcsArch.sources.WindowsDataBase.Blueprint.DataBase;
 using TileData = GodotEcsArch.sources.WindowsDataBase.TileCreator.DataBase.TileData;
 
 namespace GodotEcsArch.sources.WindowsDataBase
@@ -127,6 +128,8 @@ namespace GodotEcsArch.sources.WindowsDataBase
             RegisterCollection<BiomaData>("BiomaData");
             RegisterCollection<TemplateWorldProfileData>("TemplateWorldProfileData");
             RegisterCollection<PortalConfigData>("PortalConfigData");
+            RegisterCollection<BlueprintData>("BlueprintData");
+            RegisterCollection<BlueprintSynthesisRecipe>("BlueprintSynthesisRecipeData");
 
 
             ILiteCollection<TextureMasterData> TextureMasterDataCollection =

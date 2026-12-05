@@ -31,7 +31,7 @@ public partial class WindowResourcesSource : Window, IFacadeWindow<ResourceSourc
         objectData.description = TextEditDescription.Text;
         objectData.amount = (int)SpinBoxAmount.Value;
         objectData.resourceSourceType = (ResourceSourceType)OptionButtonType.Selected;
-        objectData.listIdTileSpriteData = ControlTileSprite.GetIdTiles();
+        objectData.IdtileSpriteData = ControlTileSprite.GetidTile();
         objectData.health = (int)SpinBoxHealthPoints.Value;
         objectData.isExploitable = CheckBoxIsExploitable.ButtonPressed;
         DataBaseManager.Instance.InsertUpdate<ResourceSourceData>(objectData);
@@ -59,7 +59,7 @@ public partial class WindowResourcesSource : Window, IFacadeWindow<ResourceSourc
         OptionButtonType.Selected = (int)data.resourceSourceType;
         SpinBoxHealthPoints.Value = data.health;
         CheckBoxIsExploitable.ButtonPressed = data.isExploitable;
-        ControlTileSprite.SetIdTiles(data.listIdTileSpriteData);
+        ControlTileSprite.SetIdTile(data.IdtileSpriteData);
 
     }
 }

@@ -39,6 +39,13 @@ columns = 2
 
 [node name="Label5" type="Label" parent="MarginContainer/HBoxContainer/VBoxContainer/GridContainer" unique_id=1444135307]
 layout_mode = 2
+text = "Material/Recurso:"
+
+[node name="OptionButtonTypeRecursoMaterial" type="OptionButton" parent="MarginContainer/HBoxContainer/VBoxContainer/GridContainer" unique_id=1706075773]
+layout_mode = 2
+
+[node name="Label8" type="Label" parent="MarginContainer/HBoxContainer/VBoxContainer/GridContainer" unique_id=543416255]
+layout_mode = 2
 text = "Tipo:"
 
 [node name="OptionButtonType" type="OptionButton" parent="MarginContainer/HBoxContainer/VBoxContainer/GridContainer" unique_id=131530158]

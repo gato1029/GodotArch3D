@@ -160,27 +160,7 @@ public class PlayerBlueprintHistory
         return true;
     }
 
-    /// <summary>
-    /// Estudia 1 plano físico para avanzar hacia la maestría permanente (N).
-    /// </summary>
-    public bool StudyBlueprint(BlueprintData blueprintData)
-    {
-        if (blueprintData == null) return false;
-
-        var entry = GetOrCreateEntry(blueprintData.id);
-        if (entry.IsMastered || entry.PhysicalOwned <= 0) return false;
-
-        entry.PhysicalOwned--;
-        entry.StudiedCount++;
-
-        if (entry.StudiedCount >= blueprintData.MasteryRequired)
-        {
-            entry.StudiedCount = blueprintData.MasteryRequired;
-            entry.IsMastered = true;
-        }
-
-        return true;
-    }
+   
 
     /// <summary>
     /// Valida si el jugador posee los planos físicos suficientes para ejecutar una receta de síntesis.

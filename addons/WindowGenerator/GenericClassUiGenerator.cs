@@ -28,14 +28,13 @@ public sealed class UiGroupAttribute : Attribute
     public double Step { get; init; } = 0;
     public bool Hidden { get; init; } = false;
     public bool Ignore { get; init; } = false;
+    public bool Multiline { get; init; } = false;
     public Type SelectorType { get; init; }
     public string SelectorScenePath { get; init; }
 
-    // Oculta/muestra TODA la pestaña (Group) según el valor de la propiedad controladora
     public string ShowWhenProperty { get; init; }
     public object[] ShowWhenValues { get; init; }
 
-    // Oculta/muestra SOLO este campo/control (y su Label) según el valor de la propiedad controladora
     public string VisibleWhenProperty { get; init; }
     public object[] VisibleWhenValues { get; init; }
 
@@ -347,7 +346,7 @@ public sealed class GeneratedFormBinding
 public static class GenericClassUiGenerator
 {
     public const string DefaultRootName = "GeneratedFormRoot";
-    public const string DefaultControlSelectorScenePath = "D:/GitKraken/GodotArch3D/addons/WindowGenerator/ControlSelectorGeneric.tscn";
+    public const string DefaultControlSelectorScenePath = "res://addons/WindowGenerator/ControlSelectorGeneric.tscn";
 
     public static GeneratedFormBinding Generate(
         Type modelType,
@@ -369,8 +368,10 @@ public static class GenericClassUiGenerator
         var formRoot = new VBoxContainer
         {
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-            SizeFlagsVertical = Control.SizeFlags.ExpandFill
+            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
         };
+        formRoot.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        formRoot.SetOffsetsPreset(Control.LayoutPreset.FullRect);
         formRoot.Name = BuildUniqueNodeName(cleanRootPrefix, formRoot);
         targetParent.AddChild(formRoot);
         SetOwnerRecursive(formRoot, sceneOwner);
@@ -378,7 +379,7 @@ public static class GenericClassUiGenerator
         var tabContainer = new TabContainer
         {
             Name = BuildUniqueNodeName("FormTabs"),
-            CustomMinimumSize = new Vector2(600, 350),
+          //  CustomMinimumSize = new Vector2(600, 350),
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             SizeFlagsVertical = Control.SizeFlags.ExpandFill
         };
@@ -388,7 +389,7 @@ public static class GenericClassUiGenerator
         var actionBar = new HBoxContainer
         {
             Name = BuildUniqueNodeName("FormActionsBar", null),
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
+            SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter
         };
         actionBar.AddThemeConstantOverride("separation", 8);
 
@@ -528,6 +529,7 @@ public static class GenericClassUiGenerator
 
             string labelText = string.IsNullOrWhiteSpace(entry.Attr?.Label) ? entry.Prop.Name : entry.Attr.Label;
             var propType = Nullable.GetUnderlyingType(entry.Prop.PropertyType) ?? entry.Prop.PropertyType;
+            bool isMultiline = entry.Attr?.Multiline ?? false;
 
             Control[] affectedControls;
 
@@ -559,7 +561,7 @@ public static class GenericClassUiGenerator
                 {
                     Name = BuildUniqueNodeName($"Lbl_{entry.Prop.Name}"),
                     Text = labelText,
-                    VerticalAlignment = VerticalAlignment.Center
+                    VerticalAlignment = isMultiline ? VerticalAlignment.Top : VerticalAlignment.Center
                 };
                 grid.AddChild(lbl);
                 SetOwnerRecursive(lbl, sceneOwner);
@@ -577,7 +579,8 @@ public static class GenericClassUiGenerator
                     onConditionValueChanged: NotifyConditionChanged,
                     registerConditionProvider: (name, provider) => conditionProviders[name] = provider,
                     selectorType: selectorType,
-                    selectorScenePath: selectorScenePath
+                    selectorScenePath: selectorScenePath,
+                    multiline: isMultiline
                 );
 
                 affectedControls = new Control[] { lbl, createdControl };
@@ -687,12 +690,13 @@ public static class GenericClassUiGenerator
             var spAttr = sp.GetCustomAttribute<UiGroupAttribute>();
             string subLabelText = string.IsNullOrWhiteSpace(spAttr?.Label) ? sp.Name : spAttr.Label;
             double subStep = spAttr?.Step > 0 ? spAttr.Step : stepOverride;
+            bool subMultiline = spAttr?.Multiline ?? false;
 
             var subLbl = new Label
             {
                 Name = BuildUniqueNodeName($"Lbl_{cleanProp}_{cleanSub}"),
                 Text = subLabelText,
-                VerticalAlignment = VerticalAlignment.Center
+                VerticalAlignment = subMultiline ? VerticalAlignment.Top : VerticalAlignment.Center
             };
             subGrid.AddChild(subLbl);
 
@@ -710,7 +714,8 @@ public static class GenericClassUiGenerator
                 onConditionValueChanged: onConditionValueChanged,
                 registerConditionProvider: registerConditionProvider,
                 selectorType: selectorType,
-                selectorScenePath: selectorScenePath
+                selectorScenePath: selectorScenePath,
+                multiline: subMultiline
             );
 
             string fullPath = $"{nestedProp.Name}.{sp.Name}";
@@ -738,6 +743,8 @@ public static class GenericClassUiGenerator
         Type itemType = ResolveItemType(listType);
         string cleanProp = SanitizeNodeName(listProp.Name);
         string cleanItem = SanitizeNodeName(itemType.Name);
+        var listAttr = listProp.GetCustomAttribute<UiGroupAttribute>();
+        bool listMultiline = listAttr?.Multiline ?? false;
 
         var panel = new PanelContainer
         {
@@ -833,7 +840,8 @@ public static class GenericClassUiGenerator
                     writers: rowWriters,
                     sceneOwner: null,
                     selectorType: selectorType,
-                    selectorScenePath: selectorScenePath
+                    selectorScenePath: selectorScenePath,
+                    multiline: listMultiline
                 );
 
                 if (rowWriters.TryGetValue(itemType.Name, out var writeSingle))
@@ -858,13 +866,15 @@ public static class GenericClassUiGenerator
                 foreach (var p in itemProps)
                 {
                     var pType = Nullable.GetUnderlyingType(p.PropertyType) ?? p.PropertyType;
+                    var pAttr = p.GetCustomAttribute<UiGroupAttribute>();
+                    bool pMultiline = pAttr?.Multiline ?? false;
 
                     var fieldLabel = new Label
                     {
                         Name = BuildUniqueNodeName($"RowLbl_{p.Name}"),
                         Text = p.Name,
                         CustomMinimumSize = new Vector2(85, 0),
-                        VerticalAlignment = VerticalAlignment.Center
+                        VerticalAlignment = pMultiline ? VerticalAlignment.Top : VerticalAlignment.Center
                     };
                     rowBox.AddChild(fieldLabel);
 
@@ -879,7 +889,8 @@ public static class GenericClassUiGenerator
                         writers: rowWriters,
                         sceneOwner: null,
                         selectorType: selectorType,
-                        selectorScenePath: selectorScenePath
+                        selectorScenePath: selectorScenePath,
+                        multiline: pMultiline
                     );
 
                     if (rowWriters.TryGetValue(p.Name, out var writeField))
@@ -959,12 +970,13 @@ public static class GenericClassUiGenerator
         Action onConditionValueChanged = null,
         Action<string, Func<long?>> registerConditionProvider = null,
         Type selectorType = null,
-        string selectorScenePath = null)
+        string selectorScenePath = null,
+        bool multiline = false)
     {
         string cleanField = SanitizeNodeName(fieldName);
         Control created;
 
-        if (selectorType != null && (fieldType == typeof(long) || fieldType == typeof(int)))
+        if (IsSupportedSelectorBinding(fieldType, selectorType))
         {
             ControlSelectorGeneric selector = null;
             string scenePath = string.IsNullOrWhiteSpace(selectorScenePath)
@@ -1000,7 +1012,7 @@ public static class GenericClassUiGenerator
                     Node instance = null;
                     try
                     {
-                        instance = packedScene.Instantiate();
+                        instance = packedScene.Instantiate(PackedScene.GenEditState.Instance);
                     }
                     catch (Exception ex)
                     {
@@ -1038,15 +1050,30 @@ public static class GenericClassUiGenerator
         }
         else if (fieldType == typeof(string))
         {
-            var input = new LineEdit
+            if (multiline)
             {
-                Name = BuildUniqueNodeName($"Input_{cleanField}"),
-                CustomMinimumSize = new Vector2(100, 0),
-                SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
-            };
-            created = input;
-            readers[fieldName] = () => input.Text;
-            writers[fieldName] = v => input.Text = v?.ToString() ?? string.Empty;
+                var textEdit = new TextEdit
+                {
+                    Name = BuildUniqueNodeName($"Text_{cleanField}"),
+                    CustomMinimumSize = new Vector2(120, 72),
+                    SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
+                };
+                created = textEdit;
+                readers[fieldName] = () => textEdit.Text;
+                writers[fieldName] = v => textEdit.Text = v?.ToString() ?? string.Empty;
+            }
+            else
+            {
+                var input = new LineEdit
+                {
+                    Name = BuildUniqueNodeName($"Input_{cleanField}"),
+                    CustomMinimumSize = new Vector2(100, 0),
+                    SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
+                };
+                created = input;
+                readers[fieldName] = () => input.Text;
+                writers[fieldName] = v => input.Text = v?.ToString() ?? string.Empty;
+            }
         }
         else if (fieldType == typeof(bool))
         {
@@ -1122,6 +1149,36 @@ public static class GenericClassUiGenerator
             SetOwnerRecursive(created, sceneOwner);
 
         return created;
+    }
+
+    private static bool IsSupportedSelectorBinding(Type fieldType, Type selectorType)
+    {
+        if (selectorType == null || (fieldType != typeof(long) && fieldType != typeof(int)))
+            return false;
+
+        return InheritsFromIdDataOrLong(selectorType);
+    }
+
+    private static bool InheritsFromIdDataOrLong(Type type)
+    {
+        if (type == null)
+            return false;
+
+        if (string.Equals(type.Name, "IdDataLong", StringComparison.Ordinal) ||
+            string.Equals(type.Name, "IdData", StringComparison.Ordinal))
+            return true;
+
+        Type current = type.BaseType;
+        while (current != null)
+        {
+            if (string.Equals(current.Name, "IdDataLong", StringComparison.Ordinal) ||
+                string.Equals(current.Name, "IdData", StringComparison.Ordinal))
+                return true;
+
+            current = current.BaseType;
+        }
+
+        return false;
     }
 
     private static (Type TargetType, string ScenePath) ResolveSelectorConfig(PropertyInfo prop)

@@ -15,6 +15,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using GodotEcsArch.sources.WindowsDataBase.Projectile.DataBase;
 using static Flecs.NET.Core.Ecs.Units;
 
 namespace GodotEcsArch.sources.WindowsDataBase.Building.DataBase;
@@ -46,20 +47,21 @@ public enum BuildingType
 /// </summary>
 public class StorageRule
 {
+    [UiSelector(typeof(ResourceSourceData))]
     public long Id { get; set; } // 0 = cualquiera del tipo, o ID específico del recurso/material
-    public ResourceType StorageType { get; set; } // Tipo: recurso o material
     public int MaxCapacity { get; set; } // Capacidad máxima permitida en el edificio
 }
 
 public class CostInput
 {
+    [UiSelector(typeof(ResourceSourceData))]
     public long Id { get; set; } // ID del recurso o material requerido
-    public ResourceType CostInputType { get; set; } // Tipo: recurso o material
     public int Amount { get; set; } // Cantidad necesaria (ej. 3 palos, 4 de oro)
 }
 
 public class ProductionOutput
 {
+    [UiSelector(typeof(ResourceSourceData))]
     public long Id { get; set; } // ID de la unidad o material producido
     public int AmountProduced { get; set; } // Cantidad que se obtiene al finalizar
     public float ProductionTime { get; set; } // Tiempo de producción en segundos
@@ -96,9 +98,13 @@ public class BuildingData : IdDataLong
 {
     // --- VISUALES, MEJORA Y PROGRESIÓN BÁSICA ---
     [UiGroup("General")]
+    [UiSelector(typeof(TileSpriteData))]
     public long IdTileSpriteNormal { get; set; } // Sprite del edificio en estado normal
+    [UiSelector(typeof(TileSpriteData))]
     public long IdTileSpriteDestruccion { get; set; } // Sprite del edificio destruido o en ruinas
+    [UiSelector(typeof(TileSpriteData))]
     public long IdTileSpriteConstruccion { get; set; } // Sprite mientras está en construcción
+    [UiSelector(typeof(BuildingData))]
     public long IdBuildingUpgrade { get; set; } = 0; // ID del siguiente nivel/mejora (0 si no tiene mejora)
     public int Level { get; set; } = 1; // Nivel del edificio
     public string Description { get; set; } // Descripción para UI o tooltip
@@ -108,6 +114,7 @@ public class BuildingData : IdDataLong
     [UiGroup("Combate Y Salud", ShowWhenProperty = nameof(BuildingType), ShowWhenValues = new object[] { BuildingType.Torre })]
     // --- COMBATE Y SALUD ---
     public int MaxHealth { get; set; } = 100; // Salud máxima del edificio
+    [UiSelector(typeof(BulletData))]
     public int IdProjectile { get; set; } // ID del proyectil si el edificio ataca (ej. torres)
     public float AttackRange { get; set; } = 0f; // Rango de ataque (0 si no ataca)
     public float AttackCooldown { get; set; } = 0f; // Tiempo entre ataques en segundos
@@ -132,7 +139,8 @@ public class BuildingData : IdDataLong
 
     // --- PLANOS Y MAESTRÍA ---
     [UiGroup("Planos y Maestria")]
-    public long BlueprintId { get; set; } = 0; // ID del plano físico asociado (0 si no requiere plano)
+    [UiSelector(typeof(TileSpriteData))]
+    public long idTilePlanoVisual { get; set; } = 0; // ID del tile solo visual para la tarjeta de plano
     public int MasteryRequired { get; set; } = 1; // Cantidad N de planos a estudiar para maestría permanente
     public int SynthesisInputCount { get; set; } = 0; // Cantidad M de planos básicos si exige síntesis
     [UiGroup("Sustento Criaturas Torres")]

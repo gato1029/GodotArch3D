@@ -63,7 +63,7 @@ public partial class WindowEditorRuntimeResources : Window
         var list = AtlasModsManager.GetAll<ResourceSourceData>(modInfo.Name);
         foreach (var item in list)
         {
-            long idTileSprite = item.listIdTileSpriteData[0];
+            long idTileSprite = item.IdtileSpriteData;
 
             int spriteId = AtlasModsManager.GetSpriteUniqueId(idTileSprite);
             AtlasModsManager.TryGetTileSprite(spriteId, out var sprite);

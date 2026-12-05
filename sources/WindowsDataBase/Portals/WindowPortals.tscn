@@ -1,0 +1,111 @@
+[gd_scene format=3 uid="uid://dcw5shab3dy2h"]
+
+[ext_resource type="Script" uid="uid://bfu5rvi3pr7ip" path="res://sources/WindowsDataBase/Portals/WindowPortals.cs" id="1_gxqnw"]
+[ext_resource type="PackedScene" uid="uid://d1qr2nfxivshq" path="res://addons/WindowGenerator/ControlSelectorGeneric.tscn" id="2_01twt"]
+
+[node name="WindowPortals" type="Window" unique_id=926117264]
+oversampling_override = 1.0
+position = Vector2i(0, 36)
+size = Vector2i(400, 400)
+script = ExtResource("1_gxqnw")
+
+[node name="GeneratedFormRoot_43520" type="VBoxContainer" parent="." unique_id=2134480101]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="FormTabs" type="TabContainer" parent="GeneratedFormRoot_43520" unique_id=899983260]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+current_tab = 0
+
+[node name="General" type="ScrollContainer" parent="GeneratedFormRoot_43520/FormTabs" unique_id=500051200]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+metadata/_tab_index = 0
+
+[node name="TabBody_76501" type="VBoxContainer" parent="GeneratedFormRoot_43520/FormTabs/General" unique_id=260821568]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="FieldsGrid_32385" type="GridContainer" parent="GeneratedFormRoot_43520/FormTabs/General/TabBody_76501" unique_id=1046384831]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="Lbl_name" type="Label" parent="GeneratedFormRoot_43520/FormTabs/General/TabBody_76501/FieldsGrid_32385" unique_id=948854495]
+layout_mode = 2
+text = "name"
+vertical_alignment = 1
+
+[node name="Input_name" type="LineEdit" parent="GeneratedFormRoot_43520/FormTabs/General/TabBody_76501/FieldsGrid_32385" unique_id=1315535504]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Lbl_idTileSprite" type="Label" parent="GeneratedFormRoot_43520/FormTabs/General/TabBody_76501/FieldsGrid_32385" unique_id=1456448038]
+layout_mode = 2
+text = "idTileSprite"
+vertical_alignment = 1
+
+[node name="Selector_idTileSprite" parent="GeneratedFormRoot_43520/FormTabs/General/TabBody_76501/FieldsGrid_32385" unique_id=1330204105 instance=ExtResource("2_01twt")]
+layout_mode = 2
+
+[node name="Lbl_type" type="Label" parent="GeneratedFormRoot_43520/FormTabs/General/TabBody_76501/FieldsGrid_32385" unique_id=2033182894]
+layout_mode = 2
+text = "type"
+vertical_alignment = 1
+
+[node name="Opt_type" type="OptionButton" parent="GeneratedFormRoot_43520/FormTabs/General/TabBody_76501/FieldsGrid_32385" unique_id=394203903]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+selected = 0
+item_count = 4
+popup/item_0/text = "MONSTRUOS"
+popup/item_0/id = 0
+popup/item_1/text = "RECURSOS"
+popup/item_1/id = 1
+popup/item_2/text = "HUEVOS"
+popup/item_2/id = 2
+popup/item_3/text = "PLANOS"
+popup/item_3/id = 3
+
+[node name="Lbl_difficultyLevel" type="Label" parent="GeneratedFormRoot_43520/FormTabs/General/TabBody_76501/FieldsGrid_32385" unique_id=1524681432]
+layout_mode = 2
+text = "difficultyLevel"
+vertical_alignment = 1
+
+[node name="Spin_difficultyLevel" type="SpinBox" parent="GeneratedFormRoot_43520/FormTabs/General/TabBody_76501/FieldsGrid_32385" unique_id=1496125065]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -999999999.0
+max_value = 999999999.0
+allow_greater = true
+allow_lesser = true
+
+[node name="ListsContainer_82625" type="VBoxContainer" parent="GeneratedFormRoot_43520/FormTabs/General/TabBody_76501" unique_id=541258115]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="FormActionsBar" type="HBoxContainer" parent="GeneratedFormRoot_43520" unique_id=338217070]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 8
+
+[node name="BtnDeleteForm" type="Button" parent="GeneratedFormRoot_43520/FormActionsBar" unique_id=1155132810]
+layout_mode = 2
+text = "Eliminar"
+
+[node name="BtnSaveForm" type="Button" parent="GeneratedFormRoot_43520/FormActionsBar" unique_id=254782489]
+layout_mode = 2
+text = "Guardar"

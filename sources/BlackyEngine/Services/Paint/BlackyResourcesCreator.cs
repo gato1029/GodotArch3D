@@ -170,7 +170,7 @@ public class BlackyResourcesCreator
         ResourceSourceData templateResource = BlackyPalletesPersistence.resourcesPalette.GetData(idResource);
         entity = flecsManager.WorldFlecs.Entity();
 
-        long idTileSprite = templateResource.listIdTileSpriteData[0];
+        long idTileSprite = templateResource.IdtileSpriteData;
 
         int spriteId = AtlasModsManager.GetSpriteUniqueId(idTileSprite);
         AtlasModsManager.TryGetTileSprite(spriteId, out var sprite);

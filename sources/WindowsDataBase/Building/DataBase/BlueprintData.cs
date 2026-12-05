@@ -2,6 +2,7 @@
 using GodotEcsArch.sources.utils;
 using LiteDB;
 using System;
+using GodotEcsArch.sources.WindowsDataBase.Building.DataBase;
 
 namespace GodotEcsArch.sources.WindowsDataBase.Blueprint.DataBase;
 
@@ -37,16 +38,17 @@ public enum ItemsRarity
 public class BlueprintData : IdDataLong
 {
     // --- VISUALES E IDENTIDAD ---
+    [UiSelector(typeof(TileSpriteData))]
     public long IdTileSpriteIcon { get; set; } // Ícono del plano en UI, inventario y libro de planos
+    [UiGroup("General",Multiline = true)]
     public string Description { get; set; } // Descripción del plano
     public ItemsRarity Rarity { get; set; } = ItemsRarity.Vestigio; // Grado: Básico a Épico
 
     // --- ENLACE CON EL EDIFICIO ---
+    [UiSelector(typeof(BuildingData))]
     public long TargetBuildingId { get; set; } // ID del BuildingData que este plano construye o mejora
 
-    // --- REGLA DE MAESTRÍA PERMANENTE ---
-    public int MasteryRequired { get; set; } = 1; // Cantidad N de planos físicos a estudiar para maestría permanente
-
+    
     // --- METADATOS PARA SISTEMAS EXTERNOS DE LOOT (COFRES / MONSTRUOS / PORTALES) ---
     public int DropWeight { get; set; } = 100; // Peso relativo dentro de su rareza para tablas de botín
     public bool CanDropFromMonsters { get; set; } = true;

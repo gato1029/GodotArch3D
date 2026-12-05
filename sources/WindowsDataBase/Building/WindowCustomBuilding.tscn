@@ -1,0 +1,800 @@
+[gd_scene format=3 uid="uid://0mkvneu2det5"]
+
+[ext_resource type="Script" uid="uid://bafs26btwgv8s" path="res://sources/WindowsDataBase/Building/WindowCustomBuilding.cs" id="1_j7ik0"]
+[ext_resource type="PackedScene" uid="uid://d1qr2nfxivshq" path="res://addons/WindowGenerator/ControlSelectorGeneric.tscn" id="1_v5jyv"]
+
+[node name="WindowCustomBuilding" type="Window" unique_id=1383659565]
+oversampling_override = 1.0
+position = Vector2i(0, 36)
+size = Vector2i(600, 600)
+script = ExtResource("1_j7ik0")
+
+[node name="GeneratedFormRoot_23894" type="VBoxContainer" parent="." unique_id=829160788]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="FormTabs" type="TabContainer" parent="GeneratedFormRoot_23894" unique_id=456858193]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+current_tab = 0
+tab_1/hidden = true
+
+[node name="General" type="ScrollContainer" parent="GeneratedFormRoot_23894/FormTabs" unique_id=943908630]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+metadata/_tab_index = 0
+
+[node name="TabBody_44324" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/General" unique_id=71284357]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="FieldsGrid_25271" type="GridContainer" parent="GeneratedFormRoot_23894/FormTabs/General/TabBody_44324" unique_id=92895429]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="Lbl_name" type="Label" parent="GeneratedFormRoot_23894/FormTabs/General/TabBody_44324/FieldsGrid_25271" unique_id=1190371965]
+layout_mode = 2
+text = "name"
+vertical_alignment = 1
+
+[node name="Input_name" type="LineEdit" parent="GeneratedFormRoot_23894/FormTabs/General/TabBody_44324/FieldsGrid_25271" unique_id=1433855463]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Lbl_IdTileSpriteNormal" type="Label" parent="GeneratedFormRoot_23894/FormTabs/General/TabBody_44324/FieldsGrid_25271" unique_id=716469904]
+layout_mode = 2
+text = "IdTileSpriteNormal"
+vertical_alignment = 1
+
+[node name="Selector_IdTileSpriteNormal" parent="GeneratedFormRoot_23894/FormTabs/General/TabBody_44324/FieldsGrid_25271" unique_id=1330204105 instance=ExtResource("1_v5jyv")]
+layout_mode = 2
+
+[node name="Lbl_IdTileSpriteDestruccion" type="Label" parent="GeneratedFormRoot_23894/FormTabs/General/TabBody_44324/FieldsGrid_25271" unique_id=498999400]
+layout_mode = 2
+text = "IdTileSpriteDestruccion"
+vertical_alignment = 1
+
+[node name="Selector_IdTileSpriteDestruccion" parent="GeneratedFormRoot_23894/FormTabs/General/TabBody_44324/FieldsGrid_25271" unique_id=428514056 instance=ExtResource("1_v5jyv")]
+layout_mode = 2
+
+[node name="Lbl_IdTileSpriteConstruccion" type="Label" parent="GeneratedFormRoot_23894/FormTabs/General/TabBody_44324/FieldsGrid_25271" unique_id=857056016]
+layout_mode = 2
+text = "IdTileSpriteConstruccion"
+vertical_alignment = 1
+
+[node name="Selector_IdTileSpriteConstruccion" parent="GeneratedFormRoot_23894/FormTabs/General/TabBody_44324/FieldsGrid_25271" unique_id=1872157979 instance=ExtResource("1_v5jyv")]
+layout_mode = 2
+
+[node name="Lbl_IdBuildingUpgrade" type="Label" parent="GeneratedFormRoot_23894/FormTabs/General/TabBody_44324/FieldsGrid_25271" unique_id=1712307633]
+layout_mode = 2
+text = "IdBuildingUpgrade"
+vertical_alignment = 1
+
+[node name="Selector_IdBuildingUpgrade" parent="GeneratedFormRoot_23894/FormTabs/General/TabBody_44324/FieldsGrid_25271" unique_id=740742620 instance=ExtResource("1_v5jyv")]
+layout_mode = 2
+
+[node name="Lbl_Level" type="Label" parent="GeneratedFormRoot_23894/FormTabs/General/TabBody_44324/FieldsGrid_25271" unique_id=1057987080]
+layout_mode = 2
+text = "Level"
+vertical_alignment = 1
+
+[node name="Spin_Level" type="SpinBox" parent="GeneratedFormRoot_23894/FormTabs/General/TabBody_44324/FieldsGrid_25271" unique_id=1982134218]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -999999999.0
+max_value = 999999999.0
+allow_greater = true
+allow_lesser = true
+
+[node name="Lbl_Description" type="Label" parent="GeneratedFormRoot_23894/FormTabs/General/TabBody_44324/FieldsGrid_25271" unique_id=350433183]
+layout_mode = 2
+text = "Description"
+vertical_alignment = 1
+
+[node name="Input_Description" type="LineEdit" parent="GeneratedFormRoot_23894/FormTabs/General/TabBody_44324/FieldsGrid_25271" unique_id=947893818]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Lbl_BuildingType" type="Label" parent="GeneratedFormRoot_23894/FormTabs/General/TabBody_44324/FieldsGrid_25271" unique_id=1124939921]
+layout_mode = 2
+text = "BuildingType"
+vertical_alignment = 1
+
+[node name="Opt_BuildingType" type="OptionButton" parent="GeneratedFormRoot_23894/FormTabs/General/TabBody_44324/FieldsGrid_25271" unique_id=212262786]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+selected = 0
+item_count = 13
+popup/item_0/text = "Ninguno"
+popup/item_0/id = 0
+popup/item_1/text = "BasePrincipal"
+popup/item_1/id = 1
+popup/item_2/text = "BalizaTerritorio"
+popup/item_2/id = 2
+popup/item_3/text = "Incubadora"
+popup/item_3/id = 3
+popup/item_4/text = "Granja"
+popup/item_4/id = 4
+popup/item_5/text = "Arsenal"
+popup/item_5/id = 5
+popup/item_6/text = "PuntoAcopio"
+popup/item_6/id = 6
+popup/item_7/text = "ExtractorNodo"
+popup/item_7/id = 7
+popup/item_8/text = "Muralla"
+popup/item_8/id = 8
+popup/item_9/text = "Torre"
+popup/item_9/id = 9
+popup/item_10/text = "TallerSintesis"
+popup/item_10/id = 10
+popup/item_11/text = "TallerCampo"
+popup/item_11/id = 11
+popup/item_12/text = "Adorno"
+popup/item_12/id = 12
+
+[node name="Lbl_TimeToBuild" type="Label" parent="GeneratedFormRoot_23894/FormTabs/General/TabBody_44324/FieldsGrid_25271" unique_id=87288647]
+layout_mode = 2
+text = "TimeToBuild"
+vertical_alignment = 1
+
+[node name="Spin_TimeToBuild" type="SpinBox" parent="GeneratedFormRoot_23894/FormTabs/General/TabBody_44324/FieldsGrid_25271" unique_id=266490519]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -999999999.0
+max_value = 999999999.0
+step = 0.01
+allow_greater = true
+allow_lesser = true
+
+[node name="ListsContainer_70103" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/General/TabBody_44324" unique_id=1812061935]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Combate Y Salud" type="ScrollContainer" parent="GeneratedFormRoot_23894/FormTabs" unique_id=1827188572]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+metadata/_tab_index = 1
+
+[node name="TabBody_98841" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Combate Y Salud" unique_id=1018917018]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="FieldsGrid_27589" type="GridContainer" parent="GeneratedFormRoot_23894/FormTabs/Combate Y Salud/TabBody_98841" unique_id=113699086]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="Lbl_MaxHealth" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Combate Y Salud/TabBody_98841/FieldsGrid_27589" unique_id=1261239254]
+layout_mode = 2
+text = "MaxHealth"
+vertical_alignment = 1
+
+[node name="Spin_MaxHealth" type="SpinBox" parent="GeneratedFormRoot_23894/FormTabs/Combate Y Salud/TabBody_98841/FieldsGrid_27589" unique_id=151244905]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -999999999.0
+max_value = 999999999.0
+allow_greater = true
+allow_lesser = true
+
+[node name="Lbl_IdProjectile" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Combate Y Salud/TabBody_98841/FieldsGrid_27589" unique_id=882214001]
+layout_mode = 2
+text = "IdProjectile"
+vertical_alignment = 1
+
+[node name="Selector_IdProjectile" parent="GeneratedFormRoot_23894/FormTabs/Combate Y Salud/TabBody_98841/FieldsGrid_27589" unique_id=972843240 instance=ExtResource("1_v5jyv")]
+layout_mode = 2
+
+[node name="Lbl_AttackRange" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Combate Y Salud/TabBody_98841/FieldsGrid_27589" unique_id=741542481]
+layout_mode = 2
+text = "AttackRange"
+vertical_alignment = 1
+
+[node name="Spin_AttackRange" type="SpinBox" parent="GeneratedFormRoot_23894/FormTabs/Combate Y Salud/TabBody_98841/FieldsGrid_27589" unique_id=132525035]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -999999999.0
+max_value = 999999999.0
+step = 0.01
+allow_greater = true
+allow_lesser = true
+
+[node name="Lbl_AttackCooldown" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Combate Y Salud/TabBody_98841/FieldsGrid_27589" unique_id=787223757]
+layout_mode = 2
+text = "AttackCooldown"
+vertical_alignment = 1
+
+[node name="Spin_AttackCooldown" type="SpinBox" parent="GeneratedFormRoot_23894/FormTabs/Combate Y Salud/TabBody_98841/FieldsGrid_27589" unique_id=724846918]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -999999999.0
+max_value = 999999999.0
+step = 0.01
+allow_greater = true
+allow_lesser = true
+
+[node name="ListsContainer_22035" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Combate Y Salud/TabBody_98841" unique_id=471920736]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Produccion y Costo" type="ScrollContainer" parent="GeneratedFormRoot_23894/FormTabs" unique_id=637219385]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+metadata/_tab_index = 2
+
+[node name="TabBody_31067" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo" unique_id=1333168014]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="FieldsGrid_16460" type="GridContainer" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067" unique_id=740429690]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="ListsContainer_11326" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067" unique_id=1300260761]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="ListPanel_ConstructionCost" type="PanelContainer" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067/ListsContainer_11326" unique_id=1130098476]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ListVBox_ConstructionCost_52526" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067/ListsContainer_11326/ListPanel_ConstructionCost" unique_id=1672994037]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="ListHeader_ConstructionCost_82449" type="HBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067/ListsContainer_11326/ListPanel_ConstructionCost/ListVBox_ConstructionCost_52526" unique_id=1419463830]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ListTitle_ConstructionCost" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067/ListsContainer_11326/ListPanel_ConstructionCost/ListVBox_ConstructionCost_52526/ListHeader_ConstructionCost_82449" unique_id=1346300364]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ConstructionCost (CostInput)"
+vertical_alignment = 1
+
+[node name="BtnAdd_ConstructionCost" type="Button" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067/ListsContainer_11326/ListPanel_ConstructionCost/ListVBox_ConstructionCost_52526/ListHeader_ConstructionCost_82449" unique_id=1015513243]
+layout_mode = 2
+text = "+ Agregar"
+
+[node name="Rows_ConstructionCost_66741" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067/ListsContainer_11326/ListPanel_ConstructionCost/ListVBox_ConstructionCost_52526" unique_id=1779110128]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="ListPanel_OperationCost" type="PanelContainer" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067/ListsContainer_11326" unique_id=1075095781]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ListVBox_OperationCost_34828" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067/ListsContainer_11326/ListPanel_OperationCost" unique_id=579422361]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="ListHeader_OperationCost_69663" type="HBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067/ListsContainer_11326/ListPanel_OperationCost/ListVBox_OperationCost_34828" unique_id=1687330305]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ListTitle_OperationCost" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067/ListsContainer_11326/ListPanel_OperationCost/ListVBox_OperationCost_34828/ListHeader_OperationCost_69663" unique_id=763494495]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "OperationCost (CostInput)"
+vertical_alignment = 1
+
+[node name="BtnAdd_OperationCost" type="Button" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067/ListsContainer_11326/ListPanel_OperationCost/ListVBox_OperationCost_34828/ListHeader_OperationCost_69663" unique_id=1563242217]
+layout_mode = 2
+text = "+ Agregar"
+
+[node name="Rows_OperationCost_20986" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067/ListsContainer_11326/ListPanel_OperationCost/ListVBox_OperationCost_34828" unique_id=456759684]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="ListPanel_Outputs" type="PanelContainer" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067/ListsContainer_11326" unique_id=923482851]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ListVBox_Outputs_59809" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067/ListsContainer_11326/ListPanel_Outputs" unique_id=1829663261]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="ListHeader_Outputs_46846" type="HBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067/ListsContainer_11326/ListPanel_Outputs/ListVBox_Outputs_59809" unique_id=120627906]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ListTitle_Outputs" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067/ListsContainer_11326/ListPanel_Outputs/ListVBox_Outputs_59809/ListHeader_Outputs_46846" unique_id=1649654292]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Outputs (ProductionOutput)"
+vertical_alignment = 1
+
+[node name="BtnAdd_Outputs" type="Button" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067/ListsContainer_11326/ListPanel_Outputs/ListVBox_Outputs_59809/ListHeader_Outputs_46846" unique_id=1066056470]
+layout_mode = 2
+text = "+ Agregar"
+
+[node name="Rows_Outputs_38269" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067/ListsContainer_11326/ListPanel_Outputs/ListVBox_Outputs_59809" unique_id=257608014]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="ListPanel_StorageRules" type="PanelContainer" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067/ListsContainer_11326" unique_id=1719754975]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ListVBox_StorageRules_16500" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067/ListsContainer_11326/ListPanel_StorageRules" unique_id=1022119433]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="ListHeader_StorageRules_36664" type="HBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067/ListsContainer_11326/ListPanel_StorageRules/ListVBox_StorageRules_16500" unique_id=769118258]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ListTitle_StorageRules" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067/ListsContainer_11326/ListPanel_StorageRules/ListVBox_StorageRules_16500/ListHeader_StorageRules_36664" unique_id=1734238137]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "StorageRules (StorageRule)"
+vertical_alignment = 1
+
+[node name="BtnAdd_StorageRules" type="Button" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067/ListsContainer_11326/ListPanel_StorageRules/ListVBox_StorageRules_16500/ListHeader_StorageRules_36664" unique_id=558601635]
+layout_mode = 2
+text = "+ Agregar"
+
+[node name="Rows_StorageRules_17799" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Produccion y Costo/TabBody_31067/ListsContainer_11326/ListPanel_StorageRules/ListVBox_StorageRules_16500" unique_id=875180376]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Atributos Elementales" type="ScrollContainer" parent="GeneratedFormRoot_23894/FormTabs" unique_id=1681834349]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+metadata/_tab_index = 3
+
+[node name="TabBody_55025" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Atributos Elementales" unique_id=1757024101]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="FieldsGrid_76676" type="GridContainer" parent="GeneratedFormRoot_23894/FormTabs/Atributos Elementales/TabBody_55025" unique_id=2021932635]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="ListsContainer_50912" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Atributos Elementales/TabBody_55025" unique_id=451775749]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="ListPanel_AttackPowers" type="PanelContainer" parent="GeneratedFormRoot_23894/FormTabs/Atributos Elementales/TabBody_55025/ListsContainer_50912" unique_id=988776888]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ListVBox_AttackPowers_62801" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Atributos Elementales/TabBody_55025/ListsContainer_50912/ListPanel_AttackPowers" unique_id=787483673]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="ListHeader_AttackPowers_77061" type="HBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Atributos Elementales/TabBody_55025/ListsContainer_50912/ListPanel_AttackPowers/ListVBox_AttackPowers_62801" unique_id=637098808]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ListTitle_AttackPowers" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Atributos Elementales/TabBody_55025/ListsContainer_50912/ListPanel_AttackPowers/ListVBox_AttackPowers_62801/ListHeader_AttackPowers_77061" unique_id=509972559]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "AttackPowers (ElementsData)"
+vertical_alignment = 1
+
+[node name="BtnAdd_AttackPowers" type="Button" parent="GeneratedFormRoot_23894/FormTabs/Atributos Elementales/TabBody_55025/ListsContainer_50912/ListPanel_AttackPowers/ListVBox_AttackPowers_62801/ListHeader_AttackPowers_77061" unique_id=392802424]
+layout_mode = 2
+text = "+ Agregar"
+
+[node name="Rows_AttackPowers_90487" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Atributos Elementales/TabBody_55025/ListsContainer_50912/ListPanel_AttackPowers/ListVBox_AttackPowers_62801" unique_id=1188437672]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="ListPanel_DefensePowers" type="PanelContainer" parent="GeneratedFormRoot_23894/FormTabs/Atributos Elementales/TabBody_55025/ListsContainer_50912" unique_id=628557667]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ListVBox_DefensePowers_21627" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Atributos Elementales/TabBody_55025/ListsContainer_50912/ListPanel_DefensePowers" unique_id=846100530]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="ListHeader_DefensePowers_57271" type="HBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Atributos Elementales/TabBody_55025/ListsContainer_50912/ListPanel_DefensePowers/ListVBox_DefensePowers_21627" unique_id=145460265]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ListTitle_DefensePowers" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Atributos Elementales/TabBody_55025/ListsContainer_50912/ListPanel_DefensePowers/ListVBox_DefensePowers_21627/ListHeader_DefensePowers_57271" unique_id=921134671]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "DefensePowers (ElementsData)"
+vertical_alignment = 1
+
+[node name="BtnAdd_DefensePowers" type="Button" parent="GeneratedFormRoot_23894/FormTabs/Atributos Elementales/TabBody_55025/ListsContainer_50912/ListPanel_DefensePowers/ListVBox_DefensePowers_21627/ListHeader_DefensePowers_57271" unique_id=1651931309]
+layout_mode = 2
+text = "+ Agregar"
+
+[node name="Rows_DefensePowers_24250" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Atributos Elementales/TabBody_55025/ListsContainer_50912/ListPanel_DefensePowers/ListVBox_DefensePowers_21627" unique_id=1819330993]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="ListPanel_BonusPowers" type="PanelContainer" parent="GeneratedFormRoot_23894/FormTabs/Atributos Elementales/TabBody_55025/ListsContainer_50912" unique_id=735809728]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ListVBox_BonusPowers_85050" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Atributos Elementales/TabBody_55025/ListsContainer_50912/ListPanel_BonusPowers" unique_id=584383172]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="ListHeader_BonusPowers_81569" type="HBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Atributos Elementales/TabBody_55025/ListsContainer_50912/ListPanel_BonusPowers/ListVBox_BonusPowers_85050" unique_id=935114164]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ListTitle_BonusPowers" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Atributos Elementales/TabBody_55025/ListsContainer_50912/ListPanel_BonusPowers/ListVBox_BonusPowers_85050/ListHeader_BonusPowers_81569" unique_id=411685916]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "BonusPowers (BonusData)"
+vertical_alignment = 1
+
+[node name="BtnAdd_BonusPowers" type="Button" parent="GeneratedFormRoot_23894/FormTabs/Atributos Elementales/TabBody_55025/ListsContainer_50912/ListPanel_BonusPowers/ListVBox_BonusPowers_85050/ListHeader_BonusPowers_81569" unique_id=1470362744]
+layout_mode = 2
+text = "+ Agregar"
+
+[node name="Rows_BonusPowers_12931" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Atributos Elementales/TabBody_55025/ListsContainer_50912/ListPanel_BonusPowers/ListVBox_BonusPowers_85050" unique_id=714121515]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Territorio y Vision" type="ScrollContainer" parent="GeneratedFormRoot_23894/FormTabs" unique_id=1691496970]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+metadata/_tab_index = 4
+
+[node name="TabBody_98322" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Territorio y Vision" unique_id=1999464830]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="FieldsGrid_16321" type="GridContainer" parent="GeneratedFormRoot_23894/FormTabs/Territorio y Vision/TabBody_98322" unique_id=883252500]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="Lbl_TerritoryRadius" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Territorio y Vision/TabBody_98322/FieldsGrid_16321" unique_id=935166369]
+layout_mode = 2
+text = "TerritoryRadius"
+vertical_alignment = 1
+
+[node name="Spin_TerritoryRadius" type="SpinBox" parent="GeneratedFormRoot_23894/FormTabs/Territorio y Vision/TabBody_98322/FieldsGrid_16321" unique_id=928046060]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -999999999.0
+max_value = 999999999.0
+step = 0.01
+allow_greater = true
+allow_lesser = true
+
+[node name="Lbl_VisionRadius" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Territorio y Vision/TabBody_98322/FieldsGrid_16321" unique_id=351107018]
+layout_mode = 2
+text = "VisionRadius"
+vertical_alignment = 1
+
+[node name="Spin_VisionRadius" type="SpinBox" parent="GeneratedFormRoot_23894/FormTabs/Territorio y Vision/TabBody_98322/FieldsGrid_16321" unique_id=1922952891]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -999999999.0
+max_value = 999999999.0
+step = 0.01
+allow_greater = true
+allow_lesser = true
+
+[node name="Lbl_RequiresTerritoryConnection" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Territorio y Vision/TabBody_98322/FieldsGrid_16321" unique_id=213569261]
+layout_mode = 2
+text = "RequiresTerritoryConnection"
+vertical_alignment = 1
+
+[node name="Chk_RequiresTerritoryConnection" type="CheckBox" parent="GeneratedFormRoot_23894/FormTabs/Territorio y Vision/TabBody_98322/FieldsGrid_16321" unique_id=749653397]
+layout_mode = 2
+
+[node name="ListsContainer_56925" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Territorio y Vision/TabBody_98322" unique_id=1900368347]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Planos y Maestria" type="ScrollContainer" parent="GeneratedFormRoot_23894/FormTabs" unique_id=1458768668]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+metadata/_tab_index = 5
+
+[node name="TabBody_44664" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Planos y Maestria" unique_id=1536720279]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="FieldsGrid_32776" type="GridContainer" parent="GeneratedFormRoot_23894/FormTabs/Planos y Maestria/TabBody_44664" unique_id=1894532613]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="Lbl_idTilePlanoVisual" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Planos y Maestria/TabBody_44664/FieldsGrid_32776" unique_id=813704762]
+layout_mode = 2
+text = "idTilePlanoVisual"
+vertical_alignment = 1
+
+[node name="Selector_idTilePlanoVisual" parent="GeneratedFormRoot_23894/FormTabs/Planos y Maestria/TabBody_44664/FieldsGrid_32776" unique_id=916219488 instance=ExtResource("1_v5jyv")]
+layout_mode = 2
+
+[node name="Lbl_MasteryRequired" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Planos y Maestria/TabBody_44664/FieldsGrid_32776" unique_id=991751072]
+layout_mode = 2
+text = "MasteryRequired"
+vertical_alignment = 1
+
+[node name="Spin_MasteryRequired" type="SpinBox" parent="GeneratedFormRoot_23894/FormTabs/Planos y Maestria/TabBody_44664/FieldsGrid_32776" unique_id=430346190]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -999999999.0
+max_value = 999999999.0
+allow_greater = true
+allow_lesser = true
+
+[node name="Lbl_SynthesisInputCount" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Planos y Maestria/TabBody_44664/FieldsGrid_32776" unique_id=424279242]
+layout_mode = 2
+text = "SynthesisInputCount"
+vertical_alignment = 1
+
+[node name="Spin_SynthesisInputCount" type="SpinBox" parent="GeneratedFormRoot_23894/FormTabs/Planos y Maestria/TabBody_44664/FieldsGrid_32776" unique_id=417025316]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -999999999.0
+max_value = 999999999.0
+allow_greater = true
+allow_lesser = true
+
+[node name="ListsContainer_21929" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Planos y Maestria/TabBody_44664" unique_id=950198441]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Sustento Criaturas Torres" type="ScrollContainer" parent="GeneratedFormRoot_23894/FormTabs" unique_id=652217554]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+metadata/_tab_index = 6
+
+[node name="TabBody_47740" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Sustento Criaturas Torres" unique_id=1836436604]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="FieldsGrid_84684" type="GridContainer" parent="GeneratedFormRoot_23894/FormTabs/Sustento Criaturas Torres/TabBody_47740" unique_id=176569801]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="Lbl_PopulationCapBonus" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Sustento Criaturas Torres/TabBody_47740/FieldsGrid_84684" unique_id=189469458]
+layout_mode = 2
+text = "PopulationCapBonus"
+vertical_alignment = 1
+
+[node name="Spin_PopulationCapBonus" type="SpinBox" parent="GeneratedFormRoot_23894/FormTabs/Sustento Criaturas Torres/TabBody_47740/FieldsGrid_84684" unique_id=306903091]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -999999999.0
+max_value = 999999999.0
+allow_greater = true
+allow_lesser = true
+
+[node name="Lbl_TowerSupportCapacity" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Sustento Criaturas Torres/TabBody_47740/FieldsGrid_84684" unique_id=814479443]
+layout_mode = 2
+text = "TowerSupportCapacity"
+vertical_alignment = 1
+
+[node name="Spin_TowerSupportCapacity" type="SpinBox" parent="GeneratedFormRoot_23894/FormTabs/Sustento Criaturas Torres/TabBody_47740/FieldsGrid_84684" unique_id=378392238]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -999999999.0
+max_value = 999999999.0
+allow_greater = true
+allow_lesser = true
+
+[node name="Lbl_TowerSupportCost" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Sustento Criaturas Torres/TabBody_47740/FieldsGrid_84684" unique_id=404448001]
+layout_mode = 2
+text = "TowerSupportCost"
+vertical_alignment = 1
+
+[node name="Spin_TowerSupportCost" type="SpinBox" parent="GeneratedFormRoot_23894/FormTabs/Sustento Criaturas Torres/TabBody_47740/FieldsGrid_84684" unique_id=821449241]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -999999999.0
+max_value = 999999999.0
+allow_greater = true
+allow_lesser = true
+
+[node name="ListsContainer_71769" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Sustento Criaturas Torres/TabBody_47740" unique_id=69984793]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Extras" type="ScrollContainer" parent="GeneratedFormRoot_23894/FormTabs" unique_id=934675917]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+metadata/_tab_index = 7
+
+[node name="TabBody_43748" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Extras" unique_id=729101405]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="FieldsGrid_53780" type="GridContainer" parent="GeneratedFormRoot_23894/FormTabs/Extras/TabBody_43748" unique_id=1145113882]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="Lbl_RequiresResourceNode" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Extras/TabBody_43748/FieldsGrid_53780" unique_id=1966498012]
+layout_mode = 2
+text = "RequiresResourceNode"
+vertical_alignment = 1
+
+[node name="Chk_RequiresResourceNode" type="CheckBox" parent="GeneratedFormRoot_23894/FormTabs/Extras/TabBody_43748/FieldsGrid_53780" unique_id=1321209622]
+layout_mode = 2
+
+[node name="Lbl_ExtractionSpeedMultiplier" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Extras/TabBody_43748/FieldsGrid_53780" unique_id=12249869]
+layout_mode = 2
+text = "ExtractionSpeedMultiplier"
+vertical_alignment = 1
+
+[node name="Spin_ExtractionSpeedMultiplier" type="SpinBox" parent="GeneratedFormRoot_23894/FormTabs/Extras/TabBody_43748/FieldsGrid_53780" unique_id=281925585]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -999999999.0
+max_value = 999999999.0
+step = 0.01
+allow_greater = true
+allow_lesser = true
+
+[node name="Lbl_IsPassableForAllies" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Extras/TabBody_43748/FieldsGrid_53780" unique_id=254988956]
+layout_mode = 2
+text = "IsPassableForAllies"
+vertical_alignment = 1
+
+[node name="Chk_IsPassableForAllies" type="CheckBox" parent="GeneratedFormRoot_23894/FormTabs/Extras/TabBody_43748/FieldsGrid_53780" unique_id=1824150707]
+layout_mode = 2
+
+[node name="Lbl_SupportRadius" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Extras/TabBody_43748/FieldsGrid_53780" unique_id=177356102]
+layout_mode = 2
+text = "SupportRadius"
+vertical_alignment = 1
+
+[node name="Spin_SupportRadius" type="SpinBox" parent="GeneratedFormRoot_23894/FormTabs/Extras/TabBody_43748/FieldsGrid_53780" unique_id=148058195]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -999999999.0
+max_value = 999999999.0
+step = 0.01
+allow_greater = true
+allow_lesser = true
+
+[node name="Lbl_HealOrRepairPerSecond" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Extras/TabBody_43748/FieldsGrid_53780" unique_id=1483021649]
+layout_mode = 2
+text = "HealOrRepairPerSecond"
+vertical_alignment = 1
+
+[node name="Spin_HealOrRepairPerSecond" type="SpinBox" parent="GeneratedFormRoot_23894/FormTabs/Extras/TabBody_43748/FieldsGrid_53780" unique_id=1140809555]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -999999999.0
+max_value = 999999999.0
+step = 0.01
+allow_greater = true
+allow_lesser = true
+
+[node name="ListsContainer_31235" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Extras/TabBody_43748" unique_id=1625581129]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="ListPanel_AllowedResourceNodeIds" type="PanelContainer" parent="GeneratedFormRoot_23894/FormTabs/Extras/TabBody_43748/ListsContainer_31235" unique_id=2110502727]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ListVBox_AllowedResourceNodeIds_41377" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Extras/TabBody_43748/ListsContainer_31235/ListPanel_AllowedResourceNodeIds" unique_id=538670238]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="ListHeader_AllowedResourceNodeIds_23796" type="HBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Extras/TabBody_43748/ListsContainer_31235/ListPanel_AllowedResourceNodeIds/ListVBox_AllowedResourceNodeIds_41377" unique_id=12149474]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ListTitle_AllowedResourceNodeIds" type="Label" parent="GeneratedFormRoot_23894/FormTabs/Extras/TabBody_43748/ListsContainer_31235/ListPanel_AllowedResourceNodeIds/ListVBox_AllowedResourceNodeIds_41377/ListHeader_AllowedResourceNodeIds_23796" unique_id=663264041]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "AllowedResourceNodeIds (Int64)"
+vertical_alignment = 1
+
+[node name="BtnAdd_AllowedResourceNodeIds" type="Button" parent="GeneratedFormRoot_23894/FormTabs/Extras/TabBody_43748/ListsContainer_31235/ListPanel_AllowedResourceNodeIds/ListVBox_AllowedResourceNodeIds_41377/ListHeader_AllowedResourceNodeIds_23796" unique_id=897540053]
+layout_mode = 2
+text = "+ Agregar"
+
+[node name="Rows_AllowedResourceNodeIds_60267" type="VBoxContainer" parent="GeneratedFormRoot_23894/FormTabs/Extras/TabBody_43748/ListsContainer_31235/ListPanel_AllowedResourceNodeIds/ListVBox_AllowedResourceNodeIds_41377" unique_id=949971003]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="FormActionsBar" type="HBoxContainer" parent="GeneratedFormRoot_23894" unique_id=306767881]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 8
+
+[node name="BtnDeleteForm" type="Button" parent="GeneratedFormRoot_23894/FormActionsBar" unique_id=1858623007]
+layout_mode = 2
+text = "Eliminar"
+
+[node name="BtnSaveForm" type="Button" parent="GeneratedFormRoot_23894/FormActionsBar" unique_id=1465746930]
+layout_mode = 2
+text = "Guardar"

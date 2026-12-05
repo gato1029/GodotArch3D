@@ -27,25 +27,30 @@ public enum ResourceSourceType
 
 public class ResourceSourceData:IdDataLong
 {
+    [UiGroup("General", Multiline = true)]
     public string description { get; set; }
-    public ResourceSourceType resourceSourceType { get; set; }
+    [UiSelector(typeof(TileSpriteData))]
+    public long IdtileSpriteData { get; set; } // sprite del Recurso
+    public ResourceType resourceType { get; set; } = ResourceType.Material; // si es material o recurso
+    
+    [UiGroup("Fuente Recurso",ShowWhenProperty = nameof(resourceType), ShowWhenValues = new object[] { ResourceType.Recurso})]
+    public ResourceSourceType resourceSourceType { get; set; } 
     public int amount { get; set; }  // Cuánto puede dar en total (ej. 3 de madera)        
     public int health { get; set; } // Salud de la fuente de recurso (ej. 100 de salud)
     public bool isExploitable { get; set; } = false; // Indica si la fuente de recurso se puede explotar o no
-   // public long idMaterialResourceProduce { get; set; } // ID del material que produce (ej. ID del material madera) no se usa mas
-    public List<long> listIdTileSpriteData { get; set; } = new List<long>(); // Datos de los sprites asociados a la fuente de recurso
-
+    //public List<long> listIdTileSpriteData { get; set; } = null; // Datos de los sprites asociados a la fuente de recurso ya no se usara
+    
     public ResourceSourceData()
     {
         id = EpochIdGenerator.NewId();
     }
 
     [BsonCtor]
-    public ResourceSourceData(List<long> listIdTileSpriteData)
+    public ResourceSourceData(long IdtileSpriteData)
     {
-        if (listIdTileSpriteData != null && listIdTileSpriteData.Count>0)
+        if (IdtileSpriteData != null && IdtileSpriteData!=0)
         {
-            textureVisual = MasterDataManager.GetData<TileSpriteData>(listIdTileSpriteData[0]).textureVisual;
+            textureVisual = MasterDataManager.GetData<TileSpriteData>(IdtileSpriteData).textureVisual;
         }
     }
 }

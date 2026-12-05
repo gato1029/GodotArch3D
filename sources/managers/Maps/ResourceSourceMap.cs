@@ -52,7 +52,7 @@ public class ResourceSourceMap
         Vector2 positionCenter = TilesHelper.TilePositionToWorldPosition(tilePositionGlobal);
 
         var data = MasterDataManager.GetData<ResourceSourceData>(idResource);
-        long idTileSpriteData = data.listIdTileSpriteData[indexTileSpriteSelected];
+      /*  long idTileSpriteData = data.listIdTileSpriteData[indexTileSpriteSelected];
         var dataTileSprite = MasterDataManager.GetData<TileSpriteData>(idTileSpriteData);
                 
         bool isPosible =EntityChunkMap.Instance.IsPosibleAddEntity(tilePositionGlobal, dataTileSprite.tilesOcupancy, layer);
@@ -60,7 +60,7 @@ public class ResourceSourceMap
         {
             return;
         }
-                
+        */        
 
       
         //Entity entityResource = FlecsManager.Instance.WorldFlecs.Entity();

@@ -1,0 +1,180 @@
+[gd_scene format=3 uid="uid://cfchdggrtr6g6"]
+
+[ext_resource type="Script" uid="uid://ck2hmjmiraarn" path="res://sources/WindowsDataBase/ResourceSource/WindowResourceMaterial.cs" id="1_yo3yo"]
+[ext_resource type="PackedScene" uid="uid://d1qr2nfxivshq" path="res://addons/WindowGenerator/ControlSelectorGeneric.tscn" id="2_e0in0"]
+
+[node name="WindowResourceMaterial" type="Window" unique_id=11621492]
+oversampling_override = 1.0
+position = Vector2i(0, 36)
+size = Vector2i(500, 500)
+script = ExtResource("1_yo3yo")
+
+[node name="GeneratedFormRoot_10932" type="VBoxContainer" parent="." unique_id=1156460772]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="FormTabs" type="TabContainer" parent="GeneratedFormRoot_10932" unique_id=1498822783]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+current_tab = 0
+
+[node name="General" type="ScrollContainer" parent="GeneratedFormRoot_10932/FormTabs" unique_id=1588854186]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+metadata/_tab_index = 0
+
+[node name="TabBody_85509" type="VBoxContainer" parent="GeneratedFormRoot_10932/FormTabs/General" unique_id=2119293332]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="FieldsGrid_74014" type="GridContainer" parent="GeneratedFormRoot_10932/FormTabs/General/TabBody_85509" unique_id=1673097892]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="Lbl_name" type="Label" parent="GeneratedFormRoot_10932/FormTabs/General/TabBody_85509/FieldsGrid_74014" unique_id=723011993]
+layout_mode = 2
+text = "name"
+vertical_alignment = 1
+
+[node name="Input_name" type="LineEdit" parent="GeneratedFormRoot_10932/FormTabs/General/TabBody_85509/FieldsGrid_74014" unique_id=132415600]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Lbl_description" type="Label" parent="GeneratedFormRoot_10932/FormTabs/General/TabBody_85509/FieldsGrid_74014" unique_id=525174888]
+layout_mode = 2
+text = "description"
+
+[node name="Text_description" type="TextEdit" parent="GeneratedFormRoot_10932/FormTabs/General/TabBody_85509/FieldsGrid_74014" unique_id=2111234572]
+custom_minimum_size = Vector2(120, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Lbl_IdtileSpriteData" type="Label" parent="GeneratedFormRoot_10932/FormTabs/General/TabBody_85509/FieldsGrid_74014" unique_id=987917991]
+layout_mode = 2
+text = "IdtileSpriteData"
+vertical_alignment = 1
+
+[node name="Selector_IdtileSpriteData" parent="GeneratedFormRoot_10932/FormTabs/General/TabBody_85509/FieldsGrid_74014" unique_id=1330204105 instance=ExtResource("2_e0in0")]
+layout_mode = 2
+
+[node name="Lbl_resourceType" type="Label" parent="GeneratedFormRoot_10932/FormTabs/General/TabBody_85509/FieldsGrid_74014" unique_id=860514512]
+layout_mode = 2
+text = "resourceType"
+vertical_alignment = 1
+
+[node name="Opt_resourceType" type="OptionButton" parent="GeneratedFormRoot_10932/FormTabs/General/TabBody_85509/FieldsGrid_74014" unique_id=574829037]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+selected = 0
+item_count = 2
+popup/item_0/text = "Recurso"
+popup/item_0/id = 0
+popup/item_1/text = "Material"
+popup/item_1/id = 1
+
+[node name="ListsContainer_35330" type="VBoxContainer" parent="GeneratedFormRoot_10932/FormTabs/General/TabBody_85509" unique_id=571598505]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Fuente Recurso" type="ScrollContainer" parent="GeneratedFormRoot_10932/FormTabs" unique_id=1595572357]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+metadata/_tab_index = 1
+
+[node name="TabBody_58439" type="VBoxContainer" parent="GeneratedFormRoot_10932/FormTabs/Fuente Recurso" unique_id=338439843]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="FieldsGrid_26614" type="GridContainer" parent="GeneratedFormRoot_10932/FormTabs/Fuente Recurso/TabBody_58439" unique_id=680329053]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="Lbl_resourceSourceType" type="Label" parent="GeneratedFormRoot_10932/FormTabs/Fuente Recurso/TabBody_58439/FieldsGrid_26614" unique_id=1811543182]
+layout_mode = 2
+text = "resourceSourceType"
+vertical_alignment = 1
+
+[node name="Opt_resourceSourceType" type="OptionButton" parent="GeneratedFormRoot_10932/FormTabs/Fuente Recurso/TabBody_58439/FieldsGrid_26614" unique_id=1102687035]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+selected = 0
+item_count = 3
+popup/item_0/text = "Arbol"
+popup/item_0/id = 0
+popup/item_1/text = "MinaOro"
+popup/item_1/id = 1
+popup/item_2/text = "Piedras"
+popup/item_2/id = 2
+
+[node name="Lbl_amount" type="Label" parent="GeneratedFormRoot_10932/FormTabs/Fuente Recurso/TabBody_58439/FieldsGrid_26614" unique_id=1567621307]
+layout_mode = 2
+text = "amount"
+vertical_alignment = 1
+
+[node name="Spin_amount" type="SpinBox" parent="GeneratedFormRoot_10932/FormTabs/Fuente Recurso/TabBody_58439/FieldsGrid_26614" unique_id=1639591466]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -999999999.0
+max_value = 999999999.0
+allow_greater = true
+allow_lesser = true
+
+[node name="Lbl_health" type="Label" parent="GeneratedFormRoot_10932/FormTabs/Fuente Recurso/TabBody_58439/FieldsGrid_26614" unique_id=956419059]
+layout_mode = 2
+text = "health"
+vertical_alignment = 1
+
+[node name="Spin_health" type="SpinBox" parent="GeneratedFormRoot_10932/FormTabs/Fuente Recurso/TabBody_58439/FieldsGrid_26614" unique_id=973460144]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -999999999.0
+max_value = 999999999.0
+allow_greater = true
+allow_lesser = true
+
+[node name="Lbl_isExploitable" type="Label" parent="GeneratedFormRoot_10932/FormTabs/Fuente Recurso/TabBody_58439/FieldsGrid_26614" unique_id=138743954]
+layout_mode = 2
+text = "isExploitable"
+vertical_alignment = 1
+
+[node name="Chk_isExploitable" type="CheckBox" parent="GeneratedFormRoot_10932/FormTabs/Fuente Recurso/TabBody_58439/FieldsGrid_26614" unique_id=2035277040]
+layout_mode = 2
+
+[node name="ListsContainer_59534" type="VBoxContainer" parent="GeneratedFormRoot_10932/FormTabs/Fuente Recurso/TabBody_58439" unique_id=848008305]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="FormActionsBar" type="HBoxContainer" parent="GeneratedFormRoot_10932" unique_id=808285790]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 8
+
+[node name="BtnDeleteForm" type="Button" parent="GeneratedFormRoot_10932/FormActionsBar" unique_id=1588097252]
+layout_mode = 2
+text = "Eliminar"
+
+[node name="BtnSaveForm" type="Button" parent="GeneratedFormRoot_10932/FormActionsBar" unique_id=1993875790]
+layout_mode = 2
+text = "Guardar"

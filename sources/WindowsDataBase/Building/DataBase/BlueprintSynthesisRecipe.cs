@@ -30,8 +30,6 @@ public class BlueprintSynthesisOutput
 /// </summary>
 public class BlueprintSynthesisRecipe : IdDataLong
 {
-    public string Name { get; set; } // Nombre visible en la UI del Taller de Síntesis
-    public string Description { get; set; } // Descripción opcional de la receta
     public List<BlueprintSynthesisInput> Inputs { get; set; } = new(); // Planos requeridos (M)
     public List<BlueprintSynthesisOutput> Outputs { get; set; } = new(); // Planos que bota al completar
 
