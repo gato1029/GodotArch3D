@@ -33,6 +33,7 @@ metadata/_custom_type_script = "uid://c2qwyk2n1qekm"
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=1496546221]
 layout_mode = 2
+mouse_filter = 2
 theme_override_constants/margin_left = 20
 theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 20

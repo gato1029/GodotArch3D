@@ -123,7 +123,7 @@ public sealed class BlackyWorld : IDisposable
         if (!isLoad)
         {
             // si es nuevo hacemos procedural etc
-            ProceduralTerritory = new BlackyWorldProceduralTerritory(this, Config);
+           // ProceduralTerritory = new BlackyWorldProceduralTerritory(this, Config);
             //Procedural = new BlackyWorldProceduralGeneration(this, Config);
             DebugBoot();
         }
@@ -193,7 +193,7 @@ public sealed class BlackyWorld : IDisposable
 
     private void DebugBoot()
     {
-        var e = Characters.InternalExecuteCreation(1787768744605000,10, new Vector2(0, 0)); // principal
+        var e = Characters.InternalExecuteCreation(1787768744605000,10, new Vector2(10, 10)); // principal
 
        SpawnEnemiesAroundPlayer(10,20);
         

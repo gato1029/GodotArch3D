@@ -112,13 +112,10 @@ public sealed class BlackyDualTileTextureMap
         }
         Vector2I tilePosition = new Vector2I(Mundo_x, Mundo_y);
         AtlasModsManager.TryGetTileSprite(idTile, out TileSpriteData tileSpriteData);
-        _world.State.GridSparseManager.RemoveStaticObjectInWorld(tilePosition, tileSpriteData.tilesOcupancy);
-        foreach (var item in tileSpriteData.tilesOcupancy)
-        {
-            int x = Mundo_x + item.x;
-            int y = Mundo_y + item.y;
-            _world.State.PathFinder.NotifyTileOccupancyChanged(x, y, false);
-        }
+        _world.State.GridSparseManager.RemoveStaticObjectInWorld(tilePosition, tileSpriteData.tilesPathBlocked);
+        _world.State.PathFinder.NotifyTileOccupancyChanged(tilePosition, tileSpriteData.tilesPathBlocked,false);
+        
+ 
         //int idCollider = tileLayer.GetIdCollider(localX, localY);
         //if (idCollider != 0)
         //{
@@ -547,13 +544,10 @@ public sealed class BlackyDualTileTextureMap
     {
         // independientemente si tiene o no collider marcamos posicion de ocupacion
         Vector2I tilePosition = new Vector2I(Mundo_x, Mundo_y);
-        _world.State.GridSparseManager.PlaceStaticObjectInWorld(tilePosition, tileSpriteData.tilesOcupancy);
-        foreach (var item in tileSpriteData.tilesOcupancy)
-        {
-            int x = Mundo_x + item.x;
-            int y = Mundo_y + item.y;
-            _world.State.PathFinder.NotifyTileOccupancyChanged(x, y, true);
-        }
+        _world.State.GridSparseManager.PlaceStaticObjectInWorld(tilePosition, tileSpriteData.tilesPathBlocked);
+        _world.State.PathFinder.NotifyTileOccupancyChanged(tilePosition, tileSpriteData.tilesPathBlocked,true);
+
+    
         
         //if (tileSpriteData.fastCollidersBody.Count == 0)
         //{

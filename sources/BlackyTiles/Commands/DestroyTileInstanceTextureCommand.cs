@@ -47,11 +47,11 @@ public class DestroyTileInstanceTextureCommand : IRenderCommand
         
         AtlasTexturesModsManager.Instance.DrivenRenderManager.FreeInstance(textureInstance.GpuIndex, textureInstance.InstanceId);     
         
-      /*  if (textureInstance.HasEntity)
+        if (textureInstance.HasEntity)
         {           
             textureInstance.Entity.Destruct();
         }
- */
+ 
         // 3. Eliminación del diccionario de forma defensiva
         // Agregamos la comprobación chunkRender != null y !IsDestroyed
         if (!isMarkFreeChunk && chunkRender != null && !chunkRender.IsDestroyed)

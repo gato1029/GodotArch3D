@@ -216,7 +216,7 @@ public class BlackyBuildingCreator
         if (entity.Has<RenderGPUComponent>())
         {
             RenderGPUComponent gpu = entity.Get<RenderGPUComponent>();
-            AtlasTexturesModsManager.Instance.DrivenRenderManager.FreeInstance(gpu.rid, gpu.instance);
+            AtlasTexturesModsManager.Instance.DrivenRenderManager.FreeInstance(gpu.gpuindex, gpu.instance);
         }
         if (entity.Has<RangedAttackComponent>())
         {
