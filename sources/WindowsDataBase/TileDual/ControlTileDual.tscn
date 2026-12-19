@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://bsgo0f5n32f7i" path="res://resources/Textures/internal/clear.png" id="3_813gf"]
 
 [node name="ControlTileDual" type="PanelContainer" unique_id=902451201]
+self_modulate = Color(2.736058, 7.6959324, 5.9046254, 1)
 custom_minimum_size = Vector2(80, 80)
 anchors_preset = 8
 anchor_left = 0.5
@@ -22,7 +23,6 @@ size_flags_vertical = 0
 script = ExtResource("1_racvr")
 
 [node name="Panel" type="Panel" parent="." unique_id=69067120]
-visible = false
 layout_mode = 2
 
 [node name="ButtonRemove" type="Button" parent="Panel" unique_id=1620510486]

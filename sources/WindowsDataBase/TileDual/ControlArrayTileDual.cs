@@ -53,7 +53,7 @@ public partial class ControlArrayTileDual : PanelContainer
     {
         var controlTileDual = RuntimeServices.NodeRegistry.Create<ControlTileDual>();
         VBoxContainerItems.AddChild(controlTileDual);
-        controlTileDual.SetDualTilePart(dualTilePart);
+        controlTileDual.SetDualTilePart(dualTileData,dualTilePart);
         controlTileDual.SetCommonBlackyAtlasTexture(commonBlackyAtlasTexture);
         controlTileDual.OnDualTilePartRemoved += ControlTileDual_OnDualTilePartRemoved;
     }

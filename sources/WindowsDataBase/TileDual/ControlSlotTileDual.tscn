@@ -58,6 +58,7 @@ layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 0
 tooltip_text = "Agregar Variante por Altura"
+focus_mode = 1
 script = ExtResource("2_l10e3")
 IconTexture = ExtResource("3_73i31")
 IconMinSize = Vector2(24, 24)
