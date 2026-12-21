@@ -124,7 +124,8 @@ public sealed class BlackyWorld : IDisposable
         {
             // si es nuevo hacemos procedural etc
             ProceduralTerritory = new BlackyWorldProceduralTerritory(this, Config);
-            //Procedural = new BlackyWorldProceduralGeneration(this, Config);
+            
+           //Procedural = new BlackyWorldProceduralGeneration(this, Config);
             DebugBoot();
         }
         else

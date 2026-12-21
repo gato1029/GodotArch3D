@@ -66,19 +66,19 @@ public partial class ControlSlotTileDual : PanelContainer
         switch (corner)
         {
             case Corner.TopLeft:
-                label.Position = new Vector2(2, 0);
+                label.Position = new Vector2(-8, 0);
                 break;
 
             case Corner.TopRight:
-                label.Position = new Vector2(parent.Size.X - 12, 0);
+                label.Position = new Vector2(parent.Size.X , 0);
                 break;
 
             case Corner.BottomLeft:
-                label.Position = new Vector2(2, parent.Size.Y - 18);
+                label.Position = new Vector2(-8, parent.Size.Y );
                 break;
 
             case Corner.BottomRight:
-                label.Position = new Vector2(parent.Size.X - 12, parent.Size.Y - 18);
+                label.Position = new Vector2(parent.Size.X , parent.Size.Y );
                 break;
         }
     }
