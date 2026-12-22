@@ -105,7 +105,7 @@ public class BlackyWorldProceduralTerritory
      Random rng,
      out long decorationId)
     {
-        bool guaranteeSelection = true;
+        bool guaranteeSelection = false;
        decorationId = 0;
         if (entries == null || entries.Count == 0) return false;
 

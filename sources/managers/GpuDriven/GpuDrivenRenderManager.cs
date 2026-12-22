@@ -1,57 +1,11 @@
 ﻿using GodotEcsArch.sources.components;
+using GodotEcsArch.sources.managers.Mods;
 using GodotFlecs.sources.Flecs.Components;
 
 namespace GodotEcsArch.sources.managers.GpuDriven;
 using Godot;
 using System.Collections.Generic;
 
-public static class PipelineBufferConfig
-{
-    private static readonly Dictionary<int, Dictionary<int, string>> _configs = new();
-
-    static PipelineBufferConfig()
-    {
-        // 🔹 Pipeline Estático: Transform, StaticData y Flags
-        _configs[(int)RenderPipelineType.Static] = new Dictionary<int, string>
-        {
-            { BufferSlot.Transform, "transform_texture" },
-            { BufferSlot.StaticData, "static_data_texture" },
-            { BufferSlot.Flags, "flags_texture" }
-        };
-
-        // 🔹 Pipeline Animado: Transform, AnimState y Flags
-        _configs[(int)RenderPipelineType.AnimatedUnits] = new Dictionary<int, string>
-        {
-            { BufferSlot.Transform, "transform_texture" },
-            { BufferSlot.AnimState, "anim_state_texture" },
-            { BufferSlot.Flags, "flags_texture" }
-        };
-        // 🔹 Pipeline Animado: Transform, AnimState y Flags
-        _configs[(int)RenderPipelineType.SimpleAnimation] = new Dictionary<int, string>
-        {
-            { BufferSlot.Transform, "transform_texture" },
-            { BufferSlot.AnimState, "anim_state_texture" },
-            { BufferSlot.Flags, "flags_texture" }
-        };
-    }
-
-    public static void RegisterCustomPipeline(int pipelineId, Dictionary<int, string> requiredSlotUniforms)
-    {
-        _configs[pipelineId] = requiredSlotUniforms;
-    }
-
-    public static Dictionary<int, string> GetRequiredBuffers(int pipelineId)
-    {
-        if (_configs.TryGetValue(pipelineId, out var dict))
-            return dict;
-
-        return new Dictionary<int, string>
-        {
-            { BufferSlot.Transform, "transform_texture" },
-            { BufferSlot.Flags, "flags_texture" }
-        };
-    }
-}
 
 
 public class GpuDrivenRenderManager

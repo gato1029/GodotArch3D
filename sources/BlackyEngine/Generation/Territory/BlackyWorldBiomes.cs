@@ -183,7 +183,7 @@ public class BlackyWorldBiomes
     private PerlinNoise decorationNoise;
     private float decorationFrequency = 0.15f; // = 0.15f;
     private int decorationGridStep = 3; //3;
-    private float decorationThreshold = 0.65f; // 0.45f;
+    private float decorationThreshold = 0.45f; // 0.45f;
 
     // ---- Recursos (árboles, piedras, etc.) ----
     private PerlinNoise resourceNoise;

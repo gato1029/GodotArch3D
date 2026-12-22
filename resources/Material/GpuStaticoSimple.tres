@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dsc51y3y6jdph"]
+
+[ext_resource type="Shader" uid="uid://dyw04d1qchuai" path="res://resources/shaders/TextureMultimeshStaticArraySimple.gdshader" id="1_2mqi8"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_2mqi8")
+shader_parameter/debug_mode = false
+shader_parameter/texture_width = 256

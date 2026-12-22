@@ -12,6 +12,7 @@ public enum RenderPipelineType
     AnimatedUnits = 1,
     SimpleAnimation = 2, // Ejemplo a futuro (Frame inicio / fin)
     WaterDistortion = 3,  // Ejemplo a futuro (Shaders de fluidos)
+    Terrain = 4,
     CustomShader = 100    // Para cualquier experimento
 }
 

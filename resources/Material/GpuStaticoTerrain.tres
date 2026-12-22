@@ -1,0 +1,26 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://by3jcs832ro3b"]
+
+[ext_resource type="Shader" uid="uid://c86qypyagpsei" path="res://resources/shaders/TextureMultimeshStaticArrayTerrain.gdshader" id="1_j6oc8"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_uowf2"]
+seed = 54
+frequency = 0.5722
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_ln6sf"]
+noise = SubResource("FastNoiseLite_uowf2")
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_j6oc8")
+shader_parameter/debug_mode = false
+shader_parameter/texture_width = 256
+shader_parameter/patch_noise = SubResource("NoiseTexture2D_ln6sf")
+shader_parameter/patch_scale = 0.03
+shader_parameter/patch_a_color = Vector3(0.45, 0.72, 0.38)
+shader_parameter/patch_a_threshold = 0.4
+shader_parameter/patch_a_softness = 0.02
+shader_parameter/patch_a_strength = 0.33
+shader_parameter/patch_b_color = Vector3(0.5, 0.76, 0.4)
+shader_parameter/patch_b_threshold = 0.44
+shader_parameter/patch_b_softness = 0.02
+shader_parameter/patch_b_strength = 0.33

@@ -17,6 +17,62 @@ using GodotEcsArch.sources.managers.GpuDriven;
 
 namespace GodotEcsArch.sources.managers.Mods;
 
+
+public static class PipelineBufferConfig
+{
+    private static readonly Dictionary<int, Dictionary<int, string>> _configs = new();
+
+    static PipelineBufferConfig()
+    {
+        // 🔹 Pipeline Estático: Transform, StaticData y Flags
+        _configs[(int)RenderPipelineType.Terrain] = new Dictionary<int, string>
+        {
+            { BufferSlot.Transform, "transform_texture" },
+            { BufferSlot.StaticData, "static_data_texture" },
+            { BufferSlot.Flags, "flags_texture" }
+        };
+        
+        // 🔹 Pipeline Estático: Transform, StaticData y Flags
+        _configs[(int)RenderPipelineType.Static] = new Dictionary<int, string>
+        {
+            { BufferSlot.Transform, "transform_texture" },
+            { BufferSlot.StaticData, "static_data_texture" },
+            { BufferSlot.Flags, "flags_texture" }
+        };
+
+        // 🔹 Pipeline Animado: Transform, AnimState y Flags
+        _configs[(int)RenderPipelineType.AnimatedUnits] = new Dictionary<int, string>
+        {
+            { BufferSlot.Transform, "transform_texture" },
+            { BufferSlot.AnimState, "anim_state_texture" },
+            { BufferSlot.Flags, "flags_texture" }
+        };
+        // 🔹 Pipeline Animado: Transform, AnimState y Flags
+        _configs[(int)RenderPipelineType.SimpleAnimation] = new Dictionary<int, string>
+        {
+            { BufferSlot.Transform, "transform_texture" },
+            { BufferSlot.AnimState, "anim_state_texture" },
+            { BufferSlot.Flags, "flags_texture" }
+        };
+    }
+
+    public static void RegisterCustomPipeline(int pipelineId, Dictionary<int, string> requiredSlotUniforms)
+    {
+        _configs[pipelineId] = requiredSlotUniforms;
+    }
+
+    public static Dictionary<int, string> GetRequiredBuffers(int pipelineId)
+    {
+        if (_configs.TryGetValue(pipelineId, out var dict))
+            return dict;
+
+        return new Dictionary<int, string>
+        {
+            { BufferSlot.Transform, "transform_texture" },
+            { BufferSlot.Flags, "flags_texture" }
+        };
+    }
+}
 /// <summary>
 /// Aqui cargaremos todos las texturas de los mods, y crearemos los atlas. Tambien se encargara de crear las instancias de render para cada textura.
 /// </summary>
@@ -82,10 +138,12 @@ public class AtlasTexturesModsManager: SingletonBase<AtlasTexturesModsManager>
     private void PreparShaders()
     {
         // 1. Instanciar los materiales base con los shaders optimizados que creamos
-        var staticMaterial = GD.Load<ShaderMaterial>("res://resources/Material/GpuStatico.tres");
+        var staticMaterial = GD.Load<ShaderMaterial>("res://resources/Material/GpuStaticoSimple.tres");
+        var terrainMaterial = GD.Load<ShaderMaterial>("res://resources/Material/GpuStaticoTerrain.tres");
         var animatedMaterial = GD.Load<ShaderMaterial>("res://resources/Material/GpuAnimado.tres");
         
         _atlasManager.RegisterPipelineMaterial((int)RenderPipelineType.Static, staticMaterial);
+        _atlasManager.RegisterPipelineMaterial((int)RenderPipelineType.Terrain, terrainMaterial);
         _atlasManager.RegisterPipelineMaterial((int)RenderPipelineType.SimpleAnimation, animatedMaterial);
         _atlasManager.RegisterPipelineMaterial((int)RenderPipelineType.AnimatedUnits, animatedMaterial);
     }
@@ -259,7 +317,7 @@ public class AtlasTexturesModsManager: SingletonBase<AtlasTexturesModsManager>
                     _atlasManager.RegisterTexture(item.idTextureAtlas, pathComplete, (int)RenderPipelineType.Static);
                     break;
                 case MaterialType.TERRENO:
-                    _atlasManager.RegisterTexture(item.idTextureAtlas, pathComplete,(int)RenderPipelineType.Static);
+                    _atlasManager.RegisterTexture(item.idTextureAtlas, pathComplete,(int)RenderPipelineType.Terrain);
                     break;
                 case MaterialType.PERSONAJES:
                     _atlasManager.RegisterTexture(item.idTextureAtlas, pathComplete,(int)RenderPipelineType.AnimatedUnits);
