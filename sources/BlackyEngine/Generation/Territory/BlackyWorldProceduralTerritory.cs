@@ -100,42 +100,65 @@ public class BlackyWorldProceduralTerritory
     /// Si la suma es menor que 100, el resto de las celdas queda sin decoración.
     /// Si la suma supera 100, se normaliza para que todas tengan oportunidad.
     /// </summary>
-    private static bool TryPickDecoration(List<DecorationEntry> entries, Random rng, out long decorationId)
+    private static bool TryPickDecoration(
+     List<DecorationEntry> entries,
+     Random rng,
+     out long decorationId)
     {
-        decorationId = 0;
+        bool guaranteeSelection = true;
+       decorationId = 0;
         if (entries == null || entries.Count == 0) return false;
 
         float total = 0f;
         for (int i = 0; i < entries.Count; i++)
         {
             var entry = entries[i];
-            if (entry != null && entry.Probability > 0f)
+            if (entry != null && entry.Probability > 0f && entry.idDecoracion > 0)
                 total += entry.Probability;
         }
 
         if (total <= 0f) return false;
 
-        float roll = rng.NextSingle() * 100f;
+        float roll;
+        float scale;
 
-        // Lo que no llega a 100 es probabilidad de que no aparezca nada.
-        if (total < 100f && roll >= total) return false;
+        if (guaranteeSelection)
+        {
+            // Normaliza el sorteo al rango [0, total) para garantizar siempre una elección válida.
+            roll = rng.NextSingle() * total;
+            scale = 1f;
+        }
+        else
+        {
+            // Mantiene el hueco hasta 100f como probabilidad de no elegir nada.
+            roll = rng.NextSingle() * 100f;
+            if (total < 100f && roll >= total) return false;
+            scale = total > 100f ? 100f / total : 1f;
+        }
 
-        // Si se pasa de 100, se escala para que todas las entradas tengan oportunidad.
-        float scale = total > 100f ? 100f / total : 1f;
         float accumulated = 0f;
+        long lastValidId = 0;
 
         for (int i = 0; i < entries.Count; i++)
         {
             var entry = entries[i];
-            if (entry == null || entry.Probability <= 0f)
+            if (entry == null || entry.Probability <= 0f || entry.idDecoracion <= 0)
                 continue;
 
+            lastValidId = entry.idDecoracion;
             accumulated += entry.Probability * scale;
             if (roll < accumulated)
             {
                 decorationId = entry.idDecoracion;
-                return decorationId > 0;
+                return true;
             }
+        }
+
+        // Respaldo por redondeo de punto flotante cuando guaranteeSelection es true.
+        if (guaranteeSelection && lastValidId > 0)
+        {
+            decorationId = lastValidId;
+            return true;
         }
 
         return false;
