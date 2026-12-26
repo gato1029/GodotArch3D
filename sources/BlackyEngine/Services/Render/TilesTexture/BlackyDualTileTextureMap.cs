@@ -114,7 +114,7 @@ public sealed class BlackyDualTileTextureMap
         AtlasModsManager.TryGetTileSprite(idTile, out TileSpriteData tileSpriteData);
         _world.State.GridSparseManager.RemoveStaticObjectInWorld(tilePosition, tileSpriteData.tilesPathBlocked);
         _world.State.PathFinder.NotifyTileOccupancyChanged(tilePosition, tileSpriteData.tilesPathBlocked,false);
-        
+        _world.State.OccupancyMap.Clear(0, tilePosition.X, tilePosition.Y, tileSpriteData.tilesOcupancy);
  
         //int idCollider = tileLayer.GetIdCollider(localX, localY);
         //if (idCollider != 0)
@@ -547,7 +547,7 @@ public sealed class BlackyDualTileTextureMap
         _world.State.GridSparseManager.PlaceStaticObjectInWorld(tilePosition, tileSpriteData.tilesPathBlocked);
         _world.State.PathFinder.NotifyTileOccupancyChanged(tilePosition, tileSpriteData.tilesPathBlocked,true);
 
-    
+        _world.State.OccupancyMap.SetTiles(0, tilePosition.X, tilePosition.Y, tileSpriteData.tilesOcupancy, ulong.MaxValue);
         
         //if (tileSpriteData.fastCollidersBody.Count == 0)
         //{

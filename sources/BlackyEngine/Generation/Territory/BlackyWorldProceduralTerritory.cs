@@ -221,10 +221,11 @@ public class BlackyWorldProceduralTerritory
         // debug: exporta el mapa de terreno generado a un archivo txt y una imagen png en el escritorio
         //string filePath = Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.Desktop), "worldTerrenoGeografico" + _config.MapSize.ToString() + _worldProfile.perfilGeografico.ToString() + ".txt");
         string imgPath = Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.Desktop), "worldTerrenoGeografico" + _config.MapSize.ToString() + _worldProfile.perfilGeografico.ToString() + ".png");
-        //string filePath2 = Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.Desktop), "worldTerrenoOri" + _config.MapSize.ToString() + _worldProfile.perfilGeografico.ToString() + ".txt");
+        string filePath2 = Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.Desktop), "worldTerrenoAltura" + _config.MapSize.ToString() + _worldProfile.perfilGeografico.ToString() + ".txt");
         //_world.Services.HeightMapWorld.ExportHeightsToTxt(filePath2);
       //  _geography.ExportDebugTxt(filePath); // debug: genera un txt con el mapa de terreno generado
         _geographyVertical.ExportDebugPng(imgPath); // debug: genera una imagen con el mapa de terreno generado
+        _biomes.ExportHeightTransitionDistanceTxt(filePath2);
     }
 
     public void GenerateTerritory()

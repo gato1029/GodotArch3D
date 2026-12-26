@@ -107,7 +107,21 @@ public class BlackyChunkOccupancyMap:IDisposable
 
         OnTileUpdated?.Invoke(layer, worldX, worldY, entityId);
     }
-
+    public void Clear(int layer,int worldX, int worldY,List<KuroTile> tiles)
+    {
+        foreach (var tile in tiles)
+        {
+            int x = worldX + tile.x;
+            int y = worldY + tile.y;
+            //  blackyPathFinder.NotifyTileOccupancyChanged(worldX, worldY, true);
+            Clear(layer, x,y);
+          //  OnTileUpdated?.Invoke(layer, x, y, 0);
+        }
+        
+    
+        // 🔔 Notificamos al renderer
+    
+    }
     public void Clear(int layer, int worldX, int worldY)
     {
         var (chunkCoord, localX, localY) = GetCoords(worldX, worldY);

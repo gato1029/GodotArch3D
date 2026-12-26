@@ -20,7 +20,7 @@ public class BlackyOccupancyRendererSystem
     private readonly FlecsManager flecsManager;
 
     private readonly Dictionary<Vector2I, Dictionary<Vector2I, int>> chunksLoad = new();
-    private bool _active = false;
+    private bool _active = true;
     private World flecsWorld;
 
     public BlackyOccupancyRendererSystem(FlecsManager flecsManager, ChunkManagerBase chunkManager, BlackyChunkOccupancyMap occupancy)
@@ -199,6 +199,8 @@ public class BlackyOccupancyRendererSystem
     {
         if (entityId == 0)
             return Godot.Colors.Transparent;
+        if (entityId == ulong.MaxValue)
+            return Godot.Colors.DarkViolet;
 
         // Recuperamos el componente IdGenericComponent desde Flecs
         try

@@ -186,6 +186,10 @@ public class BlackyWorldBiomes
     private float decorationThreshold = 0.45f; // 0.45f;
 
     // ---- Recursos (árboles, piedras, etc.) ----
+    
+    // Distancia mínima en tiles desde un borde de altura (asegúrate de que heightTransitionWidth sea >= al mayor valor)
+    int minHeightDistDecorations = 4; // prohibido si HeightTransitionDistance <= 1
+    int minHeightDistResources   = 4; // prohibido si HeightTransitionDistance <= 3
     private PerlinNoise resourceNoise;
     private int resourceSeed;
     // Tamaño de las manchas de recursos (bosques, pedregales). Es cuántos "ciclos" de ruido caben en un tile:
@@ -945,17 +949,19 @@ public class BlackyWorldBiomes
                     if (cell.HeightTransitionDistance == 1)
                         cell.BorderType |= BiomeCellBorderType.Height;
 
-                // Decoración y recursos: pueden estar DENTRO de una transición, pero no en sus bordes.
-                // Los bordes de la banda son la distancia 1 (el borde real) y la distancia
-                // máxima (el límite exterior de la transición). Igual para altura.
+                // Decoración y recursos: pueden estar DENTRO de una transición de bioma, pero no en sus bordes.
                 bool biomeTransitionEdge = cell.IsTransition
-                    && (cell.TransitionDistance <= 1 || cell.TransitionDistance >= tw);
-                bool heightTransitionEdge = cell.IsHeightTransition
-                    && (cell.HeightTransitionDistance <= 1 || cell.HeightTransitionDistance >= hw);
+                                           && (cell.TransitionDistance <= 1 || cell.TransitionDistance >= tw);
 
-                bool interior = !cell.IsMapBorder && !biomeTransitionEdge && !heightTransitionEdge;
+   
 
-                if (interior
+                bool heightBlockedDec = cell.IsHeightTransition && cell.HeightTransitionDistance <= minHeightDistDecorations;
+                bool heightBlockedRes = cell.IsHeightTransition && cell.HeightTransitionDistance <= minHeightDistResources;
+
+                bool interiorDec = !cell.IsMapBorder && !biomeTransitionEdge && !heightBlockedDec;
+                bool interiorRes = !cell.IsMapBorder && !biomeTransitionEdge && !heightBlockedRes;
+
+                if (interiorDec
                     && HasDecorationCandidates(bioma)
                     && decorationBlock[center] > decThreshold)
                 {
@@ -964,7 +970,7 @@ public class BlackyWorldBiomes
 
                 // Recurso: zona de ruido propio + raleo por hash. Es independiente de la decoración:
                 // una celda puede tener las dos.
-                if (interior && resourceBlock[center] > resThreshold  && Hash01(worldX, worldY, resSeed) < resDensity)
+                if (interiorRes && resourceBlock[center] > resThreshold && Hash01(worldX, worldY, resSeed) < resDensity)
                 {
                     cell.HasResource = true;
                 }
@@ -1328,6 +1334,94 @@ public class BlackyWorldBiomes
             }
         }
     }
+    
+    /// <summary>
+/// Exporta a un archivo .txt la cuadrícula de HeightTransitionDistance del mundo
+/// (0 = sin transición de altura; 1..HeightTransitionWidth = distancia en tiles al cambio de nivel).
+/// Por defecto escribe un carácter por celda ('0'..'9', o '.' si es 0 para leer mejor).
+/// </summary>
+public void ExportHeightTransitionDistanceTxt(
+    string outputPath,
+    bool dotForZero = true,
+    bool includeLevelSummary = true,
+    bool yAxisUp = true)
+{
+    if (string.IsNullOrWhiteSpace(outputPath))
+        throw new ArgumentException("La ruta de salida no puede estar vacía.", nameof(outputPath));
+
+    EnsurePrepared();
+
+    var size = worldConfig.MapSize;
+    int w = size.X;
+    int h = size.Y;
+    int minX = MinX;
+    int minY = MinY;
+
+    string dir = Path.GetDirectoryName(Path.GetFullPath(outputPath));
+    if (!string.IsNullOrEmpty(dir))
+        Directory.CreateDirectory(dir);
+
+    const int StripRows = 64;
+    BiomeRegion strip = null;
+    int stripStart = -1;
+    int stripRows = 0;
+
+    long[] distCounts = new long[17]; // 0..16 (HeightTransitionWidth máximo = 16)
+
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    using var writer = new StreamWriter(outputPath, false, new UTF8Encoding(false));
+
+    writer.WriteLine("# HEIGHT TRANSITION DISTANCE (en tiles hasta cambio de nivel de altura)");
+    writer.WriteLine($"# Mundo: {w}x{h} | X: {minX}..{MaxX} | Y: {minY}..{MaxY}");
+    writer.WriteLine($"# HeightTransitionWidth: {heightTransitionWidth} | Orientación filas: {(yAxisUp ? "arriba = MaxY" : "arriba = MinY")}");
+    writer.WriteLine($"# Leyenda: {(dotForZero ? "'.' = 0 (sin transición)" : "'0' = 0 (sin transición)")}, '1'..'9' = distancia, '+' = >= 10");
+    writer.WriteLine();
+
+    char[] lineBuffer = new char[w];
+
+    for (int rowIdx = 0; rowIdx < h; rowIdx++)
+    {
+        int iy = yAxisUp ? (h - 1 - rowIdx) : rowIdx;
+        int worldY = minY + iy;
+
+        if (strip == null || iy < stripStart || iy >= stripStart + stripRows)
+        {
+            stripStart = yAxisUp ? Math.Max(0, iy - StripRows + 1) : iy;
+            stripRows = Math.Min(StripRows, h - stripStart);
+            strip = GenerateRegion(minX, minY + stripStart, w, stripRows);
+        }
+
+        int sy = iy - stripStart;
+        for (int tx = 0; tx < w; tx++)
+        {
+            byte d = strip.Cells[(long)sy * w + tx].HeightTransitionDistance;
+            if (d < distCounts.Length)
+                distCounts[d]++;
+
+            if (d == 0)
+                lineBuffer[tx] = dotForZero ? '.' : '0';
+            else if (d < 10)
+                lineBuffer[tx] = (char)('0' + d);
+            else
+                lineBuffer[tx] = '+';
+        }
+
+        writer.WriteLine($"Y={worldY.ToString(inv),5}: {new string(lineBuffer)}");
+    }
+
+    if (includeLevelSummary)
+    {
+        long totalCells = (long)w * h;
+        writer.WriteLine();
+        writer.WriteLine("# RESUMEN DE CELDAS POR DISTANCIA:");
+        for (int d = 0; d < distCounts.Length; d++)
+        {
+            if (distCounts[d] == 0 && d > heightTransitionWidth) continue;
+            double pct = totalCells > 0 ? distCounts[d] * 100.0 / totalCells : 0.0;
+            writer.WriteLine($"#   dist {d,2}: {distCounts[d],10} celdas ({pct.ToString("0.00", inv)}%)");
+        }
+    }
+}
 }
 
 /// <summary>Escritor mínimo de PNG indexado (8 bits con paleta) para los exports de debug. Sin dependencias.</summary>
