@@ -88,9 +88,12 @@ public sealed class BlackyDualTileTextureMap
         _heightMapWorld.SetTopHeight(worldX, worldY, height - 1);
 
         var tileLayer = chunk.GetOrCreateLayer(height, layer);
+        
+        RemoverCollider(tileLayer,worldX,worldY, localX, localY);
+        
         tileLayer.ClearTile(localX, localY);
 
-        RemoverCollider(tileLayer,worldX,worldY, localX, localY);
+        
 
         _cache.RaiseTileChanged(new TileChange
         {
@@ -528,8 +531,8 @@ public sealed class BlackyDualTileTextureMap
         int idCollider = 0;
         int tileId = AtlasModsManager.GetSpriteUniqueId(item.IdTileSpriteData, out TileSpriteData tileSpriteData);
         RemoverCollider(tileLayer,vx,vy, lx, ly);
-
-        if (!esSolido)
+       
+   //     if (!esSolido)
         {
             idCollider = AsignarCollider(vx, vy, tileId, tileSpriteData);
         }
@@ -546,8 +549,8 @@ public sealed class BlackyDualTileTextureMap
         Vector2I tilePosition = new Vector2I(Mundo_x, Mundo_y);
         _world.State.GridSparseManager.PlaceStaticObjectInWorld(tilePosition, tileSpriteData.tilesPathBlocked);
         _world.State.PathFinder.NotifyTileOccupancyChanged(tilePosition, tileSpriteData.tilesPathBlocked,true);
-
-        _world.State.OccupancyMap.SetTiles(0, tilePosition.X, tilePosition.Y, tileSpriteData.tilesOcupancy, ulong.MaxValue);
+        _world.State.OccupancyMap.SetTiles(0, Mundo_x, Mundo_y, tileSpriteData.tilesOcupancy, ulong.MaxValue);
+        
         
         //if (tileSpriteData.fastCollidersBody.Count == 0)
         //{

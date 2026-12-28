@@ -26,29 +26,32 @@ namespace GodotEcsArch.sources.BlackyEngine.Generation.Territory;
 
 public class BlackyWorldProceduralTerritory
 {
-
     private readonly struct ResourceSpawn
     {
         public readonly ushort PaletteId;
         public readonly Vector2I Position;
         public readonly int Height;
+        public readonly ResourceSourceType SourceType;
 
-        public ResourceSpawn(ushort paletteId, Vector2I position, int height)
+        public ResourceSpawn(ushort paletteId, Vector2I position, int height, ResourceSourceType sourceType)
         {
             PaletteId = paletteId;
             Position = position;
             Height = height;
+            SourceType = sourceType;
         }
     }
 
     private readonly BlackyWorld _world;
-    private BlackyWorldSeed _worldSeed;    
+    private BlackyWorldSeed _worldSeed;
     private BlackyWorldConfig _config;
     private BlackyWorldGeography _geography;
     private BlackyWorldGeographyVertical _geographyVertical;
     private TemplateWorldProfileData _worldProfile;
     private int _heightMax;
     private BlackyWorldBiomes _biomes;
+    private readonly List<ResourceSpawn> _pendingResourceSpawns = new();
+
     public BlackyWorldProceduralTerritory(BlackyWorld world, BlackyWorldConfig worldConfig)
     {
         _worldProfile = AtlasModsManager.GetDirect<TemplateWorldProfileData>(worldConfig.IdPerfiladorMundo);
@@ -60,7 +63,7 @@ public class BlackyWorldProceduralTerritory
         _geography = new BlackyWorldGeography(worldConfig, _worldSeed, _world.Services.HeightMapWorld, configuracionGeografica);
         _geographyVertical = new BlackyWorldGeographyVertical(worldConfig, _worldSeed, _world.Services.HeightMapWorld, configuracionGeografica)
         {
-            HighAtPositiveY = true,   // altura 3 arriba (Y+), altura 0 abajo (Y-)
+            HighAtPositiveY = true,
             BorderMarginLeft = 0,
             BorderMarginRight = 0,
             BorderMarginTop = 0,
@@ -69,14 +72,13 @@ public class BlackyWorldProceduralTerritory
         };
 
         _biomes = new BlackyWorldBiomes(worldConfig, _worldSeed, _world.Services.HeightMapWorld, _worldProfile);
-       
-       
 
         string timeT = "Territorio";
         string timePlot = "plot";
+        string timeResources = "resources";
+
         GenerateGeography();
 
-        //Test();
         PerformanceTimer.Instance.Start(timeT);
         GenerateTerritory();
         PerformanceTimer.Instance.Stop(timeT);
@@ -87,26 +89,25 @@ public class BlackyWorldProceduralTerritory
         _world.Services.SuperficiesDataLienzo.PlotAllMap();
         _world.Services.AdornosDataLienzo.PlotAllMap();
 
-        // Deja los chunks de colisión listos para las consultas paralelas del sistema de colisión.
         _world.State.StaticSpatialTerrain.Flush();
-
         PerformanceTimer.Instance.Stop(timePlot);
         PerformanceTimer.Instance.Print(timePlot);
-        world.Streaming.chunkManagerLocal.Teleport(new Vector2(0, 0)); // esto hace que se renderice el chunk central y se carguen los chunks alrededor
+
+        PerformanceTimer.Instance.Start(timeResources);
+        SpawnPendingResources();
+        PerformanceTimer.Instance.Stop(timeResources);
+        PerformanceTimer.Instance.Print(timeResources);
+
+        world.Streaming.chunkManagerLocal.Teleport(new Vector2(0, 0));
     }
 
-    /// <summary>
-    /// Elige una decoración usando Probability (0..100) como porcentaje de aparición.
-    /// Si la suma es menor que 100, el resto de las celdas queda sin decoración.
-    /// Si la suma supera 100, se normaliza para que todas tengan oportunidad.
-    /// </summary>
     private static bool TryPickDecoration(
-     List<DecorationEntry> entries,
-     Random rng,
-     out long decorationId)
+        List<DecorationEntry> entries,
+        Random rng,
+        out long decorationId)
     {
         bool guaranteeSelection = false;
-       decorationId = 0;
+        decorationId = 0;
         if (entries == null || entries.Count == 0) return false;
 
         float total = 0f;
@@ -124,13 +125,11 @@ public class BlackyWorldProceduralTerritory
 
         if (guaranteeSelection)
         {
-            // Normaliza el sorteo al rango [0, total) para garantizar siempre una elección válida.
             roll = rng.NextSingle() * total;
             scale = 1f;
         }
         else
         {
-            // Mantiene el hueco hasta 100f como probabilidad de no elegir nada.
             roll = rng.NextSingle() * 100f;
             if (total < 100f && roll >= total) return false;
             scale = total > 100f ? 100f / total : 1f;
@@ -154,7 +153,6 @@ public class BlackyWorldProceduralTerritory
             }
         }
 
-        // Respaldo por redondeo de punto flotante cuando guaranteeSelection es true.
         if (guaranteeSelection && lastValidId > 0)
         {
             decorationId = lastValidId;
@@ -163,13 +161,14 @@ public class BlackyWorldProceduralTerritory
 
         return false;
     }
-    // <summary>
-    /// Elige una entrada por Probability (0..100 = porcentaje de aparición). Lo que falte para 100 es la probabilidad
-    /// de que no aparezca nada; si la suma supera 100 se normaliza. Devuelve false si no sale ninguna.
-    /// Si tu tipo de entrada es un struct, quita "where T : class" y los "if (entry == null) continue;".
-    /// </summary>
-    private static bool TryPickByProbability<T>(List<T> entries, Random rng,
-        Func<T, float> getProbability, Func<T, long> getId, out long pickedId) where T : class
+
+    private static bool TryPickByProbability<T>(
+        List<T> entries,
+        Random rng,
+        Func<T, float> getProbability,
+        Func<T, long> getId,
+        Func<T, bool> predicate,
+        out long pickedId) where T : class
     {
         pickedId = 0;
         if (entries == null || entries.Count == 0) return false;
@@ -178,7 +177,7 @@ public class BlackyWorldProceduralTerritory
         for (int i = 0; i < entries.Count; i++)
         {
             var entry = entries[i];
-            if (entry == null) continue;
+            if (entry == null || (predicate != null && !predicate(entry))) continue;
             float p = getProbability(entry);
             if (p > 0f) total += p;
         }
@@ -186,7 +185,7 @@ public class BlackyWorldProceduralTerritory
         if (total <= 0f) return false;
 
         float roll = rng.NextSingle() * 100f;
-        if (total < 100f && roll >= total) return false;   // cae en la parte de "nada"
+        if (total < 100f && roll >= total) return false;
 
         float scale = total > 100f ? 100f / total : 1f;
         float accumulated = 0f;
@@ -194,7 +193,7 @@ public class BlackyWorldProceduralTerritory
         for (int i = 0; i < entries.Count; i++)
         {
             var entry = entries[i];
-            if (entry == null) continue;
+            if (entry == null || (predicate != null && !predicate(entry))) continue;
             float p = getProbability(entry);
             if (p <= 0f) continue;
 
@@ -211,46 +210,37 @@ public class BlackyWorldProceduralTerritory
 
     private void GenerateDecorations()
     {
-        // genera decoracion, como cesped, manchas, u otras cosas que no tienen interaccion con el mundo
-
     }
+
     private void GenerateGeography()
     {
-        //_geography.Generate();
         _geographyVertical.Generate();
-        // debug: exporta el mapa de terreno generado a un archivo txt y una imagen png en el escritorio
-        //string filePath = Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.Desktop), "worldTerrenoGeografico" + _config.MapSize.ToString() + _worldProfile.perfilGeografico.ToString() + ".txt");
         string imgPath = Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.Desktop), "worldTerrenoGeografico" + _config.MapSize.ToString() + _worldProfile.perfilGeografico.ToString() + ".png");
         string filePath2 = Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.Desktop), "worldTerrenoAltura" + _config.MapSize.ToString() + _worldProfile.perfilGeografico.ToString() + ".txt");
-        //_world.Services.HeightMapWorld.ExportHeightsToTxt(filePath2);
-      //  _geography.ExportDebugTxt(filePath); // debug: genera un txt con el mapa de terreno generado
-        _geographyVertical.ExportDebugPng(imgPath); // debug: genera una imagen con el mapa de terreno generado
-        _biomes.ExportHeightTransitionDistanceTxt(filePath2);
     }
 
     public void GenerateTerritory()
     {
-        const int chunkSize = 32;          // debe coincidir con el chunk del juego
+        const int chunkSize = 32;
         const int chunksPerBatch = 64;
         int heightBufferCount = Math.Max(_heightMax, 3) + 1;
         var terrainPaletteIds = new Dictionary<long, ushort>();
         var surfacePaletteIds = new Dictionary<long, ushort>();
         var decorationPaletteIds = new Dictionary<long, ushort>();
         var resourcePaletteIds = new Dictionary<long, ushort>();
-        var resourceBiomesCached = new HashSet<BiomaData>(ReferenceEqualityComparer.Instance);   // biomas cuyos recursos ya están en paleta
+        var resourceBiomesCached = new HashSet<BiomaData>(ReferenceEqualityComparer.Instance);
         var terrainData = _world.Services.TerrainDataLienzo;
         var surfaceData = _world.Services.SuperficiesDataLienzo;
         var decorationData = _world.Services.AdornosDataLienzo;
-        var painter = _world.Services.ResourcePainter;
 
         var workBatch = new List<(
             BlackyChunkCoord coord,
             BiomeRegion region,
             BlackyChunkData<SerializerCellGeneric> chunkData,
             BlackyChunkHeightData<SerializerCellGeneric>[] heightBuffers,
-            BlackyChunkData<SerializerCellGeneric> surfaceChunkData,                  // null si el chunk no tiene transiciones
+            BlackyChunkData<SerializerCellGeneric> surfaceChunkData,
             BlackyChunkHeightData<SerializerCellGeneric>[] surfaceBuffers,
-            BlackyChunkData<SerializerCellGeneric> decorationChunkData,               // null si el chunk no tiene decoraciones
+            BlackyChunkData<SerializerCellGeneric> decorationChunkData,
             BlackyChunkHeightData<SerializerCellGeneric>[] decorationBuffers)>(chunksPerBatch);
 
         _biomes.HeightReadsAreThreadSafe = true;
@@ -292,10 +282,8 @@ public class BlackyWorldProceduralTerritory
         {
             if (workBatch.Count == 0) return;
 
-            // Recursos elegidos por cada chunk del lote (null = ninguno). Se crean en serie al final.
             var resourceSpawns = new List<ResourceSpawn>[workBatch.Count];
 
-            // Cada worker escribe posiciones distintas en arrays ya creados y solo lee los caches de paleta.
             Parallel.For(0, workBatch.Count, i =>
             {
                 var item = workBatch[i];
@@ -305,7 +293,7 @@ public class BlackyWorldProceduralTerritory
                 var decorationBuffers = item.decorationBuffers;
                 int chunkHash = (item.coord.X * 73856093) ^ (item.coord.Y * 19349663);
                 var decorationRng = _worldSeed.GetRng("DecSuperficie", chunkHash);
-                Random resourceRng = null;                    // se crea solo si el chunk tiene recursos
+                Random resourceRng = null;
                 List<ResourceSpawn> spawns = null;
 
                 for (int y = 0; y < region.Height; y++)
@@ -322,7 +310,6 @@ public class BlackyWorldProceduralTerritory
                         ref var storedCell = ref heightBuffers[height].GetCell(x, y);
                         storedCell.id = terrainPaletteIds[cell.IdTerreno];
                         storedCell.isBorder = isBorder;
-                        // Superficie: solo en transiciones, igual en todas las alturas.
                         bool hasSurface = cell.IdSuperficie != 0 && cell.IsTransition;
 
                         if (hasSurface)
@@ -343,7 +330,6 @@ public class BlackyWorldProceduralTerritory
 
                         if (cell.HasDecoration && decorationBuffers != null)
                         {
-                            // Elige la decoración según su probabilidad de aparición (0..100).
                             if (TryPickDecoration(cell.Bioma.idDecoraciones, decorationRng, out long decorationId)
                                 && decorationBuffers[height] != null
                                 && decorationPaletteIds.TryGetValue(decorationId, out ushort decorationPaletteId))
@@ -353,21 +339,42 @@ public class BlackyWorldProceduralTerritory
                             }
                         }
 
-                        if (cell.HasResource)
+                        if (cell.HasResource && cell.ResourceType.HasValue)
                         {
-                            // Elige el recurso por Probability (0..100); lo que falte para 100 = no aparece nada.
-                            // Solo se ANOTA: la creación real ocurre en serie al cerrar el lote.
                             resourceRng ??= _worldSeed.GetRng("RecursoSel", chunkHash);
+                            var targetType = cell.ResourceType.Value;
+                            var resEntries = cell.Bioma.idRecursos;
 
-                            if (TryPickByProbability(cell.Bioma.idRecursos, resourceRng,
-                                    static e => e.Probability, static e => e.ResourceSourceId, out long resourceId)
-                                && resourcePaletteIds.TryGetValue(resourceId, out ushort resourcePaletteId))
+                            // 1) Busca primero entre recursos del bioma que coincidan con el ResourceSourceType de la celda
+                            bool picked = TryPickByProbability(
+                                resEntries,
+                                resourceRng,
+                                static e => e.Probability,
+                                static e => e.ResourceSourceId,
+                                e => e.ResourceType == targetType,
+                                out long resourceId);
+
+                            // 2) Fallback opcional: si el bioma no tiene entradas configuradas para ese targetType,
+                            //    sortea entre todas las entradas del bioma para no dejar huecos vacíos.
+                            if (!picked && resEntries != null && !resEntries.Any(e => e != null && e.ResourceType == targetType && e.Probability > 0f))
+                            {
+                                picked = TryPickByProbability(
+                                    resEntries,
+                                    resourceRng,
+                                    static e => e.Probability,
+                                    static e => e.ResourceSourceId,
+                                    null,
+                                    out resourceId);
+                            }
+
+                            if (picked && resourcePaletteIds.TryGetValue(resourceId, out ushort resourcePaletteId))
                             {
                                 spawns ??= new List<ResourceSpawn>();
                                 spawns.Add(new ResourceSpawn(
                                     resourcePaletteId,
-                                    new Vector2I(region.MinX + x, region.MinY + y),   // coordenadas de MUNDO (la región ya viene en mundo)
-                                    height));
+                                    new Vector2I(region.MinX + x, region.MinY + y),
+                                    height,
+                                    targetType));
                             }
                         }
                     }
@@ -376,7 +383,6 @@ public class BlackyWorldProceduralTerritory
                 resourceSpawns[i] = spawns;
             });
 
-            // Operaciones sobre los diccionarios/regiones compartidos: una vez por chunk y en serie.
             foreach (var item in workBatch)
             {
                 terrainData.CompleteGenerationChunk(item.coord, item.chunkData);
@@ -386,23 +392,16 @@ public class BlackyWorldProceduralTerritory
                     decorationData.CompleteGenerationChunk(item.coord, item.decorationChunkData);
             }
 
-            // Creación de recursos en serie (el painter y la paleta no son seguros entre hilos).
             for (int n = 0; n < resourceSpawns.Length; n++)
             {
                 var list = resourceSpawns[n];
-                if (list == null) continue;
-
-                for (int k = 0; k < list.Count; k++)
-                {
-                    var s = list[k];
-                    painter.InternalExecuteCreation(s.PaletteId, s.Position, s.Height, out _, false);
-                }
+                if (list == null || list.Count == 0) continue;
+                _pendingResourceSpawns.AddRange(list);
             }
 
             workBatch.Clear();
         }
 
-        // Lista de chunks del mundo, recorrida por lotes
         _biomes.GetChunkRange(chunkSize, out int minCx, out int maxCx, out int minCy, out int maxCy);
         int chunksWide = maxCx - minCx + 1;
         long totalChunks = (long)chunksWide * (maxCy - minCy + 1);
@@ -413,7 +412,6 @@ public class BlackyWorldProceduralTerritory
             int count = (int)Math.Min(chunksPerBatch, totalChunks - batchStart);
             long start = batchStart;
 
-            // 1) Biomas del lote EN PARALELO
             Parallel.For(0, count, i =>
             {
                 long index = start + i;
@@ -422,7 +420,6 @@ public class BlackyWorldProceduralTerritory
                 regions[i] = _biomes.GenerateChunkSerial(cx, cy, chunkSize);
             });
 
-            // 2) Preparación en serie (paletas, chunkData, capas)
             for (int n = 0; n < count; n++)
             {
                 long index = start + n;
@@ -473,11 +470,10 @@ public class BlackyWorldProceduralTerritory
                         }
                     }
 
-                    // Recursos: se cachean los ids de paleta de TODAS las entradas del bioma, una sola vez por bioma
-                    // (en el paralelo solo se lee el diccionario).
                     if (cell.HasResource && resourceBiomesCached.Add(cell.Bioma))
                     {
-                        var resEntries = cell.Bioma.idRecursos;
+                        List<ResourceEntry> resEntries;
+                        resEntries = cell.Bioma.idRecursos;
                         if (resEntries != null)
                         {
                             for (int e = 0; e < resEntries.Count; e++)
@@ -502,7 +498,6 @@ public class BlackyWorldProceduralTerritory
                         heightBuffers[height] = chunkData.GetOrCreateHeight(height);
                 }
 
-                // Capas de superficie solo si el chunk tiene alguna transición
                 BlackyChunkData<SerializerCellGeneric> surfaceChunkData = null;
                 BlackyChunkHeightData<SerializerCellGeneric>[] surfaceBuffers = null;
                 if (usedSurfaceMask != 0)
@@ -532,9 +527,20 @@ public class BlackyWorldProceduralTerritory
                 workBatch.Add((coord, region, chunkData, heightBuffers, surfaceChunkData, surfaceBuffers, decorationChunkData, decorationBuffers));
             }
 
-            // 3) Rellenado en paralelo + cierre en serie
             ProcessBatch();
         }
     }
 
+    public void SpawnPendingResources()
+    {
+        var painter = _world.Services.ResourcePainter;
+
+        for (int i = 0; i < _pendingResourceSpawns.Count; i++)
+        {
+            var s = _pendingResourceSpawns[i];
+            painter.InternalExecuteCreation(s.PaletteId, s.Position, s.Height, out _, false);
+        }
+
+        _pendingResourceSpawns.Clear();
+    }
 }

@@ -20,8 +20,11 @@ public enum ResourceType
 public enum ResourceSourceType
 {
     Arbol = 0,
-    MinaOro = 1,
+    MinaOro = 1, // esto ya no lo usare por el momento pero lo dejamos para no romper nada
     Piedras = 2,
+    Yacimiento_Mineral = 3, // ejemplo de piedra, minerales
+    Yacimiento_MateriaPrima = 4, // ejemplo pozos de arcilla, poso de yeso
+    FuenteAgua = 5
 }
 
 
